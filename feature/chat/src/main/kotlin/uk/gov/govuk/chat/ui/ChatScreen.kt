@@ -379,7 +379,9 @@ internal fun ChatScreen(
         )
     }
 
-    // Saveable so the auto scroll isn't repeated when the screen is recreated (e.g. on rotation)
+    // Saveable so the auto scroll isn't repeated when the screen is recreated (e.g. on rotation).
+    // TODO revisit when answers are streamed (AG-UI/SSE), the key won't change after the first chunk
+    // so later chunks won't auto scroll
     var autoScrolledFor by rememberSaveable { mutableStateOf<String?>(null) }
 
     if (chatEntries.isNotEmpty()) {

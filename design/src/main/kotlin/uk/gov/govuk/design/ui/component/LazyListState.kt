@@ -59,6 +59,8 @@ fun rememberWidthAwareLazyListState(): LazyListState {
                 if (width == 0) return@collect
 
                 val isWidthChange = lastWidth != 0 && width != lastWidth
+                // Deliberately re-applied on any height change until the user scrolls (e.g. the keyboard
+                // opening), which keeps the same content in view
                 val isSettling = isRestored && !listState.isScrollInProgress && height != restoredHeight
                 lastWidth = width
                 if (isWidthChange || isSettling) {
@@ -77,6 +79,8 @@ fun rememberWidthAwareLazyListState(): LazyListState {
                         restoredHeight = height
                         return@collect
                     }
+                    // Otherwise the anchor item isn't in view at the new width, rare as the list restores the
+                    // same first visible item, so fall through and take a new anchor from the current position
                 }
 
                 // Keep the anchor from the user's last scroll until they scroll again,
