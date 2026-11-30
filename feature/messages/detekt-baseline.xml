@@ -1,0 +1,62 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>FunctionNaming:Markdown.kt$@Composable internal fun Markdown( text: String, onLinkClick: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:Markdown.kt$@Composable private fun BlockQuoteItem( blockQuote: MarkdownElement.BlockQuote, onLinkClick: (String) -&gt; Unit, linkAccessibilityLabel: String )</ID>
+    <ID>FunctionNaming:Markdown.kt$@Composable private fun CodeBlockItem( codeBlock: MarkdownElement.CodeBlock )</ID>
+    <ID>FunctionNaming:Markdown.kt$@Composable private fun HeadingItem( heading: MarkdownElement.Heading, onLinkClick: (String) -&gt; Unit, linkAccessibilityLabel: String )</ID>
+    <ID>FunctionNaming:Markdown.kt$@Composable private fun ListItemItem( listItem: MarkdownElement.ListItem, onLinkClick: (String) -&gt; Unit, linkAccessibilityLabel: String )</ID>
+    <ID>FunctionNaming:Markdown.kt$@Composable private fun MarkdownElementItem( element: MarkdownElement, onLinkClick: (String) -&gt; Unit, linkAccessibilityLabel: String )</ID>
+    <ID>FunctionNaming:Markdown.kt$@Composable private fun ParagraphItem( paragraph: MarkdownElement.Paragraph, onLinkClick: (String) -&gt; Unit, linkAccessibilityLabel: String )</ID>
+    <ID>FunctionNaming:Markdown.kt$@Composable private fun ThematicBreakItem()</ID>
+    <ID>FunctionNaming:Markdown.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun SegmentedText( content: List&lt;InlineContent&gt;, style: TextStyle, onLinkClick: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:MessagesDetailScreen.kt$@Composable internal fun MessagesDetailRoute( modifier: Modifier = Modifier, onBack: () -&gt; Unit, launchBrowser: (url: String) -&gt; Unit )</ID>
+    <ID>FunctionNaming:MessagesDetailScreen.kt$@Composable private fun Header( actionColour: Color = GovUkTheme.colourScheme.textAndIcons.iconSecondary, onBack: () -&gt; Unit, onUnread: () -&gt; Unit, onDelete: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:MessagesDetailScreen.kt$@Composable private fun MessagesDetailScreenLoaded( message: Notification, launchBrowser: (url: String) -&gt; Unit )</ID>
+    <ID>FunctionNaming:MessagesDetailScreen.kt$@Composable private fun MessagesDetailScreenLoading()</ID>
+    <ID>FunctionNaming:MessagesDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun ConfirmationDialog( onConfirm: () -&gt; Unit, onCancel: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:MessagesDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun MessagesDetailScreen( onPageView: () -&gt; Unit, state: MessagesDetailUiState, actions: MessagesDetailActions, showDeleteConfirmation: Boolean )</ID>
+    <ID>FunctionNaming:MessagesDetailScreen.kt$@Preview(showBackground = true) @Composable internal fun ConfirmationDialogPreview()</ID>
+    <ID>FunctionNaming:MessagesDetailScreen.kt$@Preview(showBackground = true) @Composable internal fun MessagesDetailErrorPreview()</ID>
+    <ID>FunctionNaming:MessagesDetailScreen.kt$@Preview(showBackground = true) @Composable internal fun MessagesDetailLoadedPreview()</ID>
+    <ID>FunctionNaming:MessagesDetailScreen.kt$@Preview(showBackground = true) @Composable internal fun MessagesDetailLoadingPreview()</ID>
+    <ID>FunctionNaming:MessagesScreen.kt$@Composable internal fun MessagesRoute( modifier: Modifier = Modifier, onBack: () -&gt; Unit, onTapNotification: (Notification) -&gt; Unit )</ID>
+    <ID>FunctionNaming:MessagesScreen.kt$@Composable private fun MessagesScreen( onPageView: () -&gt; Unit, state: MessagesUiState, onBack: () -&gt; Unit, onTapNotification: (Notification) -&gt; Unit )</ID>
+    <ID>FunctionNaming:MessagesScreen.kt$@Composable private fun MessagesScreenEmpty()</ID>
+    <ID>FunctionNaming:MessagesScreen.kt$@Composable private fun MessagesScreenLoaded( notifications: MessageGroups, onTapNotification: (Notification) -&gt; Unit )</ID>
+    <ID>FunctionNaming:MessagesScreen.kt$@Composable private fun MessagesScreenLoading()</ID>
+    <ID>FunctionNaming:MessagesScreen.kt$@Composable private fun NotificationRow( message: Notification, onTapRow: (Notification) -&gt; Unit )</ID>
+    <ID>FunctionNaming:MessagesScreen.kt$@Composable private fun NotificationSectionHeader( title: String )</ID>
+    <ID>FunctionNaming:MessagesScreen.kt$@Preview(showBackground = true) @Composable internal fun MessagesEmptyPreview()</ID>
+    <ID>FunctionNaming:MessagesScreen.kt$@Preview(showBackground = true) @Composable internal fun MessagesLoadedPreview()</ID>
+    <ID>FunctionNaming:MessagesScreen.kt$@Preview(showBackground = true) @Composable internal fun MessagesLoadingPreview()</ID>
+    <ID>FunctionNaming:MessagesScreen.kt$@Preview(showBackground = true) @Composable internal fun NotificationRowReadPreview()</ID>
+    <ID>FunctionNaming:MessagesScreen.kt$@Preview(showBackground = true) @Composable internal fun NotificationRowUnreadPreview()</ID>
+    <ID>FunctionNaming:MessagesScreenShared.kt$@Composable internal fun Footer()</ID>
+    <ID>FunctionNaming:MessagesScreenShared.kt$@Composable internal fun MessagesScreenError()</ID>
+    <ID>FunctionNaming:MessagesScreenShared.kt$@Composable internal fun MessagesScreenNoInternet()</ID>
+    <ID>FunctionNaming:MessagesScreenShared.kt$@Preview(showBackground = true) @Composable internal fun ErrorPreview()</ID>
+    <ID>FunctionNaming:MessagesScreenShared.kt$@Preview(showBackground = true) @Composable internal fun FooterPreview()</ID>
+    <ID>FunctionNaming:MessagesScreenShared.kt$@Preview(showBackground = true) @Composable internal fun NoInternetPreview()</ID>
+    <ID>LongMethod:MessagesScreen.kt$@Composable private fun NotificationRow( message: Notification, onTapRow: (Notification) -&gt; Unit )</ID>
+    <ID>MagicNumber:Markdown.kt$16</ID>
+    <ID>MagicNumber:Markdown.kt$3</ID>
+    <ID>MagicNumber:Markdown.kt$4</ID>
+    <ID>MagicNumber:Markdown.kt$5</ID>
+    <ID>MagicNumber:MessagesDetailScreen.kt$3f</ID>
+    <ID>MagicNumber:MessagesRepoImpl.kt$MessagesRepoImpl$404</ID>
+    <ID>MagicNumber:MessagesRepoImpl.kt$MessagesRepoImpl.CacheEntry$30</ID>
+    <ID>MagicNumber:MessagesScreen.kt$3</ID>
+    <ID>MagicNumber:MessagesViewModel.kt$MessagesViewModel$7</ID>
+    <ID>MaxLineLength:NotificationFixtures.kt$NotificationFixtures.Companion$"Body 2 with a really really really really really large amount of text that will absolutely definitely make the text longer than it should be and so will get chopped off and ellipsized"</ID>
+    <ID>MaxLineLength:NotificationFixtures.kt$NotificationFixtures.Companion$"Body 4 with a stupendous amount of body text lorem ipsum dolor sit amet https://google.com Kindling the energy hidden in matter Tunguska event muse about Cambrian explosion network of wormholes realm of the galaxies. At the edge of forever extraordinary claims require extraordinary evidence gathered by gravity two ghostly white figures in coveralls and helmets are softly dancing emerged into consciousness a still more glorious dawn awaits. Rings of Uranus something incredible is waiting to be known a mote of dust suspended in a sunbeam descended from astronomers concept of the number one the carbon in our apple pies and billions upon billions upon billions upon billions upon billions upon billions upon billions."</ID>
+    <ID>MaxLineLength:NotificationFixtures.kt$NotificationFixtures.Companion$"Test 1 with a really really really long title that will surely be chopped off if we add enough filler text to the end so it goes to more than two lines"</ID>
+    <ID>MaxLineLength:NotificationFixtures.kt$NotificationFixtures.Companion$messageBody = "Alternate message body 2 Purr as loud as possible, be the most annoying cat that you can, and, knock everything off the table grass smells good and proudly present butt to human but attack curtains, or dream about hunting birds. Going to catch the red dot today going to catch the red dot today sleep on dog bed, force dog to sleep on floor. Poop on couch. Pet me pet me pet me pet me, bite, scratch, why are you petting me miaow then turn around and show you my bum so walk on a keyboard and kitty kitty pussy cat doll munch on tasty moths. Furball roll roll roll meow all night, get video posted to internet for chasing red dot yet one of these days i'm going to get that red dot, just you wait and see ooh, are those your \$250 dollar sandals? lemme use that as my litter box. Eat and than sleep on your face the dog smells bad rub my belly hiss eat the fat cats food. Make plans to dominate world and then take a nap bury the poop bury it deep or pretend you want to go out but then don't. Steal mom's crouton while she is in the bathroom destroy dog. Caticus cuteicus annoy the old grumpy cat, start a fight and then retreat to wash when i lose. Run outside as soon as door open. Check cat door for ambush 10 times before coming in meow and walk away and i like cats because they are fat and fluffy and behind the couch, and swat turds around the house for have a lot of grump in yourself because you can't forget to be grumpy and not be like king grumpy cat where is my slave? I'm getting hungry. There's a forty year old lady there let us feast eats owners hair then claws head, give me some of your food give me some of your food give me some of your food meh, i don't want it. I shredded your linens for you."</ID>
+    <ID>ReturnCount:MessagesRepoImpl.kt$MessagesRepoImpl$override suspend fun getMessages(): Result&lt;List&lt;Message&gt;&gt;</ID>
+    <ID>TooManyFunctions:Markdown.kt$uk.gov.govuk.messages.ui.component.Markdown.kt</ID>
+    <ID>TooManyFunctions:MessagesScreen.kt$uk.gov.govuk.messages.ui.MessagesScreen.kt</ID>
+    <ID>UtilityClassWithPublicConstructor:MessagesFixtures.kt$MessagesFixtures</ID>
+    <ID>UtilityClassWithPublicConstructor:NotificationFixtures.kt$NotificationFixtures</ID>
+  </CurrentIssues>
+</SmellBaseline>

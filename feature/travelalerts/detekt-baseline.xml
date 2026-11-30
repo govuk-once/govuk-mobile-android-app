@@ -1,0 +1,78 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>FunctionNaming:CountryListScreen.kt$@Composable @PreviewLightDark internal fun CountryListDeviceOfflinePreview()</ID>
+    <ID>FunctionNaming:CountryListScreen.kt$@Composable @PreviewLightDark internal fun CountryListErrorPreview()</ID>
+    <ID>FunctionNaming:CountryListScreen.kt$@Composable @PreviewLightDark internal fun CountryListLoadedEmptyPreview()</ID>
+    <ID>FunctionNaming:CountryListScreen.kt$@Composable @PreviewLightDark internal fun CountryListLoadedPreview()</ID>
+    <ID>FunctionNaming:CountryListScreen.kt$@Composable @PreviewLightDark internal fun CountryListLoadingPreview()</ID>
+    <ID>FunctionNaming:CountryListScreen.kt$@Composable private fun CountryListDeviceOffline( onRetry: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:CountryListScreen.kt$@Composable private fun CountryListError( onRetry: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:CountryListScreen.kt$@Composable private fun CountryListHeader( onClose: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:CountryListScreen.kt$@Composable private fun CountryListLoaded( countries: List&lt;Country&gt;, searchQuery: String, onSearchQueryChange: (String) -&gt; Unit, onSearchSubmitted: () -&gt; Unit, onCountrySelected: (Country) -&gt; Unit, onClickFooter: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:CountryListScreen.kt$@Composable private fun CountrySearchBar( query: String, onQueryChange: (String) -&gt; Unit, onSearchSubmitted: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:CountryListScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun CountryListScreen( onClose: () -&gt; Unit, onClickFooter: () -&gt; Unit, navController: NavController, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:CountryOptionsBottomSheet.kt$@Composable @OptIn(ExperimentalMaterial3Api::class) fun CountryOptionsBottomSheet( country: Country, sheetState: SheetState, notificationsEnabled: Boolean, isTogglingNotifications: Boolean, isUnfollowing: Boolean, toggleError: Boolean, onDismiss: () -&gt; Unit, onNotificationsToggle: (Boolean) -&gt; Unit, onUnfollow: () -&gt; Unit, onClearToggleError: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:CountryOptionsBottomSheet.kt$@Composable private fun CountryOptionsBottomSheetContent( country: Country, notificationsEnabled: Boolean, isTogglingNotifications: Boolean, isUnfollowing: Boolean, toggleError: Boolean, onDismiss: () -&gt; Unit, onNotificationsToggle: (Boolean) -&gt; Unit, onUnfollow: () -&gt; Unit, onClearToggleError: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:CountryOptionsBottomSheet.kt$@Composable private fun DragHandle( modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:CountryOptionsBottomSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable @PreviewLightDark internal fun CountryOptionsBottomSheetContentPreview()</ID>
+    <ID>FunctionNaming:EditCountriesScreen.kt$@Composable @OptIn(ExperimentalMaterial3Api::class) private fun EditCountriesLoaded( state: EditCountriesViewModel.State.Loaded, onFollowAnotherCountry: () -&gt; Unit, onToggleNotifications: (slug: String, enabled: Boolean) -&gt; Unit, onUnfollowCountry: (slug: String) -&gt; Unit, onClearToggleError: () -&gt; Unit, onClearUnfollowError: () -&gt; Unit, onClearFollowError: () -&gt; Unit, onConsentResultHandled: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:EditCountriesScreen.kt$@Composable @PreviewLightDark internal fun EditCountriesDeviceOfflinePreview()</ID>
+    <ID>FunctionNaming:EditCountriesScreen.kt$@Composable @PreviewLightDark internal fun EditCountriesErrorPreview()</ID>
+    <ID>FunctionNaming:EditCountriesScreen.kt$@Composable @PreviewLightDark internal fun EditCountriesLoadedPreview()</ID>
+    <ID>FunctionNaming:EditCountriesScreen.kt$@Composable @PreviewLightDark internal fun EditCountriesLoadingPreview()</ID>
+    <ID>FunctionNaming:EditCountriesScreen.kt$@Composable fun EditCountriesScreen( navController: NavController, onBack: () -&gt; Unit, onFollowAnotherCountry: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:EditCountriesScreen.kt$@Composable private fun EditCountriesDeviceOffline( onRetry: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:EditCountriesScreen.kt$@Composable private fun EditCountriesError( onRetry: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:NotificationsPreferenceBottomSheet.kt$@Composable @OptIn(ExperimentalMaterial3Api::class) fun NotificationsPreferenceBottomSheet( country: Country, sheetState: SheetState, isSaving: Boolean, onDismiss: () -&gt; Unit, onNotNow: () -&gt; Unit, onGetNotifications: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:NotificationsPreferenceBottomSheet.kt$@Composable @PreviewLightDark internal fun NotificationsPreferenceBottomSheetContentLoadingPreview()</ID>
+    <ID>FunctionNaming:NotificationsPreferenceBottomSheet.kt$@Composable @PreviewLightDark internal fun NotificationsPreferenceBottomSheetContentPreview()</ID>
+    <ID>FunctionNaming:NotificationsPreferenceBottomSheet.kt$@Composable private fun DragHandle( modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:NotificationsPreferenceBottomSheet.kt$@Composable private fun NotificationsPreferenceBottomSheetContent( country: Country, isSaving: Boolean, onDismiss: () -&gt; Unit, onNotNow: () -&gt; Unit, onGetNotifications: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:NotificationsRationaleScreen.kt$@OptIn(ExperimentalPermissionsApi::class) @Composable fun NotificationsRationaleScreen( countrySlug: String, navController: NavController, launchBrowser: (url: String) -&gt; Unit, origin: NotificationsRationaleViewModel.Origin = NotificationsRationaleViewModel.Origin.FOLLOW, viewModel: NotificationsRationaleViewModel = hiltViewModel() )</ID>
+    <ID>FunctionNaming:NotificationsRationaleScreen.kt$@OptIn(ExperimentalPermissionsApi::class) @Composable private fun NotificationsRationaleScreenContent( modifier: Modifier = Modifier, onNotNow: () -&gt; Unit, onAgreeContinue: () -&gt; Unit, onPrivacyLinkClick: () -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, showSettingsAlert: Boolean = false, onSettingsAlertCancel: () -&gt; Unit = {}, onSettingsAlertContinue: () -&gt; Unit = {}, onSettingsAlertDismiss: () -&gt; Unit = {}, openSettings: () -&gt; Unit = {} )</ID>
+    <ID>FunctionNaming:NotificationsRationaleScreen.kt$@PreviewLightDark @Composable internal fun NotificationsRationaleScreenContentPreview()</ID>
+    <ID>FunctionNaming:TravelAlertsWidget.kt$@Composable @PreviewLightDark internal fun TravelAlertsErrorPreview()</ID>
+    <ID>FunctionNaming:TravelAlertsWidget.kt$@Composable @PreviewLightDark internal fun TravelAlertsLoadingPreview()</ID>
+    <ID>FunctionNaming:TravelAlertsWidget.kt$@Composable @PreviewLightDark internal fun TravelAlertsWidgetEmptyPreview()</ID>
+    <ID>FunctionNaming:TravelAlertsWidget.kt$@Composable @PreviewLightDark internal fun TravelAlertsWidgetLoadedPreview()</ID>
+    <ID>FunctionNaming:TravelAlertsWidget.kt$@Composable fun TravelAlertsWidget( launchBrowser: (String) -&gt; Unit, onFollowCountry: () -&gt; Unit, onEditCountries: () -&gt; Unit = {} )</ID>
+    <ID>FunctionNaming:TravelAlertsWidget.kt$@Composable private fun TravelAlertsEmpty( onFollowCountry: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:TravelAlertsWidget.kt$@Composable private fun TravelAlertsError()</ID>
+    <ID>FunctionNaming:TravelAlertsWidget.kt$@Composable private fun TravelAlertsLoaded( rows: List&lt;TravelAlertsWidgetViewModel.LoadedRow&gt;, onEditCountries: () -&gt; Unit, onRowClick: (TravelAlertsWidgetViewModel.LoadedRow) -&gt; Unit )</ID>
+    <ID>FunctionNaming:TravelAlertsWidget.kt$@Composable private fun TravelAlertsLoading()</ID>
+    <ID>LongMethod:CountryListScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun CountryListScreen( onClose: () -&gt; Unit, onClickFooter: () -&gt; Unit, navController: NavController, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:CountryOptionsBottomSheet.kt$@Composable private fun CountryOptionsBottomSheetContent( country: Country, notificationsEnabled: Boolean, isTogglingNotifications: Boolean, isUnfollowing: Boolean, toggleError: Boolean, onDismiss: () -&gt; Unit, onNotificationsToggle: (Boolean) -&gt; Unit, onUnfollow: () -&gt; Unit, onClearToggleError: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:EditCountriesScreen.kt$@Composable @OptIn(ExperimentalMaterial3Api::class) private fun EditCountriesLoaded( state: EditCountriesViewModel.State.Loaded, onFollowAnotherCountry: () -&gt; Unit, onToggleNotifications: (slug: String, enabled: Boolean) -&gt; Unit, onUnfollowCountry: (slug: String) -&gt; Unit, onClearToggleError: () -&gt; Unit, onClearUnfollowError: () -&gt; Unit, onClearFollowError: () -&gt; Unit, onConsentResultHandled: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:EditCountriesScreen.kt$@Composable fun EditCountriesScreen( navController: NavController, onBack: () -&gt; Unit, onFollowAnotherCountry: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:NotificationsPreferenceBottomSheet.kt$@Composable private fun NotificationsPreferenceBottomSheetContent( country: Country, isSaving: Boolean, onDismiss: () -&gt; Unit, onNotNow: () -&gt; Unit, onGetNotifications: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:NotificationsRationaleScreen.kt$@OptIn(ExperimentalPermissionsApi::class) @Composable fun NotificationsRationaleScreen( countrySlug: String, navController: NavController, launchBrowser: (url: String) -&gt; Unit, origin: NotificationsRationaleViewModel.Origin = NotificationsRationaleViewModel.Origin.FOLLOW, viewModel: NotificationsRationaleViewModel = hiltViewModel() )</ID>
+    <ID>LongMethod:NotificationsRationaleScreen.kt$@OptIn(ExperimentalPermissionsApi::class) @Composable private fun NotificationsRationaleScreenContent( modifier: Modifier = Modifier, onNotNow: () -&gt; Unit, onAgreeContinue: () -&gt; Unit, onPrivacyLinkClick: () -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, showSettingsAlert: Boolean = false, onSettingsAlertCancel: () -&gt; Unit = {}, onSettingsAlertContinue: () -&gt; Unit = {}, onSettingsAlertDismiss: () -&gt; Unit = {}, openSettings: () -&gt; Unit = {} )</ID>
+    <ID>LongParameterList:CountryListScreen.kt$( countries: List&lt;Country&gt;, searchQuery: String, onSearchQueryChange: (String) -&gt; Unit, onSearchSubmitted: () -&gt; Unit, onCountrySelected: (Country) -&gt; Unit, onClickFooter: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:CountryOptionsBottomSheet.kt$( country: Country, notificationsEnabled: Boolean, isTogglingNotifications: Boolean, isUnfollowing: Boolean, toggleError: Boolean, onDismiss: () -&gt; Unit, onNotificationsToggle: (Boolean) -&gt; Unit, onUnfollow: () -&gt; Unit, onClearToggleError: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:CountryOptionsBottomSheet.kt$( country: Country, sheetState: SheetState, notificationsEnabled: Boolean, isTogglingNotifications: Boolean, isUnfollowing: Boolean, toggleError: Boolean, onDismiss: () -&gt; Unit, onNotificationsToggle: (Boolean) -&gt; Unit, onUnfollow: () -&gt; Unit, onClearToggleError: () -&gt; Unit )</ID>
+    <ID>LongParameterList:EditCountriesScreen.kt$( state: EditCountriesViewModel.State.Loaded, onFollowAnotherCountry: () -&gt; Unit, onToggleNotifications: (slug: String, enabled: Boolean) -&gt; Unit, onUnfollowCountry: (slug: String) -&gt; Unit, onClearToggleError: () -&gt; Unit, onClearUnfollowError: () -&gt; Unit, onClearFollowError: () -&gt; Unit, onConsentResultHandled: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:NotificationsPreferenceBottomSheet.kt$( country: Country, isSaving: Boolean, onDismiss: () -&gt; Unit, onNotNow: () -&gt; Unit, onGetNotifications: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:NotificationsPreferenceBottomSheet.kt$( country: Country, sheetState: SheetState, isSaving: Boolean, onDismiss: () -&gt; Unit, onNotNow: () -&gt; Unit, onGetNotifications: () -&gt; Unit )</ID>
+    <ID>LongParameterList:NotificationsRationaleScreen.kt$( modifier: Modifier = Modifier, onNotNow: () -&gt; Unit, onAgreeContinue: () -&gt; Unit, onPrivacyLinkClick: () -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, showSettingsAlert: Boolean = false, onSettingsAlertCancel: () -&gt; Unit = {}, onSettingsAlertContinue: () -&gt; Unit = {}, onSettingsAlertDismiss: () -&gt; Unit = {}, openSettings: () -&gt; Unit = {} )</ID>
+    <ID>MagicNumber:TravelAlertsRepoImpl.kt$TravelAlertsRepoImpl.CacheEntry$300</ID>
+    <ID>MaxLineLength:CountryListViewModelTest.kt$CountryListViewModelTest$Country(name = "France", slug = "france", rawLastUpdated = "2024-01-01T00:00:00Z", synonyms = listOf("Gaul"))</ID>
+    <ID>MaxLineLength:CountryListViewModelTest.kt$CountryListViewModelTest$assertEquals("france", (events.first() as CountryListViewModel.NavigationEvent.NavigateToNotificationsRationale).countrySlug)</ID>
+    <ID>MaxLineLength:CountryListViewModelTest.kt$CountryListViewModelTest$fun</ID>
+    <ID>MaxLineLength:EditCountriesViewModel.kt$EditCountriesViewModel$((_uiState.value as? State.Loaded)?.devicePermissionGranted) ?: notificationsRepo.permissionGranted()</ID>
+    <ID>MaxLineLength:EditCountriesViewModelTest.kt$EditCountriesViewModelTest$fun</ID>
+    <ID>MaxLineLength:EditCountriesViewModelTest.kt$EditCountriesViewModelTest$val viewModelWithError = EditCountriesViewModel(travelAlertsRepo, notificationsRepo, analyticsClient, savedStateHandle)</ID>
+    <ID>MaxLineLength:NotificationsRationaleViewModel.kt$NotificationsRationaleViewModel$else -&gt; NavigationEvent.ReturnToEdit(selectedCountrySlug!!, error = true, notificationsEnabled = false)</ID>
+    <ID>MaxLineLength:NotificationsRationaleViewModelTest.kt$NotificationsRationaleViewModelTest$coEvery { permissionResolver.resolve(permissionStatus, 33) } returns NotificationsPermissionResolver.PermissionPath.GRANTED</ID>
+    <ID>MaxLineLength:NotificationsRationaleViewModelTest.kt$NotificationsRationaleViewModelTest$coEvery { permissionResolver.resolve(permissionStatus, 33) } returns NotificationsPermissionResolver.PermissionPath.OS_PROMPT</ID>
+    <ID>MaxLineLength:NotificationsRationaleViewModelTest.kt$NotificationsRationaleViewModelTest$coEvery { permissionResolver.resolve(permissionStatus, 33) } returns NotificationsPermissionResolver.PermissionPath.SETTINGS</ID>
+    <ID>MaxLineLength:NotificationsRationaleViewModelTest.kt$NotificationsRationaleViewModelTest$coEvery { travelAlertsRepo.followCountry("france", notificationsEnabled = true) } returns Result.Success(Unit)</ID>
+    <ID>MaxLineLength:NotificationsRationaleViewModelTest.kt$NotificationsRationaleViewModelTest$fun</ID>
+    <ID>MaxLineLength:TravelAlertsWidgetViewModelTest.kt$TravelAlertsWidgetViewModelTest$fun</ID>
+    <ID>TooManyFunctions:CountryListScreen.kt$uk.gov.govuk.travelalerts.ui.countrylist.CountryListScreen.kt</ID>
+    <ID>TooManyFunctions:CountryListViewModel.kt$CountryListViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:EditCountriesViewModel.kt$EditCountriesViewModel : ViewModel</ID>
+    <ID>UnusedParameter:NotificationsRationaleViewModel.kt$NotificationsRationaleViewModel$countrySlug: String</ID>
+  </CurrentIssues>
+</SmellBaseline>
