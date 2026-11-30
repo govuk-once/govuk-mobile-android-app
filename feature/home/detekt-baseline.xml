@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>FunctionNaming:Animation.kt$@Composable internal fun AnimateIcon( visible: Boolean, icon: @Composable () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:HomeScreen.kt$@Composable internal fun HomeRoute( widgets: List&lt;@Composable (Modifier) -&gt; Unit&gt;, homeWidgets: List&lt;HomeWidget&gt;?, modifier: Modifier = Modifier, headerWidget: (@Composable (Modifier) -&gt; Unit)? = null )</ID>
+    <ID>FunctionNaming:HomeScreen.kt$@Composable private fun HomeScreen( widgets: List&lt;@Composable (Modifier) -&gt; Unit&gt;, onPageView: () -&gt; Unit, modifier: Modifier = Modifier, headerWidget: (@Composable (Modifier) -&gt; Unit)? = null )</ID>
+    <ID>FunctionNaming:HomeScreen.kt$@PreviewLightDark @Composable internal fun HomePreview()</ID>
+    <ID>LongMethod:HomeScreen.kt$@Composable private fun HomeScreen( widgets: List&lt;@Composable (Modifier) -&gt; Unit&gt;, onPageView: () -&gt; Unit, modifier: Modifier = Modifier, headerWidget: (@Composable (Modifier) -&gt; Unit)? = null )</ID>
+    <ID>MagicNumber:Animation.kt$300</ID>
+  </CurrentIssues>
+</SmellBaseline>
