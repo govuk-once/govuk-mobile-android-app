@@ -5,6 +5,7 @@ import javax.inject.Singleton
 import uk.gov.govuk.config.data.ConfigRepo
 import uk.gov.govuk.config.extensions.isVersionLessThan
 
+@Suppress("TooManyFunctions")
 @Singleton
 class FlagRepo @Inject constructor(
     private val debugEnabled: Boolean,
