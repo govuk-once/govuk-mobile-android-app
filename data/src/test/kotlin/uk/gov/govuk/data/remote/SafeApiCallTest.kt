@@ -95,6 +95,7 @@ class SafeApiCallTest {
         assertEquals(502, result.code)
     }
 
+    @Suppress("TooGenericExceptionThrown")
     @Test
     fun `Given a generic exception, then return Error`() = runTest {
         val result = safeApiCall<String> { throw Exception("exception") }
