@@ -1,5 +1,6 @@
 package uk.gov.govuk.dwp.navigation
 
+import android.net.Uri
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -9,12 +10,12 @@ import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import uk.gov.govuk.dwp.ui.CurrentPaymentsRoute
 import uk.gov.govuk.dwp.ui.DwpLinkingRoute
-import uk.gov.govuk.dwp.ui.HistoricalPaymentsRoute
+import uk.gov.govuk.dwp.ui.HistoricalPaymentsScreen
 
 const val DWP_GRAPH_ROUTE = "dwp_graph_route"
 internal const val DWP_LINK_ROUTE = "dwp_link_route"
 internal const val CURRENT_PAYMENTS_ROUTE = "current_payments_route"
-internal const val HISTORICAL_PAYMENTS_ROUTE = "historical_payments_route/{benefitCode}/{benefitName}/{frequency}"
+const val HISTORICAL_PAYMENTS_ROUTE = "historical_payments_route/{benefitCode}/{benefitName}?frequency={frequency}"
 
 fun NavGraphBuilder.dwpGraph(
     navController: NavController,
@@ -28,9 +29,7 @@ fun NavGraphBuilder.dwpGraph(
         }
         composable(CURRENT_PAYMENTS_ROUTE) {
             CurrentPaymentsRoute(
-                onClick = { benefitCode, benefitName, frequency ->
-                    navController.navigateToHistoricalPayments(benefitCode, benefitName, frequency)
-                },
+                onClick = navController::navigateToHistoricalPayments,
                 modifier = modifier
             )
         }
@@ -39,17 +38,18 @@ fun NavGraphBuilder.dwpGraph(
             arguments = listOf(
                 navArgument("benefitCode") { type = NavType.StringType },
                 navArgument("benefitName") { type = NavType.StringType },
-                navArgument("frequency") { type = NavType.StringType }
+                navArgument("frequency") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                }
             )
         ) { backStackEntry ->
-            val benefitCode = backStackEntry.arguments?.getString("benefitCode").orEmpty()
-            val benefitName = backStackEntry.arguments?.getString("benefitName").orEmpty()
-            val frequency = backStackEntry.arguments?.getString("frequency").orEmpty()
+            val arguments = backStackEntry.arguments
 
-            HistoricalPaymentsRoute(
-                benefitCode = benefitCode,
-                benefitName = benefitName,
-                frequency = frequency,
+            HistoricalPaymentsScreen(
+                benefitCode = arguments?.getString("benefitCode").orEmpty(),
+                benefitName = arguments?.getString("benefitName").orEmpty(),
+                frequency = arguments?.getString("frequency").orEmpty(),
                 modifier = modifier
             )
         }
@@ -65,5 +65,7 @@ fun NavController.navigateToHistoricalPayments(
     benefitName: String,
     frequency: String
 ) {
-    navigate("historical_payments_route/$benefitCode/$benefitName/$frequency")
+    val route = "historical_payments_route/${Uri.encode(benefitCode)}/${Uri.encode(benefitName)}"
+    val frequencyQuery = if (frequency.isBlank()) "" else "?frequency=${Uri.encode(frequency)}"
+    navigate(route + frequencyQuery) { launchSingleTop = true }
 }

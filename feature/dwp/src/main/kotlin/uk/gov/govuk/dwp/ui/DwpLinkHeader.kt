@@ -100,7 +100,7 @@ private fun BenefitsPaymentsContent(
                     amount = payment.amount,
                     dueDate = LocalDate.parse(payment.dueDate),
                     benefitCode = benefitCode,
-                    onClick = onClick,
+                    onClick = onClick
                 )
             }
             Spacer(Modifier.height(24.dp))

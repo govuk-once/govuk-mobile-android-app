@@ -80,6 +80,7 @@ import uk.gov.govuk.dvla.ui.DvlaLinkHeader
 import uk.gov.govuk.dvla.ui.VehiclesAndLicenceSummaryWidget
 import uk.gov.govuk.dvla.ui.component.CheckVehicleWidget
 import uk.gov.govuk.dwp.navigation.DWP_GRAPH_ROUTE
+import uk.gov.govuk.dwp.navigation.HISTORICAL_PAYMENTS_ROUTE
 import uk.gov.govuk.dwp.navigation.dwpGraph
 import uk.gov.govuk.dwp.navigation.navigateToDwpLinkIntro
 import uk.gov.govuk.dwp.navigation.navigateToHistoricalPayments
@@ -254,7 +255,8 @@ private fun BottomNavScaffold(
             isLicenceCategoriesRoute ||
             isLicenceCategoryDetailRoute ||
             isVehicleDetailsRoute ||
-            isVehicleSearchResultRoute
+            isVehicleSearchResultRoute ||
+            currentRoute == HISTORICAL_PAYMENTS_ROUTE
         ) &&
         !isSystemInDarkTheme()
 
@@ -707,7 +709,7 @@ private fun GovUkNavHost(
                                 DwpLinkHeader(
                                     onActionClick = { navController.navigateToDwpLinkIntro() },
                                     onShowTopicContent = onShowTopicContent,
-                                    onClick = { benefitCode, benefitName, frequency -> navController.navigateToHistoricalPayments(benefitCode, benefitName, frequency) }
+                                    onClick = navController::navigateToHistoricalPayments
                                 )
                             }
                         }

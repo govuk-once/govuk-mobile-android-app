@@ -30,6 +30,7 @@ class DwpLinkFlowTest {
                 DwpLinkScreen(
                     state = state,
                     onClose = { actions.add("close") },
+                    onLinkComplete = { actions.add("complete") },
                     onContinue = { actions.add("continue") }
                 )
             }
@@ -62,11 +63,11 @@ class DwpLinkFlowTest {
     }
 
     @Test
-    fun successContinueCallsOnClose() {
+    fun successContinueCallsOnLinkComplete() {
         showScreen(DwpLinkViewModel.UiState.Success)
         composeTestRule.onNodeWithText("Benefits payment information linked").assertIsDisplayed()
         composeTestRule.onNodeWithText("Continue").performClick()
-        assertEquals(listOf("close"), actions)
+        assertEquals(listOf("complete"), actions)
     }
 
     @Test
