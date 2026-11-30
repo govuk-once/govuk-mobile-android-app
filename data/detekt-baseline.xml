@@ -1,0 +1,26 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:AuthRepo.kt$AuthRepo$exception == null &amp;&amp; !accessToken.isNullOrBlank() &amp;&amp; !idToken.isNullOrBlank() &amp;&amp; !mappedRefreshToken.isNullOrBlank()</ID>
+    <ID>ForbiddenComment:NetworkModule.kt$NetworkModule$// TODO: Consider removing below custom timeouts when Flex is stable</ID>
+    <ID>LargeClass:AuthRepoTest.kt$AuthRepoTest</ID>
+    <ID>LongParameterList:AuthRepo.kt$AuthRepo$( private val attestationProvider: AttestationProvider, private val authRequest: AuthorizationRequest, private val authService: AuthorizationService, private val tokenRequestBuilder: TokenRequest.Builder, private val tokenResponseMapper: TokenResponseMapper, private val secureStore: SecureStore, private val biometricManager: BiometricManager, private val authApi: AuthApi, private val tokenRepo: TokenRepo, private val cryptoProvider: CryptoProvider )</ID>
+    <ID>MagicNumber:ApiCall.kt$204</ID>
+    <ID>MagicNumber:AuthRepo.kt$AuthRepo$3</ID>
+    <ID>MagicNumber:AuthenticatedApiCall.kt$401</ID>
+    <ID>MagicNumber:AuthenticatedApiCall.kt$403</ID>
+    <ID>MagicNumber:NetworkModule.kt$NetworkModule$60</ID>
+    <ID>MagicNumber:RealmEncryptionHelper.kt$RealmEncryptionHelper$128</ID>
+    <ID>MagicNumber:RealmEncryptionHelper.kt$RealmEncryptionHelper$256</ID>
+    <ID>MagicNumber:RealmEncryptionHelper.kt$RealmEncryptionHelper$64</ID>
+    <ID>MatchingDeclarationName:AuthenticatedApiCall.kt$AuthenticationException : Exception</ID>
+    <ID>MaxLineLength:AuthRepoTest.kt$AuthRepoTest$fun</ID>
+    <ID>MaxLineLength:IdentityRepoTest.kt$IdentityRepoTest$fun</ID>
+    <ID>MaxLineLength:UserRepoTest.kt$UserRepoTest$fun</ID>
+    <ID>TooGenericExceptionCaught:ApiCall.kt$e: Exception</ID>
+    <ID>TooGenericExceptionThrown:SafeApiCallTest.kt$SafeApiCallTest$throw Exception("exception")</ID>
+    <ID>TooManyFunctions:AuthRepo.kt$AuthRepo</ID>
+    <ID>UnusedPrivateProperty:AuthRepo.kt$AuthRepo.Companion$private const val SUB_ID_KEY = "subId"</ID>
+  </CurrentIssues>
+</SmellBaseline>
