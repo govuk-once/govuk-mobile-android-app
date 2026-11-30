@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:FirebaseAnalyticsClient.kt$FirebaseAnalyticsClient$private fun mapToBundle( map: Map&lt;String, Any&gt; ): Bundle</ID>
+    <ID>LargeClass:AnalyticsClientTest.kt$AnalyticsClientTest</ID>
+    <ID>LongMethod:QualtricsAnalyticsClient.kt$QualtricsAnalyticsClient$private fun qualtricsTheme(): QualtricsTheme</ID>
+    <ID>MagicNumber:QualtricsAnalyticsClient.kt$QualtricsAnalyticsClient$17</ID>
+    <ID>MagicNumber:QualtricsAnalyticsClient.kt$QualtricsAnalyticsClient$22</ID>
+    <ID>MagicNumber:QualtricsAnalyticsClient.kt$QualtricsAnalyticsClient$28</ID>
+    <ID>TooManyFunctions:AnalyticsClient.kt$AnalyticsClient</ID>
+  </CurrentIssues>
+</SmellBaseline>
