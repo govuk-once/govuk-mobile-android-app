@@ -1,0 +1,68 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:LocalApiCall.kt$internal suspend fun safeLocalApiCall( apiCall: suspend () -&gt; Response&lt;LocalAuthorityResponse&gt; ): Result&lt;LocalAuthorityResult&gt;</ID>
+    <ID>FunctionNaming:LocalAddressSelectScreen.kt$@Composable internal fun LocalAddressSelectRoute( onBack: () -&gt; Unit, onCancel: () -&gt; Unit, onLocalAuthoritySelected: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalAddressSelectScreen.kt$@Composable private fun BottomNavBar( selectedSlug: String, onSlugSelect: (String, String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalAddressSelectScreen.kt$@Composable private fun LocalAddressSelectScreen( onBack: () -&gt; Unit, onPageView: () -&gt; Unit, onCancel: () -&gt; Unit, onSlugSelect: (String, String) -&gt; Unit, addresses: List&lt;Address&gt;, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalAddressSelectScreen.kt$@Composable private fun RadioButtonGroup( radioOptions: List&lt;Address&gt;, onSlugChange: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalAddressSelectScreen.kt$@Composable private fun RadioDivider( modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalAddressSelectScreen.kt$@Preview @Composable internal fun LocalAddressSelectScreenPreview()</ID>
+    <ID>FunctionNaming:LocalAuthoritySelectScreen.kt$@Composable internal fun LocalAuthoritySelectRoute( onBack: () -&gt; Unit, onCancel: () -&gt; Unit, onLocalAuthoritySelected: () -&gt; Unit, onSelectByAddress: () -&gt; Unit, postcode: String, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalAuthoritySelectScreen.kt$@Composable private fun BottomNavBar( onSelectByAddress: (String) -&gt; Unit, onSlugSelect: (String, String) -&gt; Unit, selectedSlug: String, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalAuthoritySelectScreen.kt$@Composable private fun LocalAuthoritySelectScreen( onBack: () -&gt; Unit, onPageView: () -&gt; Unit, onCancel: () -&gt; Unit, onSelectByAddress: (String) -&gt; Unit, onSlugSelect: (String, String) -&gt; Unit, postcode: String, localAuthorities: List&lt;LocalAuthority&gt;, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalAuthoritySelectScreen.kt$@Composable private fun RadioButtonGroup( radioOptions: List&lt;LocalAuthority&gt;, onSlugChange: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalAuthoritySelectScreen.kt$@Composable private fun RadioDivider( modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalAuthoritySelectScreen.kt$@Preview @Composable internal fun LocalAuthoritySelectScreenPreview()</ID>
+    <ID>FunctionNaming:LocalConfirmationScreen.kt$@Composable internal fun LocalConfirmationRoute( onBack: () -&gt; Unit, onCancel: () -&gt; Unit, onDone: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalConfirmationScreen.kt$@Composable private fun BulletItem( text: String, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalConfirmationScreen.kt$@Composable private fun LocalConfirmationScreen( onBack: () -&gt; Unit, onCancel: () -&gt; Unit, onPageView: () -&gt; Unit, localAuthority: LocalAuthority, onDone: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalConfirmationScreen.kt$@Composable private fun TwoTier( localAuthority: LocalAuthority, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalConfirmationScreen.kt$@Composable private fun Unitary( localAuthority: LocalAuthority, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalConfirmationScreen.kt$@Preview @Composable internal fun TwoTierAuthorityLocalConfirmationPreview()</ID>
+    <ID>FunctionNaming:LocalConfirmationScreen.kt$@Preview @Composable internal fun UnitaryAuthorityLocalConfirmationPreview()</ID>
+    <ID>FunctionNaming:LocalExplainerScreen.kt$@Composable internal fun LocalExplainerRoute( onBack: () -&gt; Unit, onContinue: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalExplainerScreen.kt$@Composable private fun LocalExplainerScreen( onBack: () -&gt; Unit, onPageView: () -&gt; Unit, onContinueClick: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalExplainerScreen.kt$@Preview @Composable internal fun LocalScreenPreview()</ID>
+    <ID>FunctionNaming:LocalHeader.kt$@Composable internal fun LocalFullScreenHeader( onBack: () -&gt; Unit, modifier: Modifier = Modifier, onCancel: (() -&gt; Unit)? = null )</ID>
+    <ID>FunctionNaming:LocalLookupScreen.kt$@Composable internal fun LocalLookupRoute( onBack: () -&gt; Unit, onCancel: () -&gt; Unit, onLocalAuthoritySelected: () -&gt; Unit, onAddresses: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalLookupScreen.kt$@Composable private fun BottomNavBar( postcode: String, onPostcodeLookup: (String, String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalLookupScreen.kt$@Composable private fun LocalLookupScreen( uiState: LocalUiState?, onBack: () -&gt; Unit, onCancel: () -&gt; Unit, onPageView: () -&gt; Unit, onPostcodeLookup: (String, String) -&gt; Unit, onPostcodeChange: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalLookupScreen.kt$@Preview @Composable internal fun LocalEntryScreenPreview()</ID>
+    <ID>FunctionNaming:LocalWidget.kt$@Composable fun LocalWidget( onLookupClick: (String) -&gt; Unit, onLocalAuthorityClick: (String, String) -&gt; Unit, onChangeClick: () -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalWidget.kt$@Composable private fun EditMenu( expanded: Boolean, onDismiss: () -&gt; Unit, onChangeClick: (String) -&gt; Unit, onRemoveClick: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:LocalWidget.kt$@Composable private fun EditMenuItem( text: String, onClick: () -&gt; Unit, altText: String? = null, textColour: Color = GovUkTheme.colourScheme.textAndIcons.primary )</ID>
+    <ID>FunctionNaming:LocalWidget.kt$@Composable private fun EditMenuItems( isTalkBackOn: Boolean, onDismiss: () -&gt; Unit, onChangeClick: (String) -&gt; Unit, onRemoveClick: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:LocalWidget.kt$@Composable private fun EditMenuItemsPreview( isTalkBackOn: Boolean )</ID>
+    <ID>FunctionNaming:LocalWidget.kt$@Composable private fun LocalAuthorityCard( localAuthority: LocalAuthority, onClick: (String, String) -&gt; Unit, onEditClick: (String) -&gt; Unit, onChangeClick: (String) -&gt; Unit, onRemoveConfirmClick: (String) -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalWidget.kt$@Composable private fun NoLocalAuthorityCard( onClick: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LocalWidget.kt$@Composable private fun RemoveConfirmationDialog( isTwoTier: Boolean, onConfirm: (String) -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:LocalWidget.kt$@Preview(showBackground = true) @Composable internal fun EditMenuPreview()</ID>
+    <ID>FunctionNaming:LocalWidget.kt$@Preview(showBackground = true) @Composable internal fun EditMenuTalkBackPreview()</ID>
+    <ID>FunctionNaming:LocalWidget.kt$@Preview(showBackground = true) @Composable internal fun NoLocalAuthorityPreview()</ID>
+    <ID>FunctionNaming:LocalWidget.kt$@Preview(showBackground = true) @Composable internal fun TwoTierLocalAuthorityPreview()</ID>
+    <ID>FunctionNaming:LocalWidget.kt$@Preview(showBackground = true) @Composable internal fun TwoTierRemoveConfirmationDialogPreview()</ID>
+    <ID>FunctionNaming:LocalWidget.kt$@Preview(showBackground = true) @Composable internal fun UnitaryLocalAuthorityPreview()</ID>
+    <ID>FunctionNaming:LocalWidget.kt$@Preview(showBackground = true) @Composable internal fun UnitaryRemoveConfirmationDialogPreview()</ID>
+    <ID>InvalidPackageDeclaration:DefaultLocalFeatureTest.kt$package uk.govuk.app.loca</ID>
+    <ID>LongMethod:LocalLookupScreen.kt$@Composable private fun LocalLookupScreen( uiState: LocalUiState?, onBack: () -&gt; Unit, onCancel: () -&gt; Unit, onPageView: () -&gt; Unit, onPostcodeLookup: (String, String) -&gt; Unit, onPostcodeChange: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:LocalWidget.kt$@Composable private fun LocalAuthorityCard( localAuthority: LocalAuthority, onClick: (String, String) -&gt; Unit, onEditClick: (String) -&gt; Unit, onChangeClick: (String) -&gt; Unit, onRemoveConfirmClick: (String) -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:LocalAddressSelectScreen.kt$( onBack: () -&gt; Unit, onPageView: () -&gt; Unit, onCancel: () -&gt; Unit, onSlugSelect: (String, String) -&gt; Unit, addresses: List&lt;Address&gt;, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:LocalAuthoritySelectScreen.kt$( onBack: () -&gt; Unit, onCancel: () -&gt; Unit, onLocalAuthoritySelected: () -&gt; Unit, onSelectByAddress: () -&gt; Unit, postcode: String, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:LocalAuthoritySelectScreen.kt$( onBack: () -&gt; Unit, onPageView: () -&gt; Unit, onCancel: () -&gt; Unit, onSelectByAddress: (String) -&gt; Unit, onSlugSelect: (String, String) -&gt; Unit, postcode: String, localAuthorities: List&lt;LocalAuthority&gt;, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:LocalConfirmationScreen.kt$( onBack: () -&gt; Unit, onCancel: () -&gt; Unit, onPageView: () -&gt; Unit, localAuthority: LocalAuthority, onDone: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:LocalLookupScreen.kt$( uiState: LocalUiState?, onBack: () -&gt; Unit, onCancel: () -&gt; Unit, onPageView: () -&gt; Unit, onPostcodeLookup: (String, String) -&gt; Unit, onPostcodeChange: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:LocalWidget.kt$( localAuthority: LocalAuthority, onClick: (String, String) -&gt; Unit, onEditClick: (String) -&gt; Unit, onChangeClick: (String) -&gt; Unit, onRemoveConfirmClick: (String) -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>MagicNumber:LocalApiCall.kt$400</ID>
+    <ID>MagicNumber:LocalApiCall.kt$404</ID>
+    <ID>MagicNumber:LocalApiCall.kt$418</ID>
+    <ID>MagicNumber:LocalApiCall.kt$429</ID>
+    <ID>MaxLineLength:LocalDataSourceTest.kt$LocalDataSourceTest$fun</ID>
+    <ID>MaxLineLength:LocalLookupViewModelTest.kt$LocalLookupViewModelTest$fun</ID>
+    <ID>MaxLineLength:LocalRepoTest.kt$LocalRepoTest$fun</ID>
+    <ID>NestedBlockDepth:LocalRepo.kt$LocalRepo$private suspend fun cacheAddresses( addresses: List&lt;RemoteAddress&gt; )</ID>
+    <ID>TooGenericExceptionCaught:LocalApiCall.kt$e: Exception</ID>
+    <ID>TooManyFunctions:LocalWidget.kt$uk.govuk.app.local.ui.LocalWidget.kt</ID>
+  </CurrentIssues>
+</SmellBaseline>
