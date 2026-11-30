@@ -49,9 +49,16 @@ subprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
     apply(plugin = "io.gitlab.arturbosch.detekt")
 
+
+    // Converts module path like ":feature:dvla" into "feature-dvla"
+    val moduleName = path.removePrefix(":").replace(":", "-")
     extensions.configure<DetektExtension> {
+        // Shared detekt ruleset
         config.setFrom(files("${rootProject.rootDir}/detekt/detekt.yml"))
-        baseline = file("${projectDir}/detekt-baseline.xml")
+
+        // Centralised baseline file per module
+        baseline = file("${rootProject.rootDir}/detekt/detekt-baseline-$moduleName.xml")
+
         buildUponDefaultConfig = true
     }
 
