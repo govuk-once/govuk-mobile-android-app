@@ -1,3 +1,4 @@
+@file:Suppress("MatchingDeclarationName")
 package uk.gov.govuk.design.ui.theme
 
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -45,6 +46,7 @@ private val dvlaVrm = FontFamily(
     Font(R.font.dvla_vrm, FontWeight.Bold)
 )
 
+@Suppress("MagicNumber")
 private val letterSpacing = TextUnit(0.05f, TextUnitType.Sp)
 
 internal val Typography = GovUkTypography(

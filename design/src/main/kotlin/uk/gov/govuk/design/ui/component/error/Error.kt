@@ -1,3 +1,4 @@
+@file:Suppress("MatchingDeclarationName")
 package uk.gov.govuk.design.ui.component.error
 
 import androidx.compose.foundation.focusable
