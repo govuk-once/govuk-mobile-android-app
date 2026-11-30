@@ -7,6 +7,12 @@ config:
 
 # --- COMPLEXITY ---
 complexity:
+  LargeClass:
+    active: true
+    threshold: 600
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
   LongMethod:
     ignoreAnnotated: ['Composable']
   LongParameterList:
