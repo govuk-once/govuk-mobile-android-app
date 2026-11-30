@@ -1,0 +1,31 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ForbiddenComment:NotificationsViewModel.kt$NotificationsViewModel$// TODO: awaiting failure requirements for sendConsent()</ID>
+    <ID>ForbiddenComment:NotificationsViewModel.kt$NotificationsViewModel$// TODO: awaiting failure requirements for sendRemoveConsent()</ID>
+    <ID>FunctionNaming:Alerts.kt$@Composable fun NotificationsSettingsAlert( onContinueButtonClick: (String) -&gt; Unit, onCancelButtonClick: (String) -&gt; Unit, onDismiss: () -&gt; Unit, openSettings: (() -&gt; Unit)? = null )</ID>
+    <ID>FunctionNaming:NotificationsConsentScreen.kt$@Composable internal fun NotificationsConsentRoute( notificationsConsentCompleted: () -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:NotificationsOnboardingScreen.kt$@OptIn(ExperimentalPermissionsApi::class) @Composable internal fun NotificationsOnboardingRoute( notificationsOnboardingCompleted: () -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:NotificationsPermissionScreen.kt$@OptIn(ExperimentalPermissionsApi::class) @Composable internal fun NotificationsPermissionRoute( notificationsPermissionCompleted: () -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:NotificationsScreen.kt$@Composable internal fun NotificationsScreen( onPageView: () -&gt; Unit, @StringRes body: Int, onPrivacyPolicyClick: (text: String, url: String) -&gt; Unit, modifier: Modifier = Modifier, @DrawableRes image: Int? = null, header: (@Composable () -&gt; Unit)? = null, footer: @Composable () -&gt; Unit )</ID>
+    <ID>FunctionNaming:NotificationsScreen.kt$@Preview(showBackground = true) @Composable internal fun NotificationsScreenPreview()</ID>
+    <ID>LongMethod:Alerts.kt$@Composable fun NotificationsSettingsAlert( onContinueButtonClick: (String) -&gt; Unit, onCancelButtonClick: (String) -&gt; Unit, onDismiss: () -&gt; Unit, openSettings: (() -&gt; Unit)? = null )</ID>
+    <ID>LongMethod:NotificationsOnboardingScreen.kt$@OptIn(ExperimentalPermissionsApi::class) @Composable internal fun NotificationsOnboardingRoute( notificationsOnboardingCompleted: () -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:NotificationsPermissionScreen.kt$@OptIn(ExperimentalPermissionsApi::class) @Composable internal fun NotificationsPermissionRoute( notificationsPermissionCompleted: () -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:NotificationsNavigation.kt$( notificationsOnboardingCompleted: () -&gt; Unit, notificationsConsentOnNextCompleted: () -&gt; Unit, notificationsConsentCompleted: () -&gt; Unit, notificationsPermissionCompleted: () -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:NotificationsScreen.kt$( onPageView: () -&gt; Unit, @StringRes body: Int, onPrivacyPolicyClick: (text: String, url: String) -&gt; Unit, modifier: Modifier = Modifier, @DrawableRes image: Int? = null, header: (@Composable () -&gt; Unit)? = null, footer: @Composable () -&gt; Unit )</ID>
+    <ID>MaxLineLength:NotificationsDataStore.kt$NotificationsDataStore.Companion$internal const val NOTIFICATIONS_FIRST_PERMISSION_REQUEST_COMPLETED_KEY = "notifications_first_permission_request_completed"</ID>
+    <ID>MaxLineLength:NotificationsDataStoreTest.kt$NotificationsDataStoreTest$assertTrue(dataStore.data.first()[booleanPreferencesKey(NOTIFICATIONS_FIRST_PERMISSION_REQUEST_COMPLETED_KEY)] == true)</ID>
+    <ID>MaxLineLength:NotificationsOnboardingScreen.kt$notificationsViewModel.onAllowNotificationsClick(primaryText) { notificationsOnboardingCompleted() }</ID>
+    <ID>MaxLineLength:NotificationsOnboardingScreen.kt$notificationsViewModel.onGiveConsentClick(primaryText) { notificationsOnboardingCompleted() }</ID>
+    <ID>MaxLineLength:NotificationsPermissionProviderTest.kt$NotificationsPermissionProviderTest$fun</ID>
+    <ID>MaxLineLength:NotificationsPermissionResolverTest.kt$NotificationsPermissionResolverTest$fun</ID>
+    <ID>MaxLineLength:NotificationsPermissionViewModelTest.kt$NotificationsPermissionViewModelTest$fun</ID>
+    <ID>MaxLineLength:NotificationsRepoTest.kt$NotificationsRepoTest$fun</ID>
+    <ID>MaxLineLength:NotificationsViewModelTest.kt$NotificationsViewModelTest$fun</ID>
+    <ID>MaxLineLength:OneSignalClientTest.kt$OneSignalClientTest$fun</ID>
+    <ID>TooManyFunctions:NotificationsRepo.kt$NotificationsRepo</ID>
+    <ID>UnusedPrivateMember:NotificationsRepo.kt$NotificationsRepo$private suspend fun sendExistingConsentWhenPreferenceUnknown( consentPreference: ConsentStatus )</ID>
+  </CurrentIssues>
+</SmellBaseline>
