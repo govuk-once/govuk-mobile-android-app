@@ -1,0 +1,46 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>FunctionNaming:OpenSourceLicensesScreen.kt$@Composable internal fun OpenSourceLicensesScreen( onBack: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable internal fun SettingsRoute( appVersion: String, actions: SettingsRouteActions, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun AboutTheApp( appVersion: String, onHelpClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun AccessibilityStatement( onAccessibilityStatementClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun ManageLogin( userEmail: String, onAccountClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun Notifications( onNotificationsClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun NotificationsAndPrivacy( uiState: SettingsUiState, actions: SettingsActions, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun OpenSourceLicenses( onLicenseClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun PrivacyPolicy( onPrivacyPolicyClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SettingsScreen( uiState: SettingsUiState, appVersion: String, actions: SettingsActions, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SignOut( onSignOutClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun TermsAndConditions( onLicenseClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun YourAccounts( title: String, onYourAccountsClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@PreviewLightDark @Composable internal fun ManageLoginPreview()</ID>
+    <ID>FunctionNaming:SignOutErrorScreen.kt$@Composable internal fun SignOutErrorRoute( onBack: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SignOutErrorScreen.kt$@Composable private fun SignOutErrorScreen( onPageView: () -&gt; Unit, onBackClick: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SignOutErrorScreen.kt$@Preview(showBackground = true) @Composable internal fun SignOutErrorScreenPreview()</ID>
+    <ID>FunctionNaming:SignOutScreen.kt$@Composable internal fun SignOutRoute( navController: NavController, onBack: () -&gt; Unit, onSignOut: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SignOutScreen.kt$@Composable private fun SignOutScreen( onPageView: () -&gt; Unit, onBack: () -&gt; Unit, onSignOut: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SignOutScreen.kt$@Preview(showBackground = true) @Composable internal fun SignOutPreview()</ID>
+    <ID>FunctionNaming:YourAccountsScreen.kt$@Composable internal fun RemoveAccountErrorScreen( onDismiss: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:YourAccountsScreen.kt$@Composable internal fun YourAccountsRoute( onBack: () -&gt; Unit, onNavigateToError: () -&gt; Unit, modifier: Modifier = Modifier, viewModel: YourAccountsViewModel = hiltViewModel() )</ID>
+    <ID>FunctionNaming:YourAccountsScreen.kt$@Composable private fun AccountsContainer( onBack: () -&gt; Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -&gt; Unit )</ID>
+    <ID>FunctionNaming:YourAccountsScreen.kt$@Composable private fun AccountsListContent( accounts: List&lt;LinkedAccountUiModel&gt;, onRemoveClick: (LinkedAccountUiModel) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:YourAccountsScreen.kt$@Composable private fun RemoveAccountDialog( titleText: String, bodyText: String, confirmButtonText: String, cancelButtonText: String, onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:YourAccountsScreen.kt$@Composable private fun YourAccountsScreen( accounts: List&lt;LinkedAccountUiModel&gt;, accountsUiState: LinkedAccountsUiState, onBack: () -&gt; Unit, onRemoveIconClicked: (String) -&gt; Unit, onUnlinkConfirmed: (String, String) -&gt; Unit, onUnlinkCancelled: (String, String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:YourAccountsScreen.kt$@Preview(showBackground = true) @Composable internal fun YourAccountsScreenEmptyPreview()</ID>
+    <ID>FunctionNaming:YourAccountsScreen.kt$@Preview(showBackground = true) @Composable internal fun YourAccountsScreenPreview()</ID>
+    <ID>FunctionNaming:YourAccountsScreen.kt$@Preview(showBackground = true) @Composable internal fun YourAccountsScreenUnlinkingPreview()</ID>
+    <ID>LongMethod:SettingsScreen.kt$@Composable internal fun SettingsRoute( appVersion: String, actions: SettingsRouteActions, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:SettingsNavigation.kt$( navController: NavController, onBiometricsClick: () -&gt; Unit, onMessagesClick: () -&gt; Unit, appVersion: String, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:SettingsScreen.kt$SettingsActions$( val onPageView: () -&gt; Unit, val onAccountClick: () -&gt; Unit, val onYourAccountsClick: (String) -&gt; Unit, val onMessagesClick: () -&gt; Unit, val onSignOutClick: () -&gt; Unit, val onNotificationsClick: () -&gt; Unit, val onBiometricsClick: (String) -&gt; Unit, val onAnalyticsConsentChange: (Boolean) -&gt; Unit, val onPrivacyPolicyClick: () -&gt; Unit, val onHelpClick: () -&gt; Unit, val onAccessibilityStatementClick: () -&gt; Unit, val onLicenseClick: () -&gt; Unit, val onTermsAndConditionsClick: () -&gt; Unit )</ID>
+    <ID>LongParameterList:SettingsScreen.kt$SettingsRouteActions$( val onAccountClick: () -&gt; Unit, val onSignOutClick: () -&gt; Unit, val onYourAccountsClick: () -&gt; Unit, val onMessagesClick: () -&gt; Unit, val onNotificationsClick: () -&gt; Unit, val onBiometricsClick: () -&gt; Unit, val onPrivacyPolicyClick: () -&gt; Unit, val onHelpClick: () -&gt; Unit, val onAccessibilityStatementClick: () -&gt; Unit, val onOpenSourceLicenseClick: () -&gt; Unit, val onTermsAndConditionsClick: () -&gt; Unit )</ID>
+    <ID>LongParameterList:YourAccountsScreen.kt$( accounts: List&lt;LinkedAccountUiModel&gt;, accountsUiState: LinkedAccountsUiState, onBack: () -&gt; Unit, onRemoveIconClicked: (String) -&gt; Unit, onUnlinkConfirmed: (String, String) -&gt; Unit, onUnlinkCancelled: (String, String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:YourAccountsScreen.kt$( titleText: String, bodyText: String, confirmButtonText: String, cancelButtonText: String, onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>MagicNumber:YourAccountsViewModel.kt$YourAccountsViewModel$5000</ID>
+    <ID>MatchingDeclarationName:SettingsScreen.kt$SettingsRouteActions</ID>
+    <ID>MaxLineLength:YourAccountsViewModelTest.kt$YourAccountsViewModelTest$fun</ID>
+    <ID>TooManyFunctions:SettingsScreen.kt$uk.gov.govuk.settings.ui.SettingsScreen.kt</ID>
+    <ID>TooManyFunctions:SettingsViewModel.kt$SettingsViewModel : ViewModel</ID>
+  </CurrentIssues>
+</SmellBaseline>
