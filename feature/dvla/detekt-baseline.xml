@@ -1,0 +1,200 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:VehicleColour.kt$internal fun RemoteVehicleColour?.toDomain()</ID>
+    <ID>CyclomaticComplexMethod:VehicleColourMapper.kt$fun VehicleColour.getResource()</ID>
+    <ID>ForbiddenComment:StringProvider.kt$// TODO: return unknown for now, other states in future tickets</ID>
+    <ID>ForbiddenComment:VehicleDetailsHeader.kt$// TODO: Improve FullScreenHeader to accept menu items and replace this custom header</ID>
+    <ID>FunctionNaming:AddVehicleListItem.kt$@Composable fun AddVehicleListItem( title: String, @DrawableRes icon: Int, onClick: () -&gt; Unit, modifier: Modifier = Modifier, isFirst: Boolean = true, isLast: Boolean = true )</ID>
+    <ID>FunctionNaming:AddVehicleListItem.kt$@PreviewLightDark @Composable internal fun AddVehicleListItemPreview()</ID>
+    <ID>FunctionNaming:CheckVehicleDetailsHeader.kt$@Composable internal fun CheckVehicleDetailsHeader( onClose: () -&gt; Unit, onSearch: () -&gt; Unit, menuItems: List&lt;OverflowMenuItem&gt;, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, modifier: Modifier = Modifier, backgroundColour: Color = GovUkTheme.colourScheme.surfaces.background, actionColour: Color = GovUkTheme.colourScheme.textAndIcons.linkSecondary )</ID>
+    <ID>FunctionNaming:CheckVehicleDetailsHeader.kt$@PreviewLightDark @Composable private fun CheckVehicleDetailsHeaderPreview()</ID>
+    <ID>FunctionNaming:CheckVehicleDetailsRoute.kt$@Composable internal fun CheckVehicleDetailsRoute( launchBrowser: (String) -&gt; Unit, onBack: () -&gt; Unit, onVehicleFound: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:CheckVehicleDetailsScreen.kt$@Composable internal fun CheckVehicleDetailsScreen( details: VehicleDetailsUiModel, onClose: () -&gt; Unit, onSearch: () -&gt; Unit, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, launchBrowser: (text: String, url: UrlModel) -&gt; Unit, onPageView: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:CheckVehicleDetailsScreen.kt$@PreviewLightDark @Composable internal fun CheckVehicleDetailsScreenPreview()</ID>
+    <ID>FunctionNaming:CheckVehicleSheet.kt$@Composable internal fun SheetPreview( state: CheckVehicleSheetState )</ID>
+    <ID>FunctionNaming:CheckVehicleSheet.kt$@Composable private fun CheckVehicleSheetContent( state: CheckVehicleSheetState, onRegistrationChange: (String) -&gt; Unit, onClear: () -&gt; Unit, onSubmit: () -&gt; Unit, onCancel: () -&gt; Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester = remember { FocusRequester() } )</ID>
+    <ID>FunctionNaming:CheckVehicleSheet.kt$@Composable private fun CheckVehicleSheetLabel( state: CheckVehicleSheetState, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:CheckVehicleSheet.kt$@Composable private fun RegistrationInput( registration: String, enabled: Boolean, onRegistrationChange: (String) -&gt; Unit, onClear: () -&gt; Unit, onSubmit: () -&gt; Unit, focusRequester: FocusRequester, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:CheckVehicleSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun CheckVehicleSheet( state: CheckVehicleSheetState, onRegistrationChange: (String) -&gt; Unit, onClear: () -&gt; Unit, onSubmit: () -&gt; Unit, onCancel: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:CheckVehicleSheet.kt$@PreviewLightDark @Composable internal fun CheckVehicleSheetCompletePreview()</ID>
+    <ID>FunctionNaming:CheckVehicleSheet.kt$@PreviewLightDark @Composable internal fun CheckVehicleSheetEmptyPreview()</ID>
+    <ID>FunctionNaming:CheckVehicleSheet.kt$@PreviewLightDark @Composable internal fun CheckVehicleSheetLoadingPreview()</ID>
+    <ID>FunctionNaming:CheckVehicleSheet.kt$@PreviewLightDark @Composable internal fun CheckVehicleSheetNotFoundPreview()</ID>
+    <ID>FunctionNaming:CheckVehicleSheet.kt$@PreviewLightDark @Composable internal fun CheckVehicleSheetSearchUnavailablePreview()</ID>
+    <ID>FunctionNaming:CheckVehicleSheet.kt$@PreviewLightDark @Composable internal fun CheckVehicleSheetTypingPreview()</ID>
+    <ID>FunctionNaming:CheckVehicleWidget.kt$@Composable fun CheckVehicleCard( prompt: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:CheckVehicleWidget.kt$@Composable fun CheckVehicleWidget( onVehicleFound: (regNumber: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:CheckVehicleWidget.kt$@Preview(showBackground = true) @Composable internal fun CheckAVehicleWidgetPreview()</ID>
+    <ID>FunctionNaming:CheckVehicleWidget.kt$@PreviewLightDark @Composable internal fun SearchVehicleCardPreview()</ID>
+    <ID>FunctionNaming:DrivingCategoriesSection.kt$@Composable internal fun DrivingCategoriesSection( onClick: (text: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:DrivingCategoriesSection.kt$@PreviewLightDark @Composable private fun DrivingCategoriesSectionPreview()</ID>
+    <ID>FunctionNaming:DrivingRecordSection.kt$@Composable internal fun DrivingRecordSection( onLinkClick: (text: String, url: UrlModel) -&gt; Unit, url: String, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:DrivingRecordSection.kt$@PreviewLightDark @Composable internal fun DrivingRecordSectionPreview()</ID>
+    <ID>FunctionNaming:DvlaLinkCard.kt$@Composable internal fun DvlaLinkCard( state: ServiceLinkStatus, onActionClick: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:DvlaLinkHeader.kt$@Composable fun DvlaLinkHeader( onActionClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:DvlaLinkIntroScreen.kt$@Composable internal fun DvlaLinkIntroScreen( onClose: () -&gt; Unit, onContinue: (String) -&gt; Unit, onPageView: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:DvlaLinkingRoute.kt$@Composable internal fun DvlaLinkingRoute( onLaunchBrowser: (String) -&gt; Unit, onLinkComplete: () -&gt; Unit, onUnlinkComplete: () -&gt; Unit, onWebFlowClosed: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:DvlaLinkingRoute.kt$@Composable private fun DvlaLinkErrorScreen( onPageView: (String) -&gt; Unit, onBackToDrivingClicked: (String) -&gt; Unit, onVisitGovUkClicked: (String, String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:DvlaLinkingRoute.kt$@Composable private fun DvlaLinkSuccessScreen( onPageView: (String) -&gt; Unit, onContinue: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:DvlaLinkingRoute.kt$@Composable private fun DvlaLoadingScreen( title: String, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:DvlaLinkingRoute.kt$@Composable private fun DvlaOfflineScreen( onPageView: (String) -&gt; Unit, onTryAgain: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:InfoStatusItem.kt$@Composable internal fun InfoStatusItem( title: AccessibleString, modifier: Modifier = Modifier, subtitle: AccessibleString? = null, @DrawableRes icon: Int? = null, isFirst: Boolean = false, isLast: Boolean = false, background: Color = GovUkTheme.colourScheme.surfaces.list )</ID>
+    <ID>FunctionNaming:InfoStatusItem.kt$@PreviewLightDark @Composable internal fun InfoStatusItemPreview()</ID>
+    <ID>FunctionNaming:InfoStatusItem.kt$@PreviewLightDark @Composable internal fun InfoStatusItemWithNoIconPreview()</ID>
+    <ID>FunctionNaming:InfoStatusItem.kt$@PreviewLightDark @Composable internal fun InfoStatusItemWithSubtitlePreview()</ID>
+    <ID>FunctionNaming:LicenceCategoriesRoute.kt$@Composable internal fun LicenceCategoriesRoute( launchBrowser: (String) -&gt; Unit, onBack: () -&gt; Unit, onCategoryInfoClick: (code: String, type: EntitlementType) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LicenceCategoriesRoute.kt$@Composable private fun LicenceCategoriesError( onBack: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LicenceCategoriesScreen.kt$@Composable internal fun LicenceCategoriesScreen( categories: LicenceCategoriesUiModel, onBack: () -&gt; Unit, onPageView: (title: String) -&gt; Unit, onCategoryInfoClick: (code: String, type: EntitlementType) -&gt; Unit, onFurtherInfoLinkClick: (text: String, url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LicenceCategoriesScreen.kt$@Composable private fun CategoryGroup( group: LicenceCategoryGroupUiModel, onInfoClick: (code: String) -&gt; Unit )</ID>
+    <ID>FunctionNaming:LicenceCategoriesScreen.kt$@Composable private fun CategorySection( title: String, groups: List&lt;LicenceCategoryGroupUiModel&gt;, onInfoClick: (code: String) -&gt; Unit )</ID>
+    <ID>FunctionNaming:LicenceCategoriesScreen.kt$@Composable private fun FurtherInformation( links: List&lt;LicenceCategoryLinkUiModel&gt;, onLinkClick: (text: String, url: String) -&gt; Unit )</ID>
+    <ID>FunctionNaming:LicenceCategoriesScreen.kt$@PreviewLightDark @Composable internal fun LicenceCategoriesScreenPreview()</ID>
+    <ID>FunctionNaming:LicenceCategoryDetailRoute.kt$@Composable internal fun LicenceCategoryDetailRoute( onBack: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LicenceCategoryDetailRoute.kt$@Composable private fun LicenceCategoriesError( onBack: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LicenceCategoryDetailScreen.kt$@Composable internal fun LicenceCategoryDetailScreen( detail: LicenceCategoryDetailUiModel, onBack: () -&gt; Unit, onPageView: (title: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LicenceCategoryDetailScreen.kt$@Composable private fun CategoryBadge( category: LicenceCategoryUiModel )</ID>
+    <ID>FunctionNaming:LicenceCategoryDetailScreen.kt$@Composable private fun RestrictionRow( restriction: LicenceCategoryRestrictionUiModel )</ID>
+    <ID>FunctionNaming:LicenceCategoryDetailScreen.kt$@Composable private fun ValidityRow( label: String, date: String )</ID>
+    <ID>FunctionNaming:LicenceCategoryDetailScreen.kt$@PreviewLightDark @Composable internal fun LicenceCategoryDetailScreenNoIconPreview()</ID>
+    <ID>FunctionNaming:LicenceCategoryDetailScreen.kt$@PreviewLightDark @Composable internal fun LicenceCategoryDetailScreenPreview()</ID>
+    <ID>FunctionNaming:LicenceCategoryListItem.kt$@Composable internal fun CategoryListItem( category: LicenceCategoryUiModel, onInfoClick: () -&gt; Unit, modifier: Modifier = Modifier, showDivider: Boolean = true )</ID>
+    <ID>FunctionNaming:LicenceCategoryListItem.kt$@PreviewLightDark @Composable private fun CategoryListItemPreview()</ID>
+    <ID>FunctionNaming:LicenceNotAvailableCard.kt$@Composable internal fun LicenceNotAvailableCard( onClick: (text: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LicenceNotAvailableCard.kt$@PreviewLightDark @Composable internal fun LicenceNotAvailableCardPreview()</ID>
+    <ID>FunctionNaming:LicenceStatusCard.kt$@Composable internal fun LicenceStatusCard( title: String, description: String, modifier: Modifier = Modifier, linkText: String? = null, onLinkClick: (text: String) -&gt; Unit = {} )</ID>
+    <ID>FunctionNaming:LicenceStatusCard.kt$@PreviewLightDark @Composable private fun LicenceStatusCardPreview()</ID>
+    <ID>FunctionNaming:LicenceStatusCard.kt$@PreviewLightDark @Composable private fun LicenceStatusCardWithoutLinkPreview()</ID>
+    <ID>FunctionNaming:LicenceSummaryCard.kt$@Composable internal fun LicenceSummaryCard( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, licenceSummary: LicenceSummaryUiModel, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, onLicenceNumberLongClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LicenceSummaryCard.kt$@Composable internal fun LicenceSummaryHeader( licenceType: String, licenceNumber: String, menuItems: List&lt;OverflowMenuItem&gt;, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, onLicenceNumberLongClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:LicenceSummaryCard.kt$@PreviewLightDark @Composable internal fun LicenceHeaderPreview()</ID>
+    <ID>FunctionNaming:LicenceSummaryCard.kt$@PreviewLightDark @Composable internal fun LicenceSummaryCardExpiredPreview()</ID>
+    <ID>FunctionNaming:LicenceSummaryCard.kt$@PreviewLightDark @Composable internal fun LicenceSummaryCardPreview()</ID>
+    <ID>FunctionNaming:LinkStatusItem.kt$@Composable internal fun LinkStatusItem( title: AccessibleString, text: AccessibleString, onClick: () -&gt; Unit, modifier: Modifier = Modifier, isFirst: Boolean = false, isLast: Boolean = false, background: Color = GovUkTheme.colourScheme.surfaces.list )</ID>
+    <ID>FunctionNaming:LinkStatusItem.kt$@PreviewLightDark @Composable internal fun LinkStatusItemPreview()</ID>
+    <ID>FunctionNaming:NoLicenceCard.kt$@Composable internal fun NoLicenceCard( modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:NoLicenceCard.kt$@PreviewLightDark @Composable internal fun NoLicenceCardPreview()</ID>
+    <ID>FunctionNaming:OverflowMenu.kt$@Composable internal fun OverflowMenu( modifier: Modifier = Modifier, menuItems: List&lt;OverflowMenuItem&gt;, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, actionColour: Color = GovUkTheme.colourScheme.surfaces.cardOverflowButton, overflowButton: @Composable (onClick: () -&gt; Unit) -&gt; Unit = { onClick -&gt; OverflowButton( onClick = onClick, altText = stringResource(R.string.more_options_alt_text), background = actionColour ) } )</ID>
+    <ID>FunctionNaming:OverflowMenu.kt$@Composable private fun OverflowMenuItemRow( title: AccessibleString, onClick: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:RegistrationPlate.kt$@Composable internal fun RegistrationPlate( registration: String, modifier: Modifier = Modifier, isLarge: Boolean = false, style: RegistrationPlateStyle = RegistrationPlateStyle.REAR )</ID>
+    <ID>FunctionNaming:RegistrationPlate.kt$@PreviewLightDark @Composable internal fun RegistrationPlatePreview()</ID>
+    <ID>FunctionNaming:StatusStyles.kt$@Composable internal fun Caption( text: AccessibleString, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:StatusStyles.kt$@Composable internal fun StatusButton( text: AccessibleString, onClick: () -&gt; Unit, modifier: Modifier = Modifier, isPrimary: Boolean = true, caption: AccessibleString? = null )</ID>
+    <ID>FunctionNaming:StatusUiItem.kt$@Composable internal fun StatusUiItem( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, statusUiModel: StatusUiModel, modifier: Modifier = Modifier, isLast: Boolean = false, background: Color = GovUkTheme.colourScheme.surfaces.list )</ID>
+    <ID>FunctionNaming:StatusUiItem.kt$@Composable private fun CountdownRow( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, statusUiModel: StatusUiModel.CountdownRow, modifier: Modifier = Modifier, isLast: Boolean, background: Color )</ID>
+    <ID>FunctionNaming:StatusUiItem.kt$@Composable private fun InfoRow( statusUiModel: StatusUiModel.InfoRow, modifier: Modifier = Modifier, isLast: Boolean, background: Color )</ID>
+    <ID>FunctionNaming:StatusUiItem.kt$@Composable private fun LinkRow( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, statusUiModel: StatusUiModel.LinkRow, modifier: Modifier = Modifier, isLast: Boolean, background: Color )</ID>
+    <ID>FunctionNaming:StatusUiItem.kt$@Composable private fun StatusRow( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, statusUiModel: StatusUiModel.StatusRow, modifier: Modifier = Modifier, isLast: Boolean, background: Color )</ID>
+    <ID>FunctionNaming:StatusUiItem.kt$@Composable private fun Style( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, style: StatusStyle )</ID>
+    <ID>FunctionNaming:SummaryCardHeader.kt$@Composable internal fun SummaryCardHeader( leadingContent: @Composable () -&gt; Unit, menuItems: List&lt;OverflowMenuItem&gt;, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, modifier: Modifier = Modifier, mainContent: @Composable ColumnScope.() -&gt; Unit )</ID>
+    <ID>FunctionNaming:SummaryErrorCard.kt$@Composable internal fun SummaryErrorCard( text: AccessibleString, subIntroText: String, subOutroText: String, subLinkText: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, subAltText: String? = null )</ID>
+    <ID>FunctionNaming:SummaryErrorCard.kt$@PreviewLightDark @Composable internal fun SummaryErrorCardPreview()</ID>
+    <ID>FunctionNaming:VehicleDetailsContent.kt$@Composable internal fun VehicleDetailsContent( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, details: VehicleDetailsUiModel, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:VehicleDetailsHeader.kt$@Composable internal fun VehicleDetailsHeader( onBack: () -&gt; Unit, menuItems: List&lt;OverflowMenuItem&gt;, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, modifier: Modifier = Modifier, backgroundColour: Color = GovUkTheme.colourScheme.surfaces.background, actionColour: Color = GovUkTheme.colourScheme.textAndIcons.linkSecondary )</ID>
+    <ID>FunctionNaming:VehicleDetailsHeader.kt$@PreviewLightDark @Composable private fun VehicleDetailsHeaderPreview()</ID>
+    <ID>FunctionNaming:VehicleDetailsRoute.kt$@Composable internal fun VehicleDetailsRoute( launchBrowser: (String) -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:VehicleDetailsRoute.kt$@Composable private fun ErrorScreen( onBack: () -&gt; Unit, onPageView: (title: String) -&gt; Unit, onClick: (text: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:VehicleDetailsRoute.kt$@Composable private fun VehicleDetailsScreen( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, onBack: () -&gt; Unit, onPageView: () -&gt; Unit, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, details: VehicleDetailsUiModel, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:VehicleDetailsRoute.kt$@Preview @Composable internal fun VehicleDetailsScreenPreview()</ID>
+    <ID>FunctionNaming:VehicleDetailsRoute.kt$@PreviewLightDark @Composable internal fun ErrorScreenPreview()</ID>
+    <ID>FunctionNaming:VehicleSummaryCard.kt$@Composable internal fun VehicleSummaryCard( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, vehicleSummary: VehicleSummaryUiModel, onVehicleDetailsClick: (text: String, vehicleId: Int) -&gt; Unit, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:VehicleSummaryCard.kt$@Composable internal fun VehicleSummaryHeader( registration: String, make: String, model: String, menuItems: List&lt;OverflowMenuItem&gt;, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:VehicleSummaryCard.kt$@PreviewLightDark @Composable internal fun VehicleHeaderPreview()</ID>
+    <ID>FunctionNaming:VehicleSummaryCard.kt$@PreviewLightDark @Composable internal fun VehicleSummaryCardPreview()</ID>
+    <ID>FunctionNaming:VehicleSummaryCard.kt$@PreviewLightDark @Composable internal fun VehicleSummaryRegistrationPlatePreview()</ID>
+    <ID>FunctionNaming:VehiclesAndLicenceSummaryWidget.kt$@Composable fun VehiclesAndLicenceSummaryWidget( launchBrowser: (String) -&gt; Unit, onVehicleDetailsClick: (vehicleId: Int) -&gt; Unit, onDrivingCategoriesClick: () -&gt; Unit, modifier: Modifier = Modifier, vehiclesFooter: @Composable () -&gt; Unit = {} )</ID>
+    <ID>FunctionNaming:VehiclesAndLicenceSummaryWidget.kt$@Composable private fun AccountError( onClick: (text: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:VehiclesAndLicenceSummaryWidget.kt$@Composable private fun LicenceSummaryError( onClick: (text: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:VehiclesAndLicenceSummaryWidget.kt$@Composable private fun LicenceSummarySuccess( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, licenceSummary: LicenceSummaryUiModel, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, onLicenceNumberLongClick: () -&gt; Unit, onCategoriesClick: (text: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:VehiclesAndLicenceSummaryWidget.kt$@Composable private fun LicenceViewContent( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, licenceState: LicenceSummaryUiState, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, onLicenceNumberLongClick: (String) -&gt; Unit, onCategoriesClick: (text: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:VehiclesAndLicenceSummaryWidget.kt$@Composable private fun VehicleSummaryError( onClick: (text: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:VehiclesAndLicenceSummaryWidget.kt$@Composable private fun VehiclesAndLicenceSummaryLoading( modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:VehiclesAndLicenceSummaryWidget.kt$@Composable private fun VehiclesSummaryEmpty( onAddVehiclesClick: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:VehiclesAndLicenceSummaryWidget.kt$@Composable private fun VehiclesSummarySuccess( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, vehicles: List&lt;VehicleSummaryUiModel&gt;, onAddVehicleClick: ((String) -&gt; Unit)?, onVehicleDetailsClick: (text: String, vehicleId: Int) -&gt; Unit, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:VehiclesAndLicenceSummaryWidget.kt$@Composable private fun VehiclesViewContent( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, onVehicleDetailsClick: (text: String, vehicleId: Int) -&gt; Unit, vehiclesState: VehiclesSummaryUiState, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, onAddVehiclesClick: ((String) -&gt; Unit)?, onAddAnotherVehicleClick: ((String) -&gt; Unit)?, modifier: Modifier = Modifier )</ID>
+    <ID>LargeClass:TaxAndMotStatusMapperTest.kt$TaxAndMotStatusMapperTest</ID>
+    <ID>LargeClass:VehicleDetailsMapperTest.kt$VehicleDetailsMapperTest</ID>
+    <ID>LongMethod:CheckVehicleDetailsRoute.kt$@Composable internal fun CheckVehicleDetailsRoute( launchBrowser: (String) -&gt; Unit, onBack: () -&gt; Unit, onVehicleFound: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:CheckVehicleDetailsScreen.kt$@PreviewLightDark @Composable internal fun CheckVehicleDetailsScreenPreview()</ID>
+    <ID>LongMethod:CheckVehicleSheet.kt$@Composable private fun RegistrationInput( registration: String, enabled: Boolean, onRegistrationChange: (String) -&gt; Unit, onClear: () -&gt; Unit, onSubmit: () -&gt; Unit, focusRequester: FocusRequester, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:DvlaLinkingRoute.kt$@Composable internal fun DvlaLinkingRoute( onLaunchBrowser: (String) -&gt; Unit, onLinkComplete: () -&gt; Unit, onUnlinkComplete: () -&gt; Unit, onWebFlowClosed: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:DvlaNavigation.kt$fun NavGraphBuilder.dvlaGraph( onBack: () -&gt; Unit, onIntroClose: () -&gt; Unit, onContinueToLink: () -&gt; Unit, launchBrowser: (String) -&gt; Unit, onWebFlowClosed: () -&gt; Unit, onLinkComplete: () -&gt; Unit, onUnlinkComplete: () -&gt; Unit, onVehicleFound: (String) -&gt; Unit, onCategoryInfoClick: (code: String, type: EntitlementType) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:FuelTypeMapper.kt$internal fun FuelType.getResources()</ID>
+    <ID>LongMethod:VehicleDetailsContent.kt$@Composable internal fun VehicleDetailsContent( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, details: VehicleDetailsUiModel, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:VehiclesAndLicenceSummaryWidget.kt$@Composable fun VehiclesAndLicenceSummaryWidget( launchBrowser: (String) -&gt; Unit, onVehicleDetailsClick: (vehicleId: Int) -&gt; Unit, onDrivingCategoriesClick: () -&gt; Unit, modifier: Modifier = Modifier, vehiclesFooter: @Composable () -&gt; Unit = {} )</ID>
+    <ID>LongParameterList:AddVehicleListItem.kt$( title: String, @DrawableRes icon: Int, onClick: () -&gt; Unit, modifier: Modifier = Modifier, isFirst: Boolean = true, isLast: Boolean = true )</ID>
+    <ID>LongParameterList:CheckVehicleDetailsHeader.kt$( onClose: () -&gt; Unit, onSearch: () -&gt; Unit, menuItems: List&lt;OverflowMenuItem&gt;, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, modifier: Modifier = Modifier, backgroundColour: Color = GovUkTheme.colourScheme.surfaces.background, actionColour: Color = GovUkTheme.colourScheme.textAndIcons.linkSecondary )</ID>
+    <ID>LongParameterList:CheckVehicleDetailsScreen.kt$( details: VehicleDetailsUiModel, onClose: () -&gt; Unit, onSearch: () -&gt; Unit, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, launchBrowser: (text: String, url: UrlModel) -&gt; Unit, onPageView: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:CheckVehicleSheet.kt$( registration: String, enabled: Boolean, onRegistrationChange: (String) -&gt; Unit, onClear: () -&gt; Unit, onSubmit: () -&gt; Unit, focusRequester: FocusRequester, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:CheckVehicleSheet.kt$( state: CheckVehicleSheetState, onRegistrationChange: (String) -&gt; Unit, onClear: () -&gt; Unit, onSubmit: () -&gt; Unit, onCancel: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:CheckVehicleSheet.kt$( state: CheckVehicleSheetState, onRegistrationChange: (String) -&gt; Unit, onClear: () -&gt; Unit, onSubmit: () -&gt; Unit, onCancel: () -&gt; Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester = remember { FocusRequester() } )</ID>
+    <ID>LongParameterList:DvlaNavigation.kt$( onBack: () -&gt; Unit, onIntroClose: () -&gt; Unit, onContinueToLink: () -&gt; Unit, launchBrowser: (String) -&gt; Unit, onWebFlowClosed: () -&gt; Unit, onLinkComplete: () -&gt; Unit, onUnlinkComplete: () -&gt; Unit, onVehicleFound: (String) -&gt; Unit, onCategoryInfoClick: (code: String, type: EntitlementType) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:EntitlementTest.kt$EntitlementTest$( categoryCode: String? = "B", categoryType: RemoteEntitlementType? = RemoteEntitlementType.FULL, fromDate: String? = null, expiryDate: String? = null, restrictions: List&lt;RemoteRestriction&gt;? = null, categoryLegalLiteral: String? = null )</ID>
+    <ID>LongParameterList:InfoStatusItem.kt$( title: AccessibleString, modifier: Modifier = Modifier, subtitle: AccessibleString? = null, @DrawableRes icon: Int? = null, isFirst: Boolean = false, isLast: Boolean = false, background: Color = GovUkTheme.colourScheme.surfaces.list )</ID>
+    <ID>LongParameterList:LicenceCategoriesScreen.kt$( categories: LicenceCategoriesUiModel, onBack: () -&gt; Unit, onPageView: (title: String) -&gt; Unit, onCategoryInfoClick: (code: String, type: EntitlementType) -&gt; Unit, onFurtherInfoLinkClick: (text: String, url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:LicenceSummaryCard.kt$( licenceType: String, licenceNumber: String, menuItems: List&lt;OverflowMenuItem&gt;, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, onLicenceNumberLongClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:LinkStatusItem.kt$( title: AccessibleString, text: AccessibleString, onClick: () -&gt; Unit, modifier: Modifier = Modifier, isFirst: Boolean = false, isLast: Boolean = false, background: Color = GovUkTheme.colourScheme.surfaces.list )</ID>
+    <ID>LongParameterList:SummaryErrorCard.kt$( text: AccessibleString, subIntroText: String, subOutroText: String, subLinkText: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, subAltText: String? = null )</ID>
+    <ID>LongParameterList:TaxAndMotStatusMapperTest.kt$TaxAndMotStatusMapperTest$( model: String? = null, sornStart: LocalDate? = null, motStatus: MotStatus = MotStatus.UNKNOWN, motExpiryDate: LocalDate? = null, taxStatus: TaxStatus = TaxStatus.UNKNOWN, taxExpiryDate: LocalDate? = null, currentLicencePaymentMethod: String? = null )</ID>
+    <ID>LongParameterList:VehicleDetailsHeader.kt$( onBack: () -&gt; Unit, menuItems: List&lt;OverflowMenuItem&gt;, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, modifier: Modifier = Modifier, backgroundColour: Color = GovUkTheme.colourScheme.surfaces.background, actionColour: Color = GovUkTheme.colourScheme.textAndIcons.linkSecondary )</ID>
+    <ID>LongParameterList:VehicleDetailsMapperTest.kt$VehicleDetailsMapperTest$( keeperTitle: String? = "MR", keeperFirstNames: String? = "DAWN", keeperLastName: String? = "WILLIAMS", keeperFullAddress: String? = "Long View Rd\nMorriston\nSwansea\nSA6 7JL", colour: VehicleColour = VehicleColour.RED, secondaryColour: VehicleColour? = null, engineCapacity: Int? = 2000, dateOfFirstRegistration: LocalDate? = LocalDate.of(2020, 6, 1), exhaustEmissionsCo2: Int? = 199, model: String? = null, fuelType: FuelType = FuelType.PETROL, sornStart: LocalDate? = null, taxStatus: TaxStatus = TaxStatus.TAXED )</ID>
+    <ID>LongParameterList:VehicleDetailsRoute.kt$( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, onBack: () -&gt; Unit, onPageView: () -&gt; Unit, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, details: VehicleDetailsUiModel, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:VehicleSummaryCard.kt$( registration: String, make: String, model: String, menuItems: List&lt;OverflowMenuItem&gt;, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:VehiclesAndLicenceSummaryWidget.kt$( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, licenceState: LicenceSummaryUiState, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, onLicenceNumberLongClick: (String) -&gt; Unit, onCategoriesClick: (text: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:VehiclesAndLicenceSummaryWidget.kt$( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, licenceSummary: LicenceSummaryUiModel, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, onLicenceNumberLongClick: () -&gt; Unit, onCategoriesClick: (text: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:VehiclesAndLicenceSummaryWidget.kt$( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, onVehicleDetailsClick: (text: String, vehicleId: Int) -&gt; Unit, vehiclesState: VehiclesSummaryUiState, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, onAddVehiclesClick: ((String) -&gt; Unit)?, onAddAnotherVehicleClick: ((String) -&gt; Unit)?, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:VehiclesAndLicenceSummaryWidget.kt$( launchBrowser: (text: String, url: UrlModel) -&gt; Unit, vehicles: List&lt;VehicleSummaryUiModel&gt;, onAddVehicleClick: ((String) -&gt; Unit)?, onVehicleDetailsClick: (text: String, vehicleId: Int) -&gt; Unit, onMenuItemClick: (OverflowMenuItem) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>MagicNumber:ApiCall.kt$404</ID>
+    <ID>MagicNumber:DateExtension.kt$100</ID>
+    <ID>MagicNumber:RegistrationPlate.kt$0.05f</ID>
+    <ID>MatchingDeclarationName:RegistrationPlate.kt$RegistrationPlateStyle</ID>
+    <ID>MaxLineLength:CheckVehicleDetailsMapper.kt$CheckVehicleDetailsMapper$*</ID>
+    <ID>MaxLineLength:CheckVehicleWidgetViewModelTest.kt$CheckVehicleWidgetViewModelTest$fun</ID>
+    <ID>MaxLineLength:DvlaDataStoreTest.kt$DvlaDataStoreTest$fun</ID>
+    <ID>MaxLineLength:DvlaLinkWidgetViewModelTest.kt$DvlaLinkWidgetViewModelTest$fun</ID>
+    <ID>MaxLineLength:DvlaRepo.kt$DvlaRepo$internal suspend</ID>
+    <ID>MaxLineLength:DvlaRepoTest.kt$DvlaRepoTest$fun</ID>
+    <ID>MaxLineLength:DvlaViewModelTest.kt$DvlaViewModelTest$fun</ID>
+    <ID>MaxLineLength:EntitlementTest.kt$EntitlementTest$fun</ID>
+    <ID>MaxLineLength:KeeperUiModelTest.kt$KeeperUiModelTest$fun</ID>
+    <ID>MaxLineLength:LicenceCategoriesMapperTest.kt$LicenceCategoriesMapperTest$fun</ID>
+    <ID>MaxLineLength:LicenceCategoryDetailViewModelTest.kt$LicenceCategoryDetailViewModelTest$fun</ID>
+    <ID>MaxLineLength:LicenceStatusTest.kt$LicenceStatusTest$assertEquals(LicenceStatus.REFUSED_FOR_MEDICAL_REASONS, RemoteLicenceStatus.REFUSED_FOR_MEDICAL_REASONS.toDomain())</ID>
+    <ID>MaxLineLength:LicenceStatusTest.kt$LicenceStatusTest$assertEquals(LicenceStatus.REVOKED_FOR_MEDICAL_REASONS, RemoteLicenceStatus.REVOKED_FOR_MEDICAL_REASONS.toDomain())</ID>
+    <ID>MaxLineLength:LicenceStatusTest.kt$LicenceStatusTest$assertEquals(LicenceStatus.SURRENDERED_FOR_MEDICAL_REASONS, RemoteLicenceStatus.SURRENDERED_FOR_MEDICAL_REASONS.toDomain())</ID>
+    <ID>MaxLineLength:LicenceSummaryMapperTest.kt$LicenceSummaryMapperTest$every { stringProvider.getString(R.string.licence_id_footnote, *anyVararg()) } returns "This is not a valid form of identification"</ID>
+    <ID>MaxLineLength:LicenceSummaryMapperTest.kt$LicenceSummaryMapperTest$fun</ID>
+    <ID>MaxLineLength:LicenceSummaryMapperTest.kt$LicenceSummaryMapperTest$val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.SURRENDERED_FOR_MEDICAL_REASONS), dvlaUrls)</ID>
+    <ID>MaxLineLength:StringProvider.kt$val id = resId ?: return getString(R.string.status_unknown) // TODO: return unknown for now, other states in future tickets</ID>
+    <ID>MaxLineLength:StringProviderImplTest.kt$StringProviderImplTest$fun</ID>
+    <ID>MaxLineLength:TaxAndMotStatusMapperTest.kt$TaxAndMotStatusMapperTest$fun</ID>
+    <ID>MaxLineLength:VehicleDetailsMapperTest.kt$VehicleDetailsMapperTest$every { stringProvider.getString(R.string.first_registered_alt_text, "June 2020") } returns "First registered June 2020"</ID>
+    <ID>MaxLineLength:VehicleDetailsMapperTest.kt$VehicleDetailsMapperTest$fun</ID>
+    <ID>MaxLineLength:VehicleDetailsViewModelTest.kt$VehicleDetailsViewModelTest$assertEquals(VehicleDetailsUiState.Error(UrlModel("https://www.gov.uk")), initialisedViewModel.uiState.value)</ID>
+    <ID>MaxLineLength:VehicleDetailsViewModelTest.kt$VehicleDetailsViewModelTest$assertEquals(VehicleDetailsUiState.Error(UrlModel("https://www.test.com")), initialisedViewModel.uiState.value)</ID>
+    <ID>MaxLineLength:VehicleDetailsViewModelTest.kt$VehicleDetailsViewModelTest$fun</ID>
+    <ID>MaxLineLength:VehicleMenuItemsMapperTest.kt$VehicleMenuItemsMapperTest$fun</ID>
+    <ID>MaxLineLength:VehicleSummaryMapperTest.kt$VehicleSummaryMapperTest$fun</ID>
+    <ID>MaxLineLength:VehiclesAndLicenceSummaryViewModelTest.kt$VehiclesAndLicenceSummaryViewModelTest$fun</ID>
+    <ID>ReturnCount:LicenceCategoryDetailViewModel.kt$LicenceCategoryDetailViewModel$private fun createInitialState(): LicenceCategoryDetailUiState</ID>
+    <ID>ReturnCount:LicenceSummaryMapper.kt$LicenceSummaryMapper$fun toUiModel( details: LicenceDetails, dvlaUrls: DvlaUrls? ): LicenceSummaryUiState</ID>
+    <ID>SwallowedException:ApiCall.kt$e: AuthenticationException</ID>
+    <ID>SwallowedException:ApiCall.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ApiCall.kt$e: Exception</ID>
+    <ID>TooManyFunctions:CheckVehicleSheet.kt$uk.gov.govuk.dvla.ui.component.CheckVehicleSheet.kt</ID>
+    <ID>TooManyFunctions:DvlaRepo.kt$DvlaRepo</ID>
+    <ID>TooManyFunctions:DvlaViewModel.kt$DvlaViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:LicenceSummaryMapper.kt$LicenceSummaryMapper</ID>
+    <ID>TooManyFunctions:TaxAndMotStatusMapper.kt$TaxAndMotStatusMapper</ID>
+    <ID>TooManyFunctions:VehiclesAndLicenceSummaryViewModel.kt$VehiclesAndLicenceSummaryViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:VehiclesAndLicenceSummaryWidget.kt$uk.gov.govuk.dvla.ui.VehiclesAndLicenceSummaryWidget.kt</ID>
+    <ID>UnusedPrivateMember:CheckVehicleDetailsHeader.kt$@PreviewLightDark @Composable private fun CheckVehicleDetailsHeaderPreview()</ID>
+    <ID>UnusedPrivateMember:DrivingCategoriesSection.kt$@PreviewLightDark @Composable private fun DrivingCategoriesSectionPreview()</ID>
+    <ID>UnusedPrivateMember:LicenceCategoryListItem.kt$@PreviewLightDark @Composable private fun CategoryListItemPreview()</ID>
+    <ID>UnusedPrivateMember:LicenceStatusCard.kt$@PreviewLightDark @Composable private fun LicenceStatusCardPreview()</ID>
+    <ID>UnusedPrivateMember:LicenceStatusCard.kt$@PreviewLightDark @Composable private fun LicenceStatusCardWithoutLinkPreview()</ID>
+    <ID>UnusedPrivateMember:VehicleDetailsHeader.kt$@PreviewLightDark @Composable private fun VehicleDetailsHeaderPreview()</ID>
+    <ID>UnusedPrivateProperty:VehicleDetailsViewModelTest.kt$VehicleDetailsViewModelTest$val localViewModel = VehicleDetailsViewModel( emptySavedStateHandle, dvlaRepo, analyticsClient, mapper, configRepo )</ID>
+  </CurrentIssues>
+</SmellBaseline>

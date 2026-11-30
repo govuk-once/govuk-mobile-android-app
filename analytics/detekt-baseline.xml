@@ -1,0 +1,25 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:FirebaseAnalyticsClient.kt$FirebaseAnalyticsClient$private fun mapToBundle( map: Map&lt;String, Any&gt; ): Bundle</ID>
+    <ID>FunctionNaming:AnalyticsConsentScreen.kt$@Composable internal fun AnalyticsConsentRoute( analyticsConsentCompleted: () -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:AnalyticsConsentScreen.kt$@Composable private fun AnalyticsConsentScreen( onConsentGranted: () -&gt; Unit, onConsentDenied: () -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:AnalyticsConsentScreen.kt$@Composable private fun BulletItem( text: String, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:AnalyticsConsentScreen.kt$@Composable private fun BulletList( modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:AnalyticsConsentScreen.kt$@Preview(showBackground = true) @Composable private fun AnalyticsConsentPreview()</ID>
+    <ID>LargeClass:AnalyticsClientTest.kt$AnalyticsClientTest</ID>
+    <ID>LongMethod:QualtricsAnalyticsClient.kt$QualtricsAnalyticsClient$private fun qualtricsTheme(): QualtricsTheme</ID>
+    <ID>MagicNumber:QualtricsAnalyticsClient.kt$QualtricsAnalyticsClient$17</ID>
+    <ID>MagicNumber:QualtricsAnalyticsClient.kt$QualtricsAnalyticsClient$22</ID>
+    <ID>MagicNumber:QualtricsAnalyticsClient.kt$QualtricsAnalyticsClient$28</ID>
+    <ID>MaxLineLength:ActivityProviderTest.kt$ActivityProviderTest$fun</ID>
+    <ID>MaxLineLength:AnalyticsClientTest.kt$AnalyticsClientTest$fun</ID>
+    <ID>MaxLineLength:AnalyticsCoordinatorTest.kt$AnalyticsCoordinatorTest$fun</ID>
+    <ID>MaxLineLength:FirebaseAnalyticsClient.kt$FirebaseAnalyticsClient$value.isNotEmpty() &amp;&amp; value[0] is Int -&gt; bundle.putIntegerArrayList(key, value as ArrayList&lt;Int&gt;)</ID>
+    <ID>MaxLineLength:FirebaseAnalyticsClient.kt$FirebaseAnalyticsClient$value.isNotEmpty() &amp;&amp; value[0] is String -&gt; bundle.putStringArrayList(key, value as ArrayList&lt;String&gt;)</ID>
+    <ID>MaxLineLength:QualtricsAnalyticsClientTest.kt$QualtricsAnalyticsClientTest$fun</ID>
+    <ID>TooManyFunctions:AnalyticsClient.kt$AnalyticsClient</ID>
+    <ID>UnusedPrivateMember:AnalyticsConsentScreen.kt$@Preview(showBackground = true) @Composable private fun AnalyticsConsentPreview()</ID>
+  </CurrentIssues>
+</SmellBaseline>
