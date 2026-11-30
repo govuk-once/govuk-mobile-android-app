@@ -28,6 +28,7 @@ import uk.gov.govuk.design.ui.component.LargeTitleBoldLabel
 import uk.gov.govuk.design.ui.component.MediumVerticalSpacer
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 
+@Suppress("MagicNumber")
 @Composable
 fun ErrorPage(
     headerText: String,
