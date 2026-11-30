@@ -68,6 +68,7 @@ internal class DeeplinkHandler @Inject constructor(
     var onDeeplinkNotFound: (() -> Unit)? = null
     var onNotificationRead: ((String) -> Unit)? = null
 
+    @Suppress("ReturnCount")
     fun handleDeeplink(
         navController: NavController
     ) {
@@ -120,6 +121,7 @@ internal class DeeplinkHandler @Inject constructor(
     }
 
     /** Intercepts /callback/{service}/auth routes */
+    @Suppress("ReturnCount")
     private fun interceptLinkedServiceCallback(
         uri: Uri,
         navController: NavController
