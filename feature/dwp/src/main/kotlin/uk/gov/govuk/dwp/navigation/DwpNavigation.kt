@@ -10,7 +10,7 @@ import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import uk.gov.govuk.dwp.ui.CurrentPaymentsRoute
 import uk.gov.govuk.dwp.ui.DwpLinkingRoute
-import uk.gov.govuk.dwp.ui.HistoricalPaymentsScreen
+import uk.gov.govuk.dwp.ui.HistoricalPaymentsRoute
 
 const val DWP_GRAPH_ROUTE = "dwp_graph_route"
 internal const val DWP_LINK_ROUTE = "dwp_link_route"
@@ -19,6 +19,7 @@ const val HISTORICAL_PAYMENTS_ROUTE = "historical_payments_route/{benefitCode}/{
 
 fun NavGraphBuilder.dwpGraph(
     navController: NavController,
+    launchBrowser: (url: String) -> Unit,
     onClose: () -> Unit,
     onLinkComplete: () -> Unit,
     modifier: Modifier = Modifier
@@ -30,6 +31,7 @@ fun NavGraphBuilder.dwpGraph(
         composable(CURRENT_PAYMENTS_ROUTE) {
             CurrentPaymentsRoute(
                 onClick = navController::navigateToHistoricalPayments,
+                launchBrowser = launchBrowser,
                 modifier = modifier
             )
         }
@@ -46,10 +48,12 @@ fun NavGraphBuilder.dwpGraph(
         ) { backStackEntry ->
             val arguments = backStackEntry.arguments
 
-            HistoricalPaymentsScreen(
+            HistoricalPaymentsRoute(
                 benefitCode = arguments?.getString("benefitCode").orEmpty(),
                 benefitName = arguments?.getString("benefitName").orEmpty(),
                 frequency = arguments?.getString("frequency").orEmpty(),
+                launchBrowser = launchBrowser,
+                onBack = { navController.popBackStack() },
                 modifier = modifier
             )
         }

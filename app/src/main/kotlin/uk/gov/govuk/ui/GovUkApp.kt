@@ -709,7 +709,10 @@ private fun GovUkNavHost(
                                 DwpLinkHeader(
                                     onActionClick = { navController.navigateToDwpLinkIntro() },
                                     onShowTopicContent = onShowTopicContent,
-                                    onClick = navController::navigateToHistoricalPayments
+                                    onClick = navController::navigateToHistoricalPayments,
+                                    launchBrowser = { url ->
+                                        browserLauncher.launch(url) { showBrowserNotFoundAlert = true }
+                                    }
                                 )
                             }
                         }
@@ -740,7 +743,10 @@ private fun GovUkNavHost(
             dwpGraph(
                 navController,
                 onClose = { navController.popBackStack(DWP_GRAPH_ROUTE, inclusive = true) },
-                onLinkComplete = { navController.popBackStack(DWP_GRAPH_ROUTE, inclusive = true) }
+                onLinkComplete = { navController.popBackStack(DWP_GRAPH_ROUTE, inclusive = true) },
+                launchBrowser = { url ->
+                    browserLauncher.launch(url) { showBrowserNotFoundAlert = true }
+                }
             )
             dvlaGraph(
                 onBack = {

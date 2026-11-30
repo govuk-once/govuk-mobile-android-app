@@ -43,7 +43,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
 import uk.gov.govuk.design.ui.component.ListDivider
 import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
@@ -54,16 +53,22 @@ import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dwp.R
 import uk.gov.govuk.dwp.util.benefitFrequencyContentItem
 import uk.gov.govuk.dwp.util.convert
+import uk.gov.govuk.dwp.util.getBenefitLink
 import uk.gov.govuk.dwp.util.latestUpcomingPayments
 import uk.gov.govuk.dwp.util.toDistanceInWordsFormat
+import java.time.LocalDate
 
 @Composable
 internal fun CurrentPaymentsRoute(
     onClick: (String, String, String) -> Unit,
+    launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val benefitUrl = getBenefitLink("UC")
+
     CurrentPaymentsScreen(
         onClick = onClick,
+        onUrlClick = { launchBrowser(benefitUrl) },
         modifier = modifier
     )
 }
@@ -71,6 +76,7 @@ internal fun CurrentPaymentsRoute(
 @Composable
 internal fun CurrentPaymentsScreen(
     onClick: (String, String, String) -> Unit,
+    onUrlClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -121,7 +127,9 @@ internal fun CurrentPaymentsScreen(
                 }
 
                 item {
-                    UniversalCreditCard()
+                    UniversalCreditCard(
+                        onUrlClick = onUrlClick
+                    )
                 }
 
                 item {
@@ -148,6 +156,8 @@ internal fun BenefitsToggleSwitch(
             .padding(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // TODO: switch this out for a ConnectedButtonGroup - see TopicsWidget
+
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -279,7 +289,7 @@ private fun PaymentHeader(
                     .width(36.dp)
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.outline_more_horiz_24),
+                    painter = painterResource(R.drawable.outline_more_vert_24),
                     contentDescription = "",
                     modifier = Modifier.padding(all = GovUkTheme.spacing.small)
                 )
@@ -427,6 +437,7 @@ private fun PaymentHistory(
 
 @Composable
 internal fun UniversalCreditCard(
+    onUrlClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -438,6 +449,9 @@ internal fun UniversalCreditCard(
     ) {
         Column(
             modifier = Modifier.padding(GovUkTheme.spacing.medium)
+                .clickable(
+                    onClick = onUrlClick
+                )
         ) {
             Row(
                 verticalAlignment = Alignment.Top
@@ -476,6 +490,7 @@ internal fun CurrentPaymentsScreenPreview() {
     GovUkTheme {
         CurrentPaymentsScreen(
             onClick = { _, _, _ -> },
+            onUrlClick = { },
             modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.background)
         )
     }

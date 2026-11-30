@@ -21,6 +21,7 @@ import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
 import uk.gov.govuk.dwp.DwpLinkWidgetViewModel
 import uk.gov.govuk.dwp.ui.component.DwpLinkCard
 import uk.gov.govuk.dwp.util.benefitFrequencyContentItem
+import uk.gov.govuk.dwp.util.getBenefitLink
 import uk.gov.govuk.dwp.util.latestUpcomingPayments
 
 @Composable
@@ -28,6 +29,7 @@ fun DwpLinkHeader(
     onActionClick: () -> Unit,
     onShowTopicContent: (Boolean) -> Unit = {},
     onClick: (String, String, String) -> Unit,
+    launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val viewModel: DwpLinkWidgetViewModel = hiltViewModel()
@@ -39,6 +41,7 @@ fun DwpLinkHeader(
         },
         onShowTopicContent = onShowTopicContent,
         onClick = onClick,
+        launchBrowser = launchBrowser,
         modifier = modifier
     )
 }
@@ -49,6 +52,7 @@ internal fun DwpLinkHeaderContent(
     onActionClick: (String) -> Unit,
     onShowTopicContent: (Boolean) -> Unit = {},
     onClick: (String, String, String) -> Unit,
+    launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isLinked = state == ServiceLinkStatus.LINKED
@@ -67,7 +71,10 @@ internal fun DwpLinkHeaderContent(
                 )
 
                 if (selectedTab == 0) {
-                    BenefitsPaymentsContent(onClick = onClick)
+                    BenefitsPaymentsContent(
+                        onClick = onClick,
+                        launchBrowser = launchBrowser
+                    )
                 }
             }
 
@@ -82,10 +89,12 @@ internal fun DwpLinkHeaderContent(
 @Composable
 private fun BenefitsPaymentsContent(
     onClick: (String, String, String) -> Unit,
+    launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val latestUpcomingPayments = latestUpcomingPayments().data.upcoming
     val benefitFrequency = benefitFrequencyContentItem()
+    val benefitUrl = getBenefitLink("UC")
 
     Column(modifier = modifier) {
         for (payment in latestUpcomingPayments.data) {
@@ -106,7 +115,9 @@ private fun BenefitsPaymentsContent(
             Spacer(Modifier.height(24.dp))
         }
 
-        UniversalCreditCard()
+        UniversalCreditCard(
+            onUrlClick = { launchBrowser(benefitUrl) }
+        )
         Spacer(Modifier.height(24.dp))
     }
 }
