@@ -1,0 +1,52 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>FunctionNaming:PreviousSearches.kt$@Composable internal fun PreviousSearches( previousSearches: List&lt;String&gt;, onClick: (String) -&gt; Unit, onRemoveAll: () -&gt; Unit, onRemove: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:PreviousSearches.kt$@Composable private fun Header( focusRequester: FocusRequester, onRemoveAll: () -&gt; Unit, altText: String, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:PreviousSearches.kt$@Composable private fun PreviousSearch( searchTerm: String, onClick: (String) -&gt; Unit, onRemove: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:PreviousSearches.kt$@Composable private fun RemoveAllConfirmationDialog( onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SearchAutocomplete.kt$@Composable internal fun SearchAutocomplete( searchTerm: String, suggestions: List&lt;String&gt;, onSearch: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SearchAutocomplete.kt$@Preview(showBackground = true) @Composable internal fun HighlightDoubleSearchTerm1Preview()</ID>
+    <ID>FunctionNaming:SearchAutocomplete.kt$@Preview(showBackground = true) @Composable internal fun HighlightDoubleSearchTerm2Preview()</ID>
+    <ID>FunctionNaming:SearchAutocomplete.kt$@Preview(showBackground = true) @Composable internal fun HighlightDoubleSearchTerm3Preview()</ID>
+    <ID>FunctionNaming:SearchAutocomplete.kt$@Preview(showBackground = true) @Composable internal fun HighlightDoubleSearchTerm4Preview()</ID>
+    <ID>FunctionNaming:SearchAutocomplete.kt$@Preview(showBackground = true) @Composable internal fun HighlightDoubleSearchTerm5Preview()</ID>
+    <ID>FunctionNaming:SearchAutocomplete.kt$@Preview(showBackground = true) @Composable internal fun HighlightMultipleSearchTerms1Preview()</ID>
+    <ID>FunctionNaming:SearchAutocomplete.kt$@Preview(showBackground = true) @Composable internal fun HighlightMultipleSearchTerms2Preview()</ID>
+    <ID>FunctionNaming:SearchAutocomplete.kt$@Preview(showBackground = true) @Composable internal fun HighlightMultipleSearchTerms3Preview()</ID>
+    <ID>FunctionNaming:SearchAutocomplete.kt$@Preview(showBackground = true) @Composable internal fun HighlightMultipleSearchTerms4Preview()</ID>
+    <ID>FunctionNaming:SearchAutocomplete.kt$@Preview(showBackground = true) @Composable internal fun HighlightSingleSearchTerm1Preview()</ID>
+    <ID>FunctionNaming:SearchAutocomplete.kt$@Preview(showBackground = true) @Composable internal fun HighlightSingleSearchTerm2Preview()</ID>
+    <ID>FunctionNaming:SearchAutocomplete.kt$@Preview(showBackground = true) @Composable internal fun HighlightSingleSearchTerm3Preview()</ID>
+    <ID>FunctionNaming:SearchAutocomplete.kt$@Preview(showBackground = true) @Composable internal fun HighlightSingleSearchTerm4Preview()</ID>
+    <ID>FunctionNaming:SearchAutocomplete.kt$@Preview(showBackground = true) @Composable internal fun HighlightSingleSearchTerm5Preview()</ID>
+    <ID>FunctionNaming:SearchErrors.kt$@Composable internal fun SearchError( error: SearchUiState.Error, onRetry: (String) -&gt; Unit, onGoToGovUkClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SearchErrors.kt$@Composable private fun NoResults( searchTerm: String, focusRequester: FocusRequester, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SearchResults.kt$@Composable internal fun SearchResults( searchTerm: String, searchResults: List&lt;SearchResult&gt;, onClick: (SearchResult, Int) -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SearchResults.kt$@Composable private fun Header( focusRequester: FocusRequester, resultCountAltText: String, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SearchScreen.kt$@Composable internal fun SearchRoute( onBack: () -&gt; Unit, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SearchScreen.kt$@Composable private fun SearchContent( uiState: SearchUiState, actions: SearchScreenActions, onSuggestionClick: (String) -&gt; Unit, focusRequester: FocusRequester, keyboard: SoftwareKeyboardController?, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SearchScreen.kt$@Composable private fun SearchScreen( uiState: SearchUiState, actions: SearchScreenActions, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SearchWidget.kt$@Composable fun SearchWidget( onClick: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:SearchWidget.kt$@Preview @Composable internal fun SearchWidgetPreview()</ID>
+    <ID>FunctionNaming:TextField.kt$@Composable fun SearchField( searchTerm: TextFieldValue, placeholder: String, actions: SearchFieldActions, modifier: Modifier = Modifier, focusRequester: FocusRequester = FocusRequester() )</ID>
+    <ID>FunctionNaming:TextField.kt$@Preview(showBackground = true) @Composable internal fun SearchHeaderPreview()</ID>
+    <ID>LongMethod:PreviousSearches.kt$@Composable private fun PreviousSearch( searchTerm: String, onClick: (String) -&gt; Unit, onRemove: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:SearchAutocomplete.kt$@Composable internal fun SearchAutocomplete( searchTerm: String, suggestions: List&lt;String&gt;, onSearch: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:SearchScreen.kt$@Composable private fun SearchContent( uiState: SearchUiState, actions: SearchScreenActions, onSuggestionClick: (String) -&gt; Unit, focusRequester: FocusRequester, keyboard: SoftwareKeyboardController?, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:SearchScreen.kt$@Composable private fun SearchScreen( uiState: SearchUiState, actions: SearchScreenActions, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:TextField.kt$@Composable fun SearchField( searchTerm: TextFieldValue, placeholder: String, actions: SearchFieldActions, modifier: Modifier = Modifier, focusRequester: FocusRequester = FocusRequester() )</ID>
+    <ID>LongParameterList:SearchScreen.kt$( uiState: SearchUiState, actions: SearchScreenActions, onSuggestionClick: (String) -&gt; Unit, focusRequester: FocusRequester, keyboard: SoftwareKeyboardController?, launchBrowser: (url: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:SearchScreen.kt$SearchScreenActions$( val onPageView: () -&gt; Unit, val onBack: () -&gt; Unit, val onSearch: (String) -&gt; Unit, val onClear: () -&gt; Unit, val onResultClick: (String, SearchResult, Int, Int) -&gt; Unit, val onRetry: (String) -&gt; Unit, val onRemoveAllPreviousSearches: () -&gt; Unit, val onRemovePreviousSearch: (String) -&gt; Unit, val onAutocomplete: (String) -&gt; Unit, val onPreviousSearchClick: (String) -&gt; Unit, val onAutocompleteResultClick: (String) -&gt; Unit, val onGoToGovUkClick: () -&gt; Unit )</ID>
+    <ID>MagicNumber:SearchAutocomplete.kt$3</ID>
+    <ID>MagicNumber:SearchScreen.kt$100</ID>
+    <ID>MatchingDeclarationName:TextField.kt$SearchFieldActions</ID>
+    <ID>MaxLineLength:SearchLocalDataSourceTest.kt$SearchLocalDataSourceTest$fun</ID>
+    <ID>MaxLineLength:SearchViewModelTest.kt$SearchViewModelTest.AnalyticsTest$visited.visitableItemClick(title = "search result title", url = "https://www.gov.uk/search_result_link")</ID>
+    <ID>MaxLineLength:SearchViewModelTest.kt$SearchViewModelTest.UiStateTest$coEvery { repository.performLookup(searchTerm) } returns Success(AutocompleteResponse(suggestions = emptyList()))</ID>
+    <ID>MaxLineLength:SearchViewModelTest.kt$SearchViewModelTest.UiStateTest$coEvery { repository.performLookup(searchTerm) } returns Success(AutocompleteResponse(suggestions = listOf("dog")))</ID>
+    <ID>TooManyFunctions:SearchAutocomplete.kt$uk.gov.govuk.search.ui.SearchAutocomplete.kt</ID>
+    <ID>TooManyFunctions:SearchViewModel.kt$SearchViewModel : ViewModel</ID>
+  </CurrentIssues>
+</SmellBaseline>
