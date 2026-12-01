@@ -88,6 +88,7 @@ internal fun OnboardingPageThreeRoute(
     )
 }
 
+@Suppress("LongParameterList")
 @Composable
 private fun OnboardingPageThreeScreen(
     onPageView: () -> Unit,
