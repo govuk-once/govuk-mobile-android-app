@@ -1,6 +1,9 @@
 package uk.gov.govuk.ui
 
 import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +20,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemColors
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -30,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -410,6 +415,9 @@ private fun BottomNav(
                     val tabText = stringResource(destination.stringResId)
                     val isSelected = index == selectedIndex
 
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val isFocused by interactionSource.collectIsFocusedAsState()
+
                     NavigationBarItem(
                         selected = isSelected,
                         onClick = {
@@ -441,19 +449,29 @@ private fun BottomNav(
                                 letterSpacing = TextUnit(0.05f, TextUnitType.Sp)
                             )
                         },
-                        colors = NavigationBarItemDefaults
-                            .colors(
-                                selectedIconColor = GovUkTheme.colourScheme.textAndIcons.buttonPrimary,
-                                selectedTextColor = GovUkTheme.colourScheme.textAndIcons.link,
-                                indicatorColor = GovUkTheme.colourScheme.surfaces.primary,
-                                unselectedIconColor = GovUkTheme.colourScheme.textAndIcons.secondary,
-                                unselectedTextColor = GovUkTheme.colourScheme.textAndIcons.secondary
-                            )
+                        modifier = Modifier.background(
+                            if (isFocused) GovUkTheme.colourScheme.surfaces.focused else Color.Transparent
+                        ),
+                        interactionSource = interactionSource,
+                        colors = resolveNavBarItemColours(isFocused)
                     )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun resolveNavBarItemColours(isFocused: Boolean): NavigationBarItemColors {
+    val focusedContent = GovUkTheme.colourScheme.textAndIcons.focused
+
+    return NavigationBarItemDefaults.colors(
+        selectedIconColor = GovUkTheme.colourScheme.textAndIcons.buttonPrimary,
+        selectedTextColor = if (isFocused) focusedContent else GovUkTheme.colourScheme.textAndIcons.link,
+        indicatorColor = GovUkTheme.colourScheme.surfaces.primary,
+        unselectedIconColor = if (isFocused) focusedContent else GovUkTheme.colourScheme.textAndIcons.secondary,
+        unselectedTextColor = if (isFocused) focusedContent else GovUkTheme.colourScheme.textAndIcons.secondary
+    )
 }
 
 @Composable
