@@ -17,6 +17,7 @@ private const val ERROR_CODE_LICENCE_NOT_AVAILABLE_FOR_ENQUIRY = "GUK-404-05"
 
 private val gson = Gson()
 
+@Suppress("MagicNumber", "SwallowedException", "TooGenericExceptionCaught")
 internal suspend fun safeLicenceApiCall(
     apiCall: suspend () -> Response<LicenceResponse>,
     authRepo: AuthRepo
