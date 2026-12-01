@@ -44,6 +44,7 @@ import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
 import uk.gov.govuk.design.ui.extension.talkBackText
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 
+@Suppress("MagicNumber")
 @Composable
 internal fun IntroMessages(
     hasConversation: Boolean,
