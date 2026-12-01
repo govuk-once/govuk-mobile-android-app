@@ -328,6 +328,7 @@ internal fun NotificationRowReadPreview() {
     }
 }
 
+@Suppress("MagicNumber")
 @Preview(showBackground = true)
 @Composable
 internal fun NotificationRowUnreadPreview() {

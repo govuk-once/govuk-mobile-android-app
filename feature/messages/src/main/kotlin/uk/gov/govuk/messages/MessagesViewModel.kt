@@ -51,6 +51,7 @@ internal class MessagesViewModel @Inject constructor(
         loadData()
     }
 
+    @Suppress("MagicNumber")
     private fun loadData() {
         viewModelScope.launch {
             _uiState.value = MessagesUiState.Loading
