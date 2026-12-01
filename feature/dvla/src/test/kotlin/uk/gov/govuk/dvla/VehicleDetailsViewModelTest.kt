@@ -135,7 +135,7 @@ class VehicleDetailsViewModelTest {
     @Test
     fun `Given no vehicleId in savedStateHandle, when viewModel initialised, then getVehicleDetails is not called`() = runTest(dispatcher) {
         val emptySavedStateHandle = SavedStateHandle()
-        val localViewModel = VehicleDetailsViewModel(
+        VehicleDetailsViewModel(
             emptySavedStateHandle,
             dvlaRepo,
             analyticsClient,
