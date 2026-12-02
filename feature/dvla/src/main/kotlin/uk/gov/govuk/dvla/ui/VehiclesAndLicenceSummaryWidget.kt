@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import uk.gov.govuk.design.ui.component.CentredCardWithIcon
@@ -50,10 +51,16 @@ import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState
 import uk.gov.govuk.dvla.ui.model.MenuAction
 import uk.gov.govuk.dvla.ui.model.OverflowMenuItem
+import uk.gov.govuk.dvla.ui.model.StatusUiModel
 import uk.gov.govuk.dvla.ui.model.UiState
 import uk.gov.govuk.dvla.ui.model.UrlModel
 import uk.gov.govuk.dvla.ui.model.VehicleSummaryUiModel
 import uk.gov.govuk.dvla.ui.model.VehiclesSummaryUiState
+import uk.gov.govuk.design.ui.model.StatusListItemIconStyle
+import uk.gov.govuk.dvla.ui.model.StatusRowUiModel
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import uk.gov.govuk.dvla.ui.component.CheckVehicleContent
 
 @Composable
 fun VehiclesAndLicenceSummaryWidget(
@@ -199,6 +206,8 @@ fun VehiclesAndLicenceSummaryWidget(
                 }
             }
         }
+
+        LargeVerticalSpacer()
     }
 }
 
@@ -465,4 +474,102 @@ private fun LicenceSummaryError(
         },
         modifier = modifier
     )
+}
+
+@PreviewLightDark
+@Composable
+internal fun VehiclesViewContentPreview() {
+    GovUkTheme {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(GovUkTheme.colourScheme.surfaces.screenBackground)
+                .padding(horizontal = GovUkTheme.spacing.medium)
+        ) {
+            VehiclesViewContent(
+                launchBrowser = { _, _ -> },
+                onVehicleDetailsClick = { _, _ -> },
+                vehiclesState = VehiclesSummaryUiState.Success(
+                    vehicles = listOf(
+                        VehicleSummaryUiModel(
+                            vehicleId = 156487251,
+                            registration = "FH08 PDH",
+                            make = "Volkswagen",
+                            model = "ID4",
+                            taxStatus = StatusUiModel.StatusRow(
+                                statusRowUi = StatusRowUiModel(
+                                    title = AccessibleString("Tax"),
+                                    description = AccessibleString(
+                                        "Valid until 1 February 2027"
+                                    ),
+                                    iconStyle = StatusListItemIconStyle.Success
+                                )
+                            ),
+                            motStatus = StatusUiModel.StatusRow(
+                                statusRowUi = StatusRowUiModel(
+                                    title = AccessibleString("MOT"),
+                                    description = AccessibleString(
+                                        "Valid until 1 February 2027"
+                                    ),
+                                    iconStyle = StatusListItemIconStyle.Success
+                                )
+                            )
+                        )
+                    )
+                ),
+                onMenuItemClick = {},
+                onAddVehiclesClick = {},
+                onAddAnotherVehicleClick = {}
+            )
+
+            ExtraLargeVerticalSpacer()
+
+            CheckVehicleContent(
+                onSearchClick = {}
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+internal fun LicenceViewContentPreview() {
+    GovUkTheme {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(GovUkTheme.colourScheme.surfaces.screenBackground)
+                .padding(horizontal = GovUkTheme.spacing.medium)
+        ) {
+            LicenceViewContent(
+                launchBrowser = { _, _ -> },
+                licenceState = LicenceSummaryUiState.Success(
+                    licence = LicenceSummaryUiModel(
+                        licenceType = "Full licence",
+                        licenceNumber = "ARENO803236AA170",
+                        name = "Ms Anna Ornella Arenö",
+                        addressLines = listOf(
+                            "29 Orchard Drive",
+                            "Milton Keynes",
+                            "PA98 J83"
+                        ),
+                        statusUi = StatusUiModel.StatusRow(
+                            statusRowUi = StatusRowUiModel(
+                                description = AccessibleString(
+                                    "Valid until 1 February 2027"
+                                ),
+                                iconStyle = StatusListItemIconStyle.Success
+                            )
+                        ),
+                        notValidIdNote = "This is not a valid form of identification",
+                        offencesAndPoints = "https://www.example.com/offences-and-points"
+
+                    )
+                ),
+                onMenuItemClick = {},
+                onLicenceNumberLongClick = {},
+                onCategoriesClick = {}
+            )
+        }
+    }
 }

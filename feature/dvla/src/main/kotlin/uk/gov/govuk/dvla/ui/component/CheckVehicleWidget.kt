@@ -157,8 +157,6 @@ internal fun CheckVehicleContent(
             prompt = searchPrompt,
             onClick = { onSearchClick(searchPrompt) }
         )
-
-        LargeVerticalSpacer()
     }
 }
 
