@@ -154,7 +154,7 @@ class LicenceCategoriesMapperTest {
                 LicenceCategoryLinkUiModel("Weights", dvlaUrls.vehicleWeightExplained),
                 LicenceCategoryLinkUiModel("Add", dvlaUrls.addLicenceCategories)
             ),
-            result.furtherInformationLinks
+            result.guidanceLinks
         )
     }
 
@@ -162,7 +162,7 @@ class LicenceCategoriesMapperTest {
     fun `Given dvlaUrls is null, then there are no further information links`() {
         val result = mapper.toUiModel(emptyList(), dvlaUrls = null)
 
-        assertTrue(result.furtherInformationLinks.isEmpty())
+        assertTrue(result.guidanceLinks.isEmpty())
     }
 
     @Test

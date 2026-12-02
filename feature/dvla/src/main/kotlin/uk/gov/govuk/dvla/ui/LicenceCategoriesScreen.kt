@@ -84,8 +84,8 @@ internal fun LicenceCategoriesScreen(
                 onInfoClick = { code -> onCategoryInfoClick(code, EntitlementType.PROVISIONAL) }
             )
 
-            FurtherInformation(
-                links = categories.furtherInformationLinks,
+            Guidance(
+                links = categories.guidanceLinks,
                 onLinkClick = onFurtherInfoLinkClick
             )
 
@@ -132,13 +132,13 @@ private fun CategoryGroup(
 }
 
 @Composable
-private fun FurtherInformation(
+private fun Guidance(
     links: List<LicenceCategoryLinkUiModel>,
     onLinkClick: (text: String, url: String) -> Unit
 ) {
     if (links.isEmpty()) return
 
-    SectionHeadingLabel(title3 = stringResource(R.string.licence_categories_further_information_header))
+    SectionHeadingLabel(title3 = stringResource(R.string.licence_categories_guidance_header))
 
     links.forEachIndexed { index, link ->
         ExternalLinkListItem(
@@ -184,10 +184,10 @@ internal fun LicenceCategoriesScreenPreview() {
                             listOf(LicenceCategoryUiModel("A", R.drawable.ic_licence_cat_a))
                         )
                     ),
-                    furtherInformationLinks = listOf(
-                        LicenceCategoryLinkUiModel("Compare old and new categories", "https://www.gov.uk"),
+                    guidanceLinks = listOf(
+                        LicenceCategoryLinkUiModel("Adding categories to your licence", "https://www.gov.uk"),
                         LicenceCategoryLinkUiModel("Vehicle weights explained", "https://www.gov.uk"),
-                        LicenceCategoryLinkUiModel("Adding categories to your licence", "https://www.gov.uk")
+                        LicenceCategoryLinkUiModel("Compare old and new categories", "https://www.gov.uk")
                     )
                 ),
                 onBack = {},

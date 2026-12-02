@@ -5,7 +5,7 @@ import androidx.annotation.DrawableRes
 internal data class LicenceCategoriesUiModel(
     val canDrive: List<LicenceCategoryGroupUiModel>,
     val provisionallyDrive: List<LicenceCategoryGroupUiModel>,
-    val furtherInformationLinks: List<LicenceCategoryLinkUiModel>
+    val guidanceLinks: List<LicenceCategoryLinkUiModel>
 )
 
 internal data class LicenceCategoryGroupUiModel(

@@ -32,7 +32,7 @@ internal class LicenceCategoriesMapper @Inject constructor(
     ) = LicenceCategoriesUiModel(
         canDrive = entitlements.toGroups(EntitlementType.FULL),
         provisionallyDrive = entitlements.toGroups(EntitlementType.PROVISIONAL),
-        furtherInformationLinks = dvlaUrls?.toFurtherInformationLinks().orEmpty()
+        guidanceLinks = dvlaUrls?.toGuidanceLinks().orEmpty()
     )
 
     fun toDetailUiModel(
@@ -172,18 +172,18 @@ internal class LicenceCategoriesMapper @Inject constructor(
         )
     }
 
-    private fun DvlaUrls.toFurtherInformationLinks() = listOf(
+    private fun DvlaUrls.toGuidanceLinks() = listOf(
         LicenceCategoryLinkUiModel(
-            stringProvider.getString(R.string.licence_categories_link_compare),
-            compareLicenceCategories
+            stringProvider.getString(R.string.licence_categories_link_add_categories),
+            addLicenceCategories
         ),
         LicenceCategoryLinkUiModel(
             stringProvider.getString(R.string.licence_categories_link_weights),
             vehicleWeightExplained
         ),
         LicenceCategoryLinkUiModel(
-            stringProvider.getString(R.string.licence_categories_link_add_categories),
-            addLicenceCategories
+            stringProvider.getString(R.string.licence_categories_link_compare),
+            compareLicenceCategories
         )
     )
 }
