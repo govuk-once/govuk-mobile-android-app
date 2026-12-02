@@ -190,7 +190,11 @@ internal class ChatViewModel @Inject constructor(
                 _uiState.updateDefault { it.copy(pendingQuestion = question.trim()) }
 
                 try {
-                    handleChatResult(chatRepo.askQuestion(question.trim())) { answeredQuestion ->
+                    val result = chatRepo.askQuestion(
+                        question = question.trim(),
+                        isSuggestedPrompt = isSuggestedPrompt
+                    )
+                    handleChatResult(result) { answeredQuestion ->
                         addChatEntry(
                             questionId = answeredQuestion.id,
                             question = answeredQuestion.message,
