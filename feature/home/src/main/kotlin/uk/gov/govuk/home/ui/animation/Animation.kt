@@ -19,6 +19,7 @@ internal fun AnimateIcon(
     icon: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    @Suppress("MagicNumber")
     val animationSpeed = 300
 
     val animateIn: FiniteAnimationSpec<Float> = tween(
