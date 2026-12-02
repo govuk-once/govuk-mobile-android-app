@@ -4,6 +4,7 @@ import io.realm.kotlin.types.RealmObject
 import io.realm.kotlin.types.annotations.PrimaryKey
 import org.mongodb.kbson.ObjectId
 
+@Suppress("VariableNaming")
 class VisitedItem : RealmObject {
     @Suppress("ktlint:standard:backing-property-naming")
     @PrimaryKey
