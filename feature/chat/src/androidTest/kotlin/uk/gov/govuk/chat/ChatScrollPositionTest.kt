@@ -4,15 +4,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -42,6 +47,27 @@ class ChatScrollPositionTest {
     private var screenForNextRecreation = LANDSCAPE
 
     private val chatList = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+
+    @Test
+    fun reading_halfway_through_an_answer_in_landscape_is_still_halfway_through_it_in_portrait() {
+        showChat()
+        scrollToHalfwayThroughAnswer(2)
+
+        rotateTo(PORTRAIT)
+
+        assertReadingHalfwayThroughAnswer(2)
+    }
+
+    @Test
+    fun reading_halfway_through_an_answer_in_portrait_is_still_halfway_through_it_in_landscape() {
+        screenForNextRecreation = PORTRAIT
+        showChat()
+        scrollToHalfwayThroughAnswer(2)
+
+        rotateTo(LANDSCAPE)
+
+        assertReadingHalfwayThroughAnswer(2)
+    }
 
     @Test
     fun the_bottom_of_the_chat_in_landscape_is_still_the_bottom_in_portrait() {
@@ -81,6 +107,42 @@ class ChatScrollPositionTest {
         composeTestRule.waitForIdle()
     }
 
+    // The answer's question is scrolled to the top of the chat, then the chat is scrolled on to halfway
+    // through the answer's text
+    private fun scrollToHalfwayThroughAnswer(
+        number: Int
+    ) {
+        composeTestRule.onNode(chatList).performScrollToIndex(FIRST_ANSWER_INDEX + number - 1)
+        composeTestRule.waitForIdle()
+
+        val answer = answerText(number)
+        val scrollBy = answer.positionInRoot.y - chatListTop() + answer.size.height / 2f
+        composeTestRule.onNode(chatList).performSemanticsAction(SemanticsActions.ScrollBy) {
+            it(0f, scrollBy)
+        }
+        composeTestRule.waitForIdle()
+    }
+
+    // The question and padding around the answer don't reflow with the text, so the answer's text isn't
+    // restored to exactly halfway. Keeping the same pixel offset instead would be well outside this tolerance
+    private fun assertReadingHalfwayThroughAnswer(
+        number: Int
+    ) {
+        val answer = answerText(number)
+        val readThrough = (chatListTop() - answer.positionInRoot.y) / answer.size.height
+        assertEquals("Expected to be reading halfway through answer $number", 0.5f, readThrough, 0.1f)
+    }
+
+    // Each answer's text is a single paragraph, with the text as its content description
+    private fun answerText(
+        number: Int
+    ) = composeTestRule.onNode(
+        hasContentDescription("Answer $number.", substring = true),
+        useUnmergedTree = true
+    ).fetchSemanticsNode()
+
+    private fun chatListTop() = composeTestRule.onNode(chatList).fetchSemanticsNode().positionInRoot.y
+
     private fun scrollToBottom() {
         while (canScrollFurther()) {
             composeTestRule.onNode(chatList).performTouchInput { swipeUp() }
@@ -105,7 +167,7 @@ class ChatScrollPositionTest {
             val chatEntry = ChatEntry(
                 id = "question$number",
                 question = "Question $number",
-                answer = LONG_ANSWER,
+                answer = "Answer $number. $LONG_ANSWER",
                 sources = null,
                 shouldAnimate = false,
                 conversationId = "conversationId",
@@ -147,6 +209,9 @@ class ChatScrollPositionTest {
         // Roughly the size of the chat on a phone, once the status and navigation bars are taken off
         val LANDSCAPE = DpSize(400.dp, 250.dp)
         val PORTRAIT = DpSize(250.dp, 380.dp)
+
+        // After the header and intro messages
+        const val FIRST_ANSWER_INDEX = 2
 
         val LONG_ANSWER = "You can renew your passport online. It costs less to apply online than by post. ".repeat(6)
     }

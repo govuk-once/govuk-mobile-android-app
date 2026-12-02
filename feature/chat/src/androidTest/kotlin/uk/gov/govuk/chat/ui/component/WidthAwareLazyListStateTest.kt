@@ -1,4 +1,4 @@
-package uk.gov.govuk.design.ui.component
+package uk.gov.govuk.chat.ui.component
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -53,6 +54,9 @@ class WidthAwareLazyListStateTest {
 
     // Compose state, so changing it resizes the list on screen without recreating it - like resizing a window
     private var liveScreen by mutableStateOf<DpSize?>(null)
+
+    // Compose state, so the list can be emptied while it's on screen - like the chat being cleared
+    private var itemCount by mutableIntStateOf(ITEM_COUNT)
 
     private lateinit var listState: LazyListState
     private lateinit var coroutineScope: CoroutineScope
@@ -135,6 +139,19 @@ class WidthAwareLazyListStateTest {
         assertReadingHalfwayThroughItem(3)
     }
 
+    @Test
+    fun rotating_an_empty_list_that_was_at_the_bottom_does_not_crash() {
+        scrollToBottom()
+        itemCount = 0
+        composeTestRule.waitForIdle()
+
+        rotateTo(PORTRAIT)
+
+        composeTestRule.runOnIdle {
+            assertEquals(0, listState.firstVisibleItemIndex)
+        }
+    }
+
     @Composable
     private fun TestList(
         screen: DpSize
@@ -150,7 +167,7 @@ class WidthAwareLazyListStateTest {
                     .fillMaxSize()
                     .testTag(LIST_TAG)
             ) {
-                items(ITEM_COUNT) {
+                items(itemCount) {
                     ParagraphLikeItem()
                 }
             }

@@ -1,4 +1,4 @@
-package uk.gov.govuk.design.ui.component
+package uk.gov.govuk.chat.ui.component
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -30,7 +30,7 @@ import kotlin.math.roundToInt
  *   as a briefly taller viewport can clamp the restored offset.
  */
 @Composable
-fun rememberWidthAwareLazyListState(): LazyListState {
+internal fun rememberWidthAwareLazyListState(): LazyListState {
     val listState = rememberLazyListState()
 
     var lastWidth by rememberSaveable { mutableIntStateOf(0) }
@@ -41,6 +41,7 @@ fun rememberWidthAwareLazyListState(): LazyListState {
     var anchorIsAtEnd by rememberSaveable { mutableStateOf(false) }
     var isRestored by rememberSaveable { mutableStateOf(false) }
     var restoredHeight by remember { mutableIntStateOf(0) }
+    var isBringingAnchorIntoView by remember { mutableStateOf(false) }
 
     // A user scroll ends the restored position, the restore's own scrollToItem
     // starts and ends without suspending, so isn't seen here
@@ -62,16 +63,25 @@ fun rememberWidthAwareLazyListState(): LazyListState {
                 // Deliberately re-applied on any height change until the user scrolls (e.g. the keyboard
                 // opening), which keeps the same content in view
                 val isSettling = isRestored && !listState.isScrollInProgress && height != restoredHeight
+                val wasBringingAnchorIntoView = isBringingAnchorIntoView
+                isBringingAnchorIntoView = false
                 lastWidth = width
-                if (isWidthChange || isSettling) {
+                // Nothing to restore to in an empty list, and the end of the list would be index -1
+                if ((isWidthChange || isSettling || wasBringingAnchorIntoView) && layoutInfo.totalItemsCount > 0) {
+                    val anchorItem = layoutInfo.visibleItemsInfo.firstOrNull { it.index == anchorIndex }
                     // Scrolling to the top of the last item is clamped to the end of the list
                     val target = when {
                         anchorIsAtEnd -> layoutInfo.totalItemsCount - 1 to 0
                         width == anchorWidth -> anchorIndex to anchorOffset
-                        else ->
-                            layoutInfo.visibleItemsInfo
-                                .firstOrNull { it.index == anchorIndex }
-                                ?.let { anchorIndex to (anchorFraction * it.size).roundToInt() }
+                        anchorItem != null -> anchorIndex to (anchorFraction * anchorItem.size).roundToInt()
+                        // The list restores the same pixel offset, which can be past the end of the anchor item
+                        // once it's shorter at the new width. Its height is only known once it's in view, so bring
+                        // it into view and apply the fraction on the next layout
+                        !wasBringingAnchorIntoView -> {
+                            isBringingAnchorIntoView = true
+                            anchorIndex to 0
+                        }
+                        else -> null
                     }
                     if (target != null) {
                         listState.scrollToItem(target.first, target.second)
@@ -79,8 +89,8 @@ fun rememberWidthAwareLazyListState(): LazyListState {
                         restoredHeight = height
                         return@collect
                     }
-                    // Otherwise the anchor item isn't in view at the new width, rare as the list restores the
-                    // same first visible item, so fall through and take a new anchor from the current position
+                    // Otherwise the anchor item still isn't in view (e.g. the list has changed),
+                    // so fall through and take a new anchor from the current position
                 }
 
                 // Keep the anchor from the user's last scroll until they scroll again,

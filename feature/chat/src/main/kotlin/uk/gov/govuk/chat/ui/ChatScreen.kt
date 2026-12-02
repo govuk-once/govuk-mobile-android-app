@@ -69,6 +69,7 @@ import uk.gov.govuk.chat.domain.Analytics
 import uk.gov.govuk.chat.ui.component.ChatEntry
 import uk.gov.govuk.chat.ui.component.ChatInput
 import uk.gov.govuk.chat.ui.component.IntroMessages
+import uk.gov.govuk.chat.ui.component.rememberWidthAwareLazyListState
 import uk.gov.govuk.chat.ui.model.ChatEntry as ChatEntryModel
 import uk.gov.govuk.config.data.remote.model.ChatUrls
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
@@ -76,7 +77,6 @@ import uk.gov.govuk.design.ui.component.InfoAlert
 import uk.gov.govuk.design.ui.component.RunOnceLaunchedEffect
 import uk.gov.govuk.design.ui.component.SmallHorizontalSpacer
 import uk.gov.govuk.design.ui.component.Title2BoldLabel
-import uk.gov.govuk.design.ui.component.rememberWidthAwareLazyListState
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 
 internal class AnalyticsEvents(
