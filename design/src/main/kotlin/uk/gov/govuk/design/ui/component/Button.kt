@@ -338,6 +338,7 @@ fun ConnectedButton(
     }
 }
 
+@Suppress("CyclomaticComplexMethod")
 @Composable
 private fun BaseButton(
     text: String,
