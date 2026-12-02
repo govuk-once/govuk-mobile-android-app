@@ -232,6 +232,7 @@ private fun mergeSuggestionVariants(
     return mapOf(mappedVariant.key to updatedVariants)
 }
 
+@Suppress("MagicNumber")
 private fun fixMultipleMarkers(
     mappedVariants: ArrayList<String>,
     marker: Char

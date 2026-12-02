@@ -22,6 +22,7 @@ import uk.gov.govuk.search.domain.SearchConfig
 import uk.gov.govuk.search.domain.StringUtils
 import uk.gov.govuk.visited.Visited
 
+@Suppress("TooManyFunctions")
 @HiltViewModel
 internal class SearchViewModel @Inject constructor(
     private val analyticsClient: AnalyticsClient,
