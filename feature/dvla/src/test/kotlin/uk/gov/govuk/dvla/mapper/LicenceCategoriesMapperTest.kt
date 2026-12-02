@@ -150,9 +150,9 @@ class LicenceCategoriesMapperTest {
 
         assertEquals(
             listOf(
-                LicenceCategoryLinkUiModel("Compare", dvlaUrls.compareLicenceCategories),
+                LicenceCategoryLinkUiModel("Add", dvlaUrls.addLicenceCategories),
                 LicenceCategoryLinkUiModel("Weights", dvlaUrls.vehicleWeightExplained),
-                LicenceCategoryLinkUiModel("Add", dvlaUrls.addLicenceCategories)
+                LicenceCategoryLinkUiModel("Compare", dvlaUrls.compareLicenceCategories)
             ),
             result.guidanceLinks
         )
