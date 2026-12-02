@@ -1,4 +1,8 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
+import io.gitlab.arturbosch.detekt.Detekt
+import io.gitlab.arturbosch.detekt.DetektCreateBaselineTask
+import io.gitlab.arturbosch.detekt.extensions.DetektExtension
+
 plugins {
     alias(libs.plugins.androidApplication) apply false
     alias(libs.plugins.jetbrainsKotlinAndroid) apply false
@@ -15,6 +19,7 @@ plugins {
     alias(libs.plugins.about.libraries) apply false
     alias(libs.plugins.sonarqube)
     alias(libs.plugins.ktlint) apply false
+    alias(libs.plugins.detekt) apply false
 }
 
 subprojects {
@@ -42,6 +47,38 @@ subprojects {
     }
 
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
+    apply(plugin = "io.gitlab.arturbosch.detekt")
+
+
+    // Converts module path like ":feature:dvla" into "feature-dvla"
+    val moduleName = path.removePrefix(":").replace(":", "-")
+    extensions.configure<DetektExtension> {
+        // Shared detekt ruleset
+        config.setFrom(files("${rootProject.rootDir}/detekt/detekt.yml"))
+
+        // Centralised baseline file per module
+        baseline = file("${rootProject.rootDir}/detekt/detekt-baseline-$moduleName.xml")
+
+        buildUponDefaultConfig = true
+    }
+
+    tasks.withType<Detekt>().configureEach {
+        jvmTarget = "17"
+        languageVersion = "1.9"
+        reports {
+            xml.required.set(true)
+            xml.outputLocation.set(file("${projectDir}/build/reports/detekt/detekt.xml"))
+            html.required.set(false)
+            txt.required.set(false)
+            sarif.required.set(false)
+            md.required.set(false)
+        }
+    }
+
+    tasks.withType<DetektCreateBaselineTask>().configureEach {
+        jvmTarget = "17"
+        languageVersion = "1.9"
+    }
 }
 
 apply(from = "${project.rootDir}/sonar.gradle")
