@@ -462,7 +462,9 @@ private fun BottomNav(
 }
 
 @Composable
-private fun resolveNavBarItemColours(isFocused: Boolean): NavigationBarItemColors {
+private fun resolveNavBarItemColours(
+    isFocused: Boolean
+): NavigationBarItemColors {
     val focusedContent = GovUkTheme.colourScheme.textAndIcons.focused
 
     return NavigationBarItemDefaults.colors(
