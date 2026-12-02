@@ -8,6 +8,7 @@ import uk.gov.govuk.data.user.model.ConsentStatus
 import uk.gov.govuk.notifications.NotificationsProvider
 import uk.gov.govuk.notifications.data.local.NotificationsDataStore
 
+@Suppress("TooManyFunctions")
 @Singleton
 class NotificationsRepo @Inject constructor(
     private val notificationsDataStore: NotificationsDataStore,
@@ -26,6 +27,7 @@ class NotificationsRepo @Inject constructor(
         }
     }
 
+    @Suppress("UnusedPrivateMember")
     private suspend fun sendExistingConsentWhenPreferenceUnknown(
         consentPreference: ConsentStatus
     ) {
