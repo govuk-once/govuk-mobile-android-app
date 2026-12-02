@@ -203,6 +203,7 @@ internal fun GovUkApp(
     }
 }
 
+@Suppress("CyclomaticComplexMethod")
 @Composable
 private fun BottomNavScaffold(
     intentFlow: Flow<Intent>,
@@ -370,6 +371,7 @@ private fun HandleOnResumeNavigation(
     }
 }
 
+@Suppress("MagicNumber")
 @Composable
 private fun BottomNav(
     isChatEnabled: Boolean,
@@ -458,6 +460,7 @@ private fun BottomNav(
     }
 }
 
+@Suppress("CyclomaticComplexMethod", "LongParameterList")
 @Composable
 private fun GovUkNavHost(
     intentFlow: Flow<Intent>,

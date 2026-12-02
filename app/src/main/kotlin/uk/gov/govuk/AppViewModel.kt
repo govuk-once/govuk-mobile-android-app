@@ -43,6 +43,7 @@ import uk.gov.govuk.topics.TopicsFeature
 import uk.gov.govuk.visited.Visited
 import uk.govuk.app.local.LocalFeature
 
+@Suppress("TooManyFunctions", "LongParameterList")
 @HiltViewModel
 internal class AppViewModel @Inject constructor(
     private val timeoutManager: TimeoutManager,
@@ -234,6 +235,7 @@ internal class AppViewModel @Inject constructor(
         }
     }
 
+    @Suppress("CyclomaticComplexMethod")
     private fun updateHomeWidgets(
         suppressedWidgets: Set<String>,
         shouldDisplayChatBanner: Boolean,
