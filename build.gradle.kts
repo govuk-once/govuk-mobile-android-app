@@ -62,24 +62,6 @@ subprojects {
 
         buildUponDefaultConfig = true
     }
-
-    tasks.withType<Detekt>().configureEach {
-        jvmTarget = JvmTarget.JVM_17.target
-        languageVersion = "2.0"
-        reports {
-            xml.required.set(true)
-            xml.outputLocation.set(file("${projectDir}/build/reports/detekt/detekt.xml"))
-            html.required.set(false)
-            txt.required.set(false)
-            sarif.required.set(false)
-            md.required.set(false)
-        }
-    }
-
-    tasks.withType<DetektCreateBaselineTask>().configureEach {
-        jvmTarget = JvmTarget.JVM_17.target
-        languageVersion = "2.0"
-    }
 }
 
 apply(from = "${project.rootDir}/sonar.gradle")
