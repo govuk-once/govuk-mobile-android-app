@@ -192,6 +192,7 @@ class NotificationsRationaleViewModel @Inject constructor(
         analyticsClient.buttonClick(text = text, external = false, section = SECTION)
     }
 
+    @Suppress("UnusedParameter")
     fun onResume(
         countrySlug: String
     ) {
