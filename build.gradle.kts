@@ -2,6 +2,7 @@
 import io.gitlab.arturbosch.detekt.Detekt
 import io.gitlab.arturbosch.detekt.DetektCreateBaselineTask
 import io.gitlab.arturbosch.detekt.extensions.DetektExtension
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.androidApplication) apply false
@@ -63,8 +64,8 @@ subprojects {
     }
 
     tasks.withType<Detekt>().configureEach {
-        jvmTarget = "17"
-        languageVersion = "1.9"
+        jvmTarget = JvmTarget.JVM_17.target
+        languageVersion = "2.0"
         reports {
             xml.required.set(true)
             xml.outputLocation.set(file("${projectDir}/build/reports/detekt/detekt.xml"))
@@ -76,8 +77,8 @@ subprojects {
     }
 
     tasks.withType<DetektCreateBaselineTask>().configureEach {
-        jvmTarget = "17"
-        languageVersion = "1.9"
+        jvmTarget = JvmTarget.JVM_17.target
+        languageVersion = "2.0"
     }
 }
 
