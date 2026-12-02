@@ -9,6 +9,7 @@ import uk.gov.govuk.visited.domain.model.VisitedItemUi
 import uk.gov.govuk.visited.ui.model.VisitedUi
 
 class VisitedItemsTransformerTest {
+    @Suppress("TooGenericExceptionThrown")
     @Test
     fun `Given one item for today, and one item for yesterday, then you only get one item when asking for today's items`() {
         val today = LocalDateTime.of(2023, 10, 2, 0, 0, 0)
@@ -42,6 +43,7 @@ class VisitedItemsTransformerTest {
         assertEquals(expected.first().url, actual.url)
     }
 
+    @Suppress("TooGenericExceptionThrown")
     @Test
     fun `Given one item for today, and one item for the rest of the month, then you only get one item when asking for this month's items`() {
         val today = LocalDateTime.of(2023, 10, 2, 0, 0, 0)
@@ -98,6 +100,7 @@ class VisitedItemsTransformerTest {
         assertEquals(null, items?.size)
     }
 
+    @Suppress("TooGenericExceptionThrown")
     @Test
     fun `Given one item for today, and no items for the rest of the month, then you get one item when asking for previous month's items`() {
         val today = LocalDateTime.of(2023, 10, 2, 0, 0, 0)
@@ -131,6 +134,7 @@ class VisitedItemsTransformerTest {
         assertEquals(expected.first().url, actual.url)
     }
 
+    @Suppress("TooGenericExceptionThrown")
     @Test
     fun `Given one item for today, and no items for the rest of the month, then you get one item keyed by month and year when asking for grouped previous month's items`() {
         val today = LocalDateTime.of(2023, 10, 2, 0, 0, 0)
