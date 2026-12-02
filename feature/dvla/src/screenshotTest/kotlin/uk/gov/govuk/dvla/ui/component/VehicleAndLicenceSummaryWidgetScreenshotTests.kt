@@ -13,8 +13,6 @@ internal class VehicleAndLicenceSummaryWidgetScreenshotTests {
     @Composable
     fun VehicleSummaryWidgetScreenshots() {
         VehiclesViewContentPreview()
-
-
     }
 
     @PreviewTest
