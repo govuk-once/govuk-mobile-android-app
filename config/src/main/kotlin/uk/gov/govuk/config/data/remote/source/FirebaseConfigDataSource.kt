@@ -14,6 +14,7 @@ class FirebaseConfigDataSource @Inject constructor(
     private val firebaseRemoteConfig: FirebaseRemoteConfig
 ) {
 
+    @Suppress("MagicNumber")
     private val remoteConfigSettings = remoteConfigSettings {
         fetchTimeoutInSeconds = 15L
         minimumFetchIntervalInSeconds = if (BuildConfig.DEBUG) 0L else 3600L
