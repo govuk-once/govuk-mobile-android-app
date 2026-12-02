@@ -40,6 +40,10 @@ subprojects {
                     "sonar.androidLint.reportPaths",
                     "${projectDir}/build/reports/lint-results-debug.xml"
                 )
+                property(
+                    "sonar.kotlin.detekt.reportPaths",
+                    "${projectDir}/build/reports/detekt/detekt.xml"
+                )
             }
         }
     }
