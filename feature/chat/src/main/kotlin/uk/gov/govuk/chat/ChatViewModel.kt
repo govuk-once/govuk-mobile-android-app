@@ -42,6 +42,7 @@ internal sealed class ChatUiState {
     data class Default(
         val question: String = "",
         val chatEntries: LinkedHashMap<String, ChatEntry> = linkedMapOf(),
+        val pendingQuestion: String? = null,
         val isLoading: Boolean = false,
         val isPiiError: Boolean = false,
         val displayCharacterWarning: Boolean = false,
@@ -184,22 +185,27 @@ internal class ChatViewModel @Inject constructor(
             askQuestionJob = viewModelScope.launch {
                 _uiState.updateDefault { it.copy(isLoading = true) }
 
-                val result = chatRepo.askQuestion(
-                    question = question.trim(),
-                    isSuggestedPrompt = isSuggestedPrompt
-                )
-                handleChatResult(result) { answeredQuestion ->
-                    addChatEntry(
-                        questionId = answeredQuestion.id,
-                        question = answeredQuestion.message,
-                        conversationId = answeredQuestion.conversationId,
-                        answerId = ""
-                    )
-                    onQuestionUpdated("")
-                    getAnswer(
-                        conversationId = answeredQuestion.conversationId,
-                        questionId = answeredQuestion.id
-                    )
+                // Show the question immediately so the user can see it's in flight.
+                // Held outside chatEntries so it never has an id that could be sent to the api
+                _uiState.updateDefault { it.copy(pendingQuestion = question.trim()) }
+
+                try {
+                    handleChatResult(chatRepo.askQuestion(question.trim())) { answeredQuestion ->
+                        addChatEntry(
+                            questionId = answeredQuestion.id,
+                            question = answeredQuestion.message,
+                            conversationId = answeredQuestion.conversationId,
+                            answerId = "",
+                            clearPendingQuestion = true
+                        )
+                        onQuestionUpdated("")
+                        getAnswer(
+                            conversationId = answeredQuestion.conversationId,
+                            questionId = answeredQuestion.id
+                        )
+                    }
+                } finally {
+                    _uiState.updateDefault { it.copy(pendingQuestion = null) }
                 }
             }
         }
@@ -433,10 +439,13 @@ internal class ChatViewModel @Inject constructor(
         questionId: String,
         question: String,
         conversationId: String,
-        answerId: String
+        answerId: String,
+        clearPendingQuestion: Boolean = false
     ) {
         _uiState.updateDefault {
             it.copy(
+                // Clear in the same update so the chat is never briefly empty
+                pendingQuestion = if (clearPendingQuestion) null else it.pendingQuestion,
                 chatEntries = LinkedHashMap(it.chatEntries).apply {
                     put(
                         questionId,
