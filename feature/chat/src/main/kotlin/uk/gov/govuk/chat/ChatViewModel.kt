@@ -173,9 +173,9 @@ internal class ChatViewModel @Inject constructor(
 
     fun onSubmit(
         question: String,
-        isSuggestedPrompt: Boolean
-    ) {
-        if (askQuestionJob?.isActive == true) return
+        isSuggestedPrompt: Boolean = false
+    ): Boolean {
+        if (askQuestionJob?.isActive == true) return false
 
         val isPiiError = StringCleaner.includesPII(question)
         _uiState.updateDefault { it.copy(isPiiError = isPiiError) }
@@ -203,6 +203,8 @@ internal class ChatViewModel @Inject constructor(
                 }
             }
         }
+
+        return !isPiiError
     }
 
     fun onQuestionUpdated(
@@ -295,6 +297,9 @@ internal class ChatViewModel @Inject constructor(
         question: String,
         index: Int
     ) {
+        // Ignore repeated or rapid taps whilst a question is already being submitted
+        if (!onSubmit(question, isSuggestedPrompt = true)) return
+
         analyticsClient.chat(type = "suggestion", section = "chat")
 
         analyticsClient.selectItemEvent(
