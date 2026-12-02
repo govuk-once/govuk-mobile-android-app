@@ -6,6 +6,7 @@ import java.security.SecureRandom
 import javax.inject.Inject
 import javax.inject.Singleton
 import uk.gov.govuk.data.crypto.CryptoProvider
+import androidx.core.content.edit
 
 @Singleton
 class RoomEncryptionHelper @Inject constructor(
@@ -27,7 +28,7 @@ class RoomEncryptionHelper @Inject constructor(
         } else {
             val key = ByteArray(KEY_SIZE_BYTES).also { SecureRandom().nextBytes(it) }
             val encrypted = cryptoProvider.encrypt(key).getOrThrow()
-            prefs.edit().putString(DB_KEY_PREF, encrypted).apply()
+            prefs.edit { putString(DB_KEY_PREF, encrypted) }
             key
         }
     }
