@@ -87,6 +87,45 @@ fun CheckVehicleWidget(
     val sheetState by viewModel.sheetState.collectAsState()
     var showSheet by rememberSaveable { mutableStateOf(false) }
 
+    LaunchedEffect(sheetState) {
+        val state = sheetState
+        if (state is CheckVehicleSheetState.Success) {
+            showSheet = false
+            viewModel.onSheetDismissed()
+            onVehicleFound(state.regNumber)
+        }
+    }
+
+    CheckVehicleContent(
+        onSearchClick = { searchPrompt ->
+            viewModel.onSearchVehicleClicked(searchPrompt)
+            showSheet = true
+        },
+        modifier = modifier
+    )
+
+    if (showSheet) {
+        val submitLabel = stringResource(R.string.check_vehicle_submit)
+        val cancelLabel = stringResource(R.string.check_vehicle_cancel)
+
+        CheckVehicleSheet(
+            state = sheetState,
+            onRegistrationChange = viewModel::onRegistrationNumberChanged,
+            onClear = { viewModel.onClearClicked() },
+            onSubmit = { viewModel.onSubmitClicked(submitLabel) },
+            onCancel = {
+                showSheet = false
+                viewModel.onCancelClicked(cancelLabel)
+            }
+        )
+    }
+}
+
+@Composable
+internal fun CheckVehicleContent(
+    onSearchClick: (prompt: String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val searchPrompt = stringResource(R.string.check_vehicle_search_prompt)
     val description =
         stringResource(R.string.check_vehicle_description).let { desc ->
@@ -98,15 +137,6 @@ fun CheckVehicleWidget(
                 )
             )
         }
-
-    LaunchedEffect(sheetState) {
-        val state = sheetState
-        if (state is CheckVehicleSheetState.Success) {
-            showSheet = false
-            viewModel.onSheetDismissed()
-            onVehicleFound(state.regNumber)
-        }
-    }
 
     Column(modifier) {
         Title3BoldLabel(
@@ -125,29 +155,10 @@ fun CheckVehicleWidget(
 
         CheckVehicleCard(
             prompt = searchPrompt,
-            onClick = {
-                viewModel.onSearchVehicleClicked(searchPrompt)
-                showSheet = true
-            }
+            onClick = { onSearchClick(searchPrompt) }
         )
 
         LargeVerticalSpacer()
-    }
-
-    if (showSheet) {
-        val submitLabel = stringResource(R.string.check_vehicle_submit)
-        val cancelLabel = stringResource(R.string.check_vehicle_cancel)
-
-        CheckVehicleSheet(
-            state = sheetState,
-            onRegistrationChange = viewModel::onRegistrationNumberChanged,
-            onClear = { viewModel.onClearClicked() },
-            onSubmit = { viewModel.onSubmitClicked(submitLabel) },
-            onCancel = {
-                showSheet = false
-                viewModel.onCancelClicked(cancelLabel)
-            }
-        )
     }
 }
 
