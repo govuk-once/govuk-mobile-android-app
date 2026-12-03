@@ -38,6 +38,9 @@ class LicenceCategoriesMapperTest {
         every { stringProvider.getString(R.string.licence_categories_link_compare) } returns "Compare"
         every { stringProvider.getString(R.string.licence_categories_link_weights) } returns "Weights"
         every { stringProvider.getString(R.string.licence_categories_link_add_categories) } returns "Add"
+        every { stringProvider.getString(R.string.licence_category_detail_can_drive_header) } returns "You can drive"
+        every { stringProvider.getString(R.string.licence_category_detail_provisionally_drive_header) } returns
+            "You can provisionally drive"
     }
 
     private fun full(
@@ -244,12 +247,12 @@ class LicenceCategoriesMapperTest {
     fun `Given a legal literal, when mapped to UI model, then it is the you can drive text`() {
         val entitlement = full("F").copy(categoryLegalLiteral = "Agricultural")
 
-        assertEquals("Agricultural", mapper.toDetailUiModel(entitlement)?.youCanDrive)
+        assertEquals("Agricultural", mapper.toDetailUiModel(entitlement)?.entitlementDescription)
     }
 
     @Test
     fun `Given a blank legal literal, when mapped to UI model, then you can drive is null`() {
-        assertNull(mapper.toDetailUiModel(full("F").copy(categoryLegalLiteral = " "))?.youCanDrive)
+        assertNull(mapper.toDetailUiModel(full("F").copy(categoryLegalLiteral = " "))?.entitlementDescription)
     }
 
     @Test
@@ -310,5 +313,29 @@ class LicenceCategoriesMapperTest {
         val result = mapper.toDetailUiModel(full("B").copy(expiryDate = LocalDate.now().plusDays(61)))
 
         assertNull(result?.expiryIndicator)
+    }
+
+    @Test
+    fun `Given a full entitlement, then the heading is you can drive`() {
+        val result = mapper.toDetailUiModel(
+            Entitlement(
+                categoryCode = "B",
+                categoryType = EntitlementType.FULL,
+                categoryLegalLiteral = "Cars"
+            )
+        )
+        assertEquals("You can drive", result?.entitlementHeading)
+    }
+
+    @Test
+    fun `Given a provisional entitlement, then the heading is you can provisionally drive`() {
+        val result = mapper.toDetailUiModel(
+            Entitlement(
+                categoryCode = "B",
+                categoryType = EntitlementType.PROVISIONAL,
+                categoryLegalLiteral = "Cars"
+            )
+        )
+        assertEquals("You can provisionally drive", result?.entitlementHeading)
     }
 }

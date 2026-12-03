@@ -46,6 +46,13 @@ internal class LicenceCategoriesMapper @Inject constructor(
         // code comes from allCategoryGroups catalogue, this would only fail if the nav args are wrong
         val group = allCategoryGroups.firstOrNull { it.categories.any(matchesCode) } ?: return null
 
+        val headingStringRes = when (entitlement.categoryType) {
+            EntitlementType.FULL -> R.string.licence_category_detail_can_drive_header
+            EntitlementType.PROVISIONAL -> R.string.licence_category_detail_provisionally_drive_header
+            // not reachable from the UI (only FULL and PROVISIONAL are passed), needed for exhaustive when
+            EntitlementType.UNKNOWN -> return null
+        }
+
         return LicenceCategoryDetailUiModel(
             title = group.title,
             category = group.categories.first(matchesCode),
@@ -58,7 +65,8 @@ internal class LicenceCategoriesMapper @Inject constructor(
                     description = it.restrictionLiteral
                 )
             },
-            youCanDrive = entitlement.categoryLegalLiteral.takeIf { it.isNotBlank() }
+            entitlementHeading = stringProvider.getString(headingStringRes),
+            entitlementDescription = entitlement.categoryLegalLiteral.takeIf { it.isNotBlank() }
         )
     }
 

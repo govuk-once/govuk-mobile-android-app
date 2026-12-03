@@ -109,9 +109,9 @@ internal fun LicenceCategoryDetailScreen(
             }
 
             // you can drive
-            detail.youCanDrive?.let {
+            detail.entitlementDescription?.let {
                 Spacer(Modifier.height(48.dp))
-                SectionHeadingLabel(title3 = stringResource(R.string.licence_category_detail_you_can_drive_header))
+                SectionHeadingLabel(title3 = detail.entitlementHeading)
                 BodyRegularLabel(text = it)
             }
 
@@ -220,7 +220,31 @@ internal fun LicenceCategoryDetailScreenPreview() {
                             "Valid on successful completion of Basic Moped Training Course (CBT)"
                         )
                     ),
-                    youCanDrive = "Minibuses with a trailer, within the weight limits for this category."
+                    entitlementHeading = "You can drive",
+                    entitlementDescription = "Minibuses with a trailer, within the weight limits for this category."
+                ),
+                onBack = {},
+                onPageView = {}
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+internal fun LicenceCategoryDetailScreenProvisionalPreview() {
+    GovUkTheme {
+        Box(modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.background)) {
+            LicenceCategoryDetailScreen(
+                detail = LicenceCategoryDetailUiModel(
+                    title = "Cars",
+                    category = LicenceCategoryUiModel("B", R.drawable.ic_licence_cat_b),
+                    expiryIndicator = null,
+                    validFrom = "21 December 1990",
+                    validTo = "23 May 2043",
+                    restrictions = emptyList(),
+                    entitlementHeading = "You can provisionally drive",
+                    entitlementDescription = "Cars up to 3,500kg with up to 8 passenger seats."
                 ),
                 onBack = {},
                 onPageView = {}
@@ -242,7 +266,8 @@ internal fun LicenceCategoryDetailScreenNoIconPreview() {
                     validFrom = "27 January 2006",
                     validTo = "17 September 2051",
                     restrictions = emptyList(),
-                    youCanDrive = "Agricultural"
+                    entitlementHeading = "You can drive",
+                    entitlementDescription = "Agricultural"
                 ),
                 onBack = {},
                 onPageView = {}

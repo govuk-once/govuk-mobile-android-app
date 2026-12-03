@@ -16,6 +16,13 @@ internal class LicenceCategoryDetailRouteScreenshotTest {
     @PreviewTest
     @PreviewLightDark
     @Composable
+    fun LicenceCategoryDetailProvisionalScreenScreenshots() {
+        LicenceCategoryDetailScreenProvisionalPreview()
+    }
+
+    @PreviewTest
+    @PreviewLightDark
+    @Composable
     fun LicenceCategoryDetailNoIconScreenScreenshots() {
         LicenceCategoryDetailScreenNoIconPreview()
     }

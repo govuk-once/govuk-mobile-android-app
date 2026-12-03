@@ -30,7 +30,8 @@ internal data class LicenceCategoryDetailUiModel(
     val validFrom: String?,
     val validTo: String?,
     val restrictions: List<LicenceCategoryRestrictionUiModel>,
-    val youCanDrive: String?
+    val entitlementHeading: String,
+    val entitlementDescription: String?
 )
 
 internal data class LicenceCategoryRestrictionUiModel(
