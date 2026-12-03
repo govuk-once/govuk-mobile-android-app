@@ -68,9 +68,7 @@ internal class LocalLookupViewModel @Inject constructor(
             section = SECTION
         )
 
-        viewModelScope.launch {
-            fetchPostcodeLookupResult(toApiPostcode(postcode))
-        }
+        fetchPostcodeLookupResult(toApiPostcode(postcode))
     }
 
     fun onPostcodeChange() {
