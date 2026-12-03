@@ -481,6 +481,7 @@ private fun resolveNavBarItemColours(
     )
 }
 
+@Suppress("LongParameterList", "CyclomaticComplexMethod")
 @Composable
 private fun GovUkNavHost(
     intentFlow: Flow<Intent>,
