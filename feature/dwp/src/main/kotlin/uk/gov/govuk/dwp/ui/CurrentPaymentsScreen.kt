@@ -39,16 +39,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import java.time.LocalDate
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
+import uk.gov.govuk.design.ui.component.CardListItem
+import uk.gov.govuk.design.ui.component.ConnectedButton
+import uk.gov.govuk.design.ui.component.ConnectedButtonGroup
 import uk.gov.govuk.design.ui.component.ListDivider
 import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
 import uk.gov.govuk.design.ui.component.Title1BoldLabel
 import uk.gov.govuk.design.ui.component.Title3BoldLabel
 import uk.gov.govuk.design.ui.component.Title3RegularLabel
+import uk.gov.govuk.design.ui.model.ButtonColours
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dwp.R
 import uk.gov.govuk.dwp.util.benefitFrequencyContentItem
@@ -56,7 +60,6 @@ import uk.gov.govuk.dwp.util.convert
 import uk.gov.govuk.dwp.util.getBenefitLink
 import uk.gov.govuk.dwp.util.latestUpcomingPayments
 import uk.gov.govuk.dwp.util.toDistanceInWordsFormat
-import java.time.LocalDate
 
 @Composable
 internal fun CurrentPaymentsRoute(
@@ -146,74 +149,24 @@ internal fun BenefitsToggleSwitch(
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(45.dp)
-
-    Row(
+    CardListItem(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = GovUkTheme.spacing.medium)
-            .background(Color(0xFFDDDDDD), shape)
-            .padding(2.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(vertical = GovUkTheme.spacing.medium),
+        drawDivider = false
     ) {
-        // TODO: switch this out for a ConnectedButtonGroup - see TopicsWidget
-
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .then(
-                    if (selectedTab == 0) {
-                        Modifier.background(Color(0xFFFFFFFF), RoundedCornerShape(43.dp))
-                    } else {
-                        Modifier
-                    }
-                )
-                .clip(RoundedCornerShape(43.dp))
-                .clickable { onTabSelected(0) }
-                .padding(vertical = 6.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.dwp_payments_your_benefits),
-                style = if (selectedTab == 0) GovUkTheme.typography.captionBold else GovUkTheme.typography.captionRegular,
-                color = if (selectedTab ==
-                    0
-                ) {
-                    GovUkTheme.colourScheme.textAndIcons.primary
-                } else {
-                    GovUkTheme.colourScheme.textAndIcons.secondary
-                },
-                textAlign = TextAlign.Center
+        ConnectedButtonGroup(
+            firstText = stringResource(R.string.dwp_payments_your_benefits),
+            secondText = stringResource(R.string.dwp_payments_other_benefits),
+            activeButton = if (selectedTab == 0) ConnectedButton.FIRST else ConnectedButton.SECOND,
+            onActiveStateChange = { onTabSelected(if (it == ConnectedButton.FIRST) 0 else 1) },
+            modifier = Modifier.padding(GovUkTheme.spacing.medium),
+            colours = ButtonColours(
+                containerActive = GovUkTheme.colourScheme.surfaces.connectedButtonGroupActive,
+                containerInactive = GovUkTheme.colourScheme.surfaces.connectedButtonGroupInactive,
+                containerFocused = GovUkTheme.colourScheme.surfaces.focused
             )
-        }
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .then(
-                    if (selectedTab == 1) {
-                        Modifier.background(Color(0xFFFFFFFF), RoundedCornerShape(43.dp))
-                    } else {
-                        Modifier
-                    }
-                )
-                .clip(RoundedCornerShape(43.dp))
-                .clickable { onTabSelected(1) }
-                .padding(vertical = 6.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.dwp_payments_other_benefits),
-                style = if (selectedTab == 1) GovUkTheme.typography.captionBold else GovUkTheme.typography.captionRegular,
-                color = if (selectedTab ==
-                    1
-                ) {
-                    GovUkTheme.colourScheme.textAndIcons.primary
-                } else {
-                    GovUkTheme.colourScheme.textAndIcons.secondary
-                },
-                textAlign = TextAlign.Center
-            )
-        }
+        )
     }
 }
 

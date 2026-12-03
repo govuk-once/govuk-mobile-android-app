@@ -23,7 +23,9 @@ class HistoricalPaymentsScreenTest {
                 HistoricalPaymentsScreen(
                     benefitCode = "DLA",
                     benefitName = "Disability Living Allowance",
-                    frequency = "Usually every 4 weeks"
+                    frequency = "Usually every 4 weeks",
+                    onUrlClick = {},
+                    onBack = {}
                 )
             }
         }
