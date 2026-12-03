@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.PermissionStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -17,7 +18,6 @@ import uk.gov.govuk.data.model.Result
 import uk.gov.govuk.notifications.NotificationsPermissionResolver
 import uk.gov.govuk.notifications.data.NotificationsRepo
 import uk.gov.govuk.travelalerts.data.TravelAlertsRepo
-import javax.inject.Inject
 
 @HiltViewModel
 class NotificationsRationaleViewModel @Inject constructor(
@@ -34,10 +34,13 @@ class NotificationsRationaleViewModel @Inject constructor(
         private const val KEY_ORIGIN = "origin"
         private const val KEY_PENDING = "pending"
         private const val KEY_IS_COMPLETING = "isCompleting"
+        private const val KEY_SETTINGS_RESULT_TRACKED = "settingsResultTracked"
         private const val STATE_LOADING = "Loading"
         private const val STATE_DEFAULT = "Default"
         private const val STATE_ALERT = "Alert"
         private const val SECTION = "Travel Abroad Notifications"
+        private const val PERMISSION_RESULT_TYPE_SYSTEM = "System"
+        private const val PERMISSION_RESULT_TYPE_SETTINGS = "Settings"
     }
 
     sealed class State {
@@ -47,12 +50,19 @@ class NotificationsRationaleViewModel @Inject constructor(
     }
 
     sealed class NavigationEvent {
-        data class ExitToTopic(val error: Boolean) : NavigationEvent()
-        data class ReturnToEdit(val slug: String, val error: Boolean, val notificationsEnabled: Boolean = false) : NavigationEvent()
+        data class ExitToTopic(
+            val error: Boolean
+        ) : NavigationEvent()
+        data class ReturnToEdit(
+            val slug: String,
+            val error: Boolean,
+            val notificationsEnabled: Boolean = false
+        ) : NavigationEvent()
     }
 
     enum class Origin {
-        FOLLOW, EDIT
+        FOLLOW,
+        EDIT
     }
 
     private enum class Pending { NONE, OS_PROMPT, SETTINGS }
@@ -88,7 +98,16 @@ class NotificationsRationaleViewModel @Inject constructor(
         get() = savedStateHandle.get<Boolean>(KEY_IS_COMPLETING) ?: false
         set(value) = savedStateHandle.set(KEY_IS_COMPLETING, value)
 
-    fun onPageView(countrySlug: String, origin: Origin = Origin.FOLLOW) {
+    // Ensures the permission state after returning from Settings is tracked once per trip there,
+    // as onResume also fires for rotation and app switching while the user is still denied.
+    private var settingsResultTracked: Boolean
+        get() = savedStateHandle.get<Boolean>(KEY_SETTINGS_RESULT_TRACKED) ?: false
+        set(value) = savedStateHandle.set(KEY_SETTINGS_RESULT_TRACKED, value)
+
+    fun onPageView(
+        countrySlug: String,
+        origin: Origin = Origin.FOLLOW
+    ) {
         if (_uiState.value != State.Loading) return
         selectedCountrySlug = countrySlug
         this.origin = origin
@@ -96,7 +115,9 @@ class NotificationsRationaleViewModel @Inject constructor(
         analyticsClient.notificationsRationaleView(origin.name)
     }
 
-    private fun setUiState(state: State) {
+    private fun setUiState(
+        state: State
+    ) {
         _uiState.value = state
         val stateName = when (state) {
             State.Loading -> STATE_LOADING
@@ -106,7 +127,10 @@ class NotificationsRationaleViewModel @Inject constructor(
         savedStateHandle[KEY_UI_STATE] = stateName
     }
 
-    fun onNotNow(countrySlug: String, text: String) {
+    fun onNotNow(
+        countrySlug: String,
+        text: String
+    ) {
         analyticsClient.buttonClick(text = text, external = false, section = SECTION)
         viewModelScope.launch {
             setUiState(State.Loading)
@@ -138,6 +162,11 @@ class NotificationsRationaleViewModel @Inject constructor(
                     pending = Pending.OS_PROMPT
                     val granted = permissionResolver.requestOsPermission()
                     pending = Pending.NONE
+                    analyticsClient.notificationPermissionResult(
+                        type = PERMISSION_RESULT_TYPE_SYSTEM,
+                        granted = granted,
+                        section = SECTION
+                    )
                     complete(granted)
                 }
                 NotificationsPermissionResolver.PermissionPath.SETTINGS -> {
@@ -155,6 +184,7 @@ class NotificationsRationaleViewModel @Inject constructor(
     fun onSettingsAlertContinue() {
         analyticsClient.notificationsRationaleSettingsContinue(origin.name)
         pending = Pending.SETTINGS
+        settingsResultTracked = false
         setUiState(State.Default)
     }
 
@@ -171,17 +201,36 @@ class NotificationsRationaleViewModel @Inject constructor(
         selectedCountrySlug?.let { complete(false) }
     }
 
-    fun onPrivacyLinkClick(text: String) {
-        analyticsClient.buttonClick(text = text, external = false, section = SECTION)
+    fun onPrivacyLinkClick(
+        text: String,
+        url: String
+    ) {
+        analyticsClient.buttonClick(
+            text = text,
+            url = url,
+            external = true,
+            section = SECTION
+        )
     }
 
-    fun onResume(countrySlug: String) {
+    fun onResume(
+        countrySlug: String
+    ) {
         // pending == SETTINGS while the dialog is showing AND while the user is in the
         // Settings app. ON_RESUME fires for both rotation and returning from Settings.
         // Guard against the dialog case: if state is Alert, the user hasn't gone to Settings yet.
         if (pending != Pending.SETTINGS || _uiState.value == State.Alert) return
         viewModelScope.launch {
-            if (notificationsRepo.permissionGranted()) {
+            val granted = notificationsRepo.permissionGranted()
+            if (!settingsResultTracked) {
+                settingsResultTracked = true
+                analyticsClient.notificationPermissionResult(
+                    type = PERMISSION_RESULT_TYPE_SETTINGS,
+                    granted = granted,
+                    section = SECTION
+                )
+            }
+            if (granted) {
                 notificationsRepo.giveConsent()
                 complete(true)
             } else {
@@ -190,7 +239,9 @@ class NotificationsRationaleViewModel @Inject constructor(
         }
     }
 
-    private fun complete(granted: Boolean) {
+    private fun complete(
+        granted: Boolean
+    ) {
         if (isCompleting) return
         isCompleting = true
         viewModelScope.launch {
@@ -204,7 +255,11 @@ class NotificationsRationaleViewModel @Inject constructor(
                 }
                 Origin.EDIT -> {
                     when (travelAlertsRepo.toggleNotifications(selectedCountrySlug!!, enabled = granted)) {
-                        is Result.Success -> NavigationEvent.ReturnToEdit(selectedCountrySlug!!, error = false, notificationsEnabled = granted)
+                        is Result.Success -> NavigationEvent.ReturnToEdit(
+                            selectedCountrySlug!!,
+                            error = false,
+                            notificationsEnabled = granted
+                        )
                         else -> NavigationEvent.ReturnToEdit(selectedCountrySlug!!, error = true, notificationsEnabled = false)
                     }
                 }

@@ -1,5 +1,6 @@
 package uk.gov.govuk.travelalerts.ui.countrylist
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,10 +27,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,7 +59,6 @@ import uk.gov.govuk.design.ui.component.MediumVerticalSpacer
 import uk.gov.govuk.design.ui.component.SmallHorizontalSpacer
 import uk.gov.govuk.design.ui.component.Title2BoldLabel
 import uk.gov.govuk.design.ui.component.error.OfflineMessage
-import uk.gov.govuk.design.ui.component.error.ProblemMessage
 import uk.gov.govuk.design.ui.component.error.ProblemMessageWithRetry
 import uk.gov.govuk.design.ui.model.AccessibleString
 import uk.gov.govuk.design.ui.model.InternalLinkListItemStyle
@@ -118,6 +118,17 @@ fun CountryListScreen(
     val notNowText = stringResource(R.string.follow_country_notification_not_now)
     val getNotificationsText = stringResource(R.string.follow_country_notification_get)
     val footerLinkText = stringResource(R.string.country_list_footer_link_text)
+    val closeText = stringResource(uk.gov.govuk.design.R.string.content_desc_close)
+
+    // The user leaving the screen (X or system back). Not used when the screen closes after a follow.
+    val onUserClose = {
+        viewModel.onCloseClick(closeText)
+        onClose()
+    }
+
+    // The preference bottom sheet is a separate dialog window, so back while it's open is handled
+    // by the sheet and never reaches this handler.
+    BackHandler(onBack = onUserClose)
 
     Column(
         modifier
@@ -125,11 +136,11 @@ fun CountryListScreen(
             .background(GovUkTheme.colourScheme.surfaces.surfaceModal)
             .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout))
     ) {
-        CountryListHeader(onClose = onClose)
+        CountryListHeader(onClose = onUserClose)
 
         when (val state = uiState) {
             is CountryListViewModel.State.Loading -> LoadingScreen()
-            is CountryListViewModel.State.Error ->CountryListError(onRetry = viewModel::onRetry)
+            is CountryListViewModel.State.Error -> CountryListError(onRetry = viewModel::onRetry)
             is CountryListViewModel.State.DeviceOffline -> CountryListDeviceOffline(onRetry = viewModel::onRetry)
             is CountryListViewModel.State.Loaded -> CountryListLoaded(
                 countries = state.countries,
@@ -159,7 +170,10 @@ fun CountryListScreen(
 }
 
 @Composable
-private fun CountryListHeader(onClose: () -> Unit, modifier: Modifier = Modifier) {
+private fun CountryListHeader(
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -245,7 +259,8 @@ private fun CountryListLoaded(
             modifier = Modifier.padding(horizontal = GovUkTheme.spacing.medium).fillMaxWidth(),
             isLinkUnderlined = true,
             textAlign = TextAlign.Center,
-            onClick = onClickFooter)
+            onClick = onClickFooter
+        )
     }
 }
 
@@ -316,7 +331,7 @@ private fun CountrySearchBar(
 
 @Composable
 private fun CountryListError(
-    onRetry: () -> Unit,
+    onRetry: () -> Unit
 ) {
     ProblemMessageWithRetry(onButtonClick = onRetry)
 }
@@ -369,7 +384,7 @@ internal fun CountryListLoadedPreview() {
         Country("Albania", "albania", "2023-01-01T00:00:00Z", listOf()),
         Country("Algeria", "algeria", "2024-01-01T00:00:00Z", listOf()),
         Country("Andorra", "andorra", "2025-01-01T00:00:00Z", listOf()),
-        Country("Anguilla", "anguilla", "2026-01-01T00:00:00Z", listOf()),
+        Country("Anguilla", "anguilla", "2026-01-01T00:00:00Z", listOf())
     )
     GovUkTheme {
         Column(

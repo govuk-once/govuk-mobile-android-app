@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -17,7 +19,6 @@ import uk.gov.govuk.travelalerts.data.model.Country
 import uk.gov.govuk.travelalerts.data.model.Group
 import uk.gov.govuk.travelalerts.data.model.Subgroup
 import uk.gov.govuk.travelalerts.navigation.SHOW_ERROR_ARG
-import javax.inject.Inject
 
 @HiltViewModel
 class EditCountriesViewModel @Inject constructor(
@@ -33,6 +34,8 @@ class EditCountriesViewModel @Inject constructor(
         private const val TITLE = "Edit countries"
         private const val SECTION = "Travel Abroad Notifications"
         private const val UNFOLLOW_ACTION = "Remove"
+        private const val NOTIFICATIONS_ON_ACTION = "On"
+        private const val NOTIFICATIONS_OFF_ACTION = "Off"
     }
 
     sealed class State {
@@ -53,7 +56,9 @@ class EditCountriesViewModel @Inject constructor(
     }
 
     sealed class NavigationEvent {
-        data class ToNotificationsOptIn(val slug: String) : NavigationEvent()
+        data class ToNotificationsOptIn(
+            val slug: String
+        ) : NavigationEvent()
         data object PopBack : NavigationEvent()
     }
 
@@ -89,11 +94,30 @@ class EditCountriesViewModel @Inject constructor(
         fetchFollowedCountries()
     }
 
-    private fun updateLoaded(block: State.Loaded.() -> State.Loaded) {
+    private fun updateLoaded(
+        block: State.Loaded.() -> State.Loaded
+    ) {
         (_uiState.value as? State.Loaded)?.let { _uiState.value = it.block() }
     }
 
-    fun toggleNotifications(slug: String, enabled: Boolean) {
+    fun onFollowAnotherCountryClick(
+        text: String
+    ) {
+        analyticsClient.buttonClick(text = text, external = false, section = SECTION)
+    }
+
+    fun toggleNotifications(
+        slug: String,
+        enabled: Boolean
+    ) {
+        // Tracks the tap itself, before any hand-off to the notifications permission screen
+        followedCountryName(slug)?.let {
+            analyticsClient.toggleFunction(
+                text = it,
+                section = SECTION,
+                action = if (enabled) NOTIFICATIONS_ON_ACTION else NOTIFICATIONS_OFF_ACTION
+            )
+        }
         viewModelScope.launch {
             if (enabled && !notificationsRepo.permissionGranted()) {
                 selectedSlug = slug
@@ -102,30 +126,39 @@ class EditCountriesViewModel @Inject constructor(
             }
             updateLoaded { copy(isTogglingNotifications = true, toggleError = false) }
             val result = travelAlertsRepo.toggleNotifications(slug, enabled)
-            if (result is Result.Success) {
-                val newSubgroup = if (enabled) Subgroup.INSTANT else Subgroup.NONE
-                updateLoaded {
-                    copy(
-                        isTogglingNotifications = false,
-                        groups = groups.map { group ->
-                            if (group.group == slug) group.copy(subgroup = newSubgroup) else group
-                        }
-                    )
-                }
-            } else {
-                updateLoaded {
-                    copy(
-                        isTogglingNotifications = false,
-                        toggleError = true
-                    )
-                }
+            handleToggleResult(slug, enabled, result)
+        }
+    }
+
+    private fun handleToggleResult(
+        slug: String,
+        enabled: Boolean,
+        result: Result<*>
+    ) {
+        if (result is Result.Success) {
+            val newSubgroup = if (enabled) Subgroup.INSTANT else Subgroup.NONE
+            updateLoaded {
+                copy(
+                    isTogglingNotifications = false,
+                    groups = groups.map { group ->
+                        if (group.group == slug) group.copy(subgroup = newSubgroup) else group
+                    }
+                )
+            }
+        } else {
+            updateLoaded {
+                copy(
+                    isTogglingNotifications = false,
+                    toggleError = true
+                )
             }
         }
     }
 
-    fun unfollowCountry(slug: String) {
-        val countryName = (_uiState.value as? State.Loaded)?.countries?.find { it.slug == slug }?.name
-        countryName?.let {
+    fun unfollowCountry(
+        slug: String
+    ) {
+        followedCountryName(slug)?.let {
             analyticsClient.toggleFunction(text = it, section = SECTION, action = UNFOLLOW_ACTION)
         }
         viewModelScope.launch {
@@ -139,7 +172,15 @@ class EditCountriesViewModel @Inject constructor(
         }
     }
 
-    fun onOptInResult(slug: String, error: Boolean, notificationsEnabled: Boolean = false) {
+    private fun followedCountryName(
+        slug: String
+    ): String? = (_uiState.value as? State.Loaded)?.countries?.find { it.slug == slug }?.name
+
+    fun onOptInResult(
+        slug: String,
+        error: Boolean,
+        notificationsEnabled: Boolean = false
+    ) {
         if (error) {
             selectedSlug = slug
             updateLoaded { copy(toggleError = true) }
@@ -164,7 +205,9 @@ class EditCountriesViewModel @Inject constructor(
         }
     }
 
-    fun notificationsEnabled(slug: String): Boolean {
+    fun notificationsEnabled(
+        slug: String
+    ): Boolean {
         val loaded = _uiState.value as? State.Loaded ?: return false
         val subgroup = loaded.groups.find { it.group == slug }?.subgroup
         return subgroup == Subgroup.INSTANT && loaded.devicePermissionGranted
@@ -187,8 +230,10 @@ class EditCountriesViewModel @Inject constructor(
             if (!isAlreadyLoaded) {
                 _uiState.value = State.Loading
             }
-            val groupsResult = travelAlertsRepo.getGroups()
-            val countriesResult = travelAlertsRepo.getCountries()
+            val groupsDeferred = async { travelAlertsRepo.getGroups() }
+            val countriesDeferred = async { travelAlertsRepo.getCountries() }
+            val groupsResult = groupsDeferred.await()
+            val countriesResult = countriesDeferred.await()
             if (groupsResult is Result.Success && countriesResult is Result.Success) {
                 allCountries = countriesResult.value
                 val countriesBySlug = countriesResult.value.associateBy(Country::slug)
@@ -201,8 +246,16 @@ class EditCountriesViewModel @Inject constructor(
                 }
                 val followError = savedStateHandle.get<Boolean>(SHOW_ERROR_ARG) == true
                 if (followError) savedStateHandle[SHOW_ERROR_ARG] = false
-                val devicePermissionGranted = ((_uiState.value as? State.Loaded)?.devicePermissionGranted) ?: notificationsRepo.permissionGranted()
-                _uiState.value = State.Loaded(followed, groupsResult.value, selectedSlug = selectedSlug, devicePermissionGranted = devicePermissionGranted, followError = followError)
+                val devicePermissionGranted =
+                    ((_uiState.value as? State.Loaded)?.devicePermissionGranted) ?: notificationsRepo.permissionGranted()
+                _uiState.value =
+                    State.Loaded(
+                        followed,
+                        groupsResult.value,
+                        selectedSlug = selectedSlug,
+                        devicePermissionGranted = devicePermissionGranted,
+                        followError = followError
+                    )
             } else if (groupsResult is Result.DeviceOffline || countriesResult is Result.DeviceOffline) {
                 _uiState.value = State.DeviceOffline
             } else {

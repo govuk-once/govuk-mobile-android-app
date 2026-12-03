@@ -1,6 +1,7 @@
 package uk.gov.govuk.travelalerts.ui.widget
 
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
@@ -123,6 +124,17 @@ class TravelAlertsWidgetViewModelTest {
     }
 
     @Test
+    fun `Given page view, then both groups and countries are fetched`() = runTest {
+        coEvery { travelAlertsRepo.getGroups() } returns Result.Success(TravelAlertsFixtures.mockGroups)
+        coEvery { travelAlertsRepo.getCountries() } returns Result.Success(TravelAlertsFixtures.mockCountries)
+
+        viewModel.onPageView()
+
+        coVerify { travelAlertsRepo.getGroups() }
+        coVerify { travelAlertsRepo.getCountries() }
+    }
+
+    @Test
     fun `Given follow error reported, then followError is set`() {
         viewModel.onFollowError()
 
@@ -173,6 +185,19 @@ class TravelAlertsWidgetViewModelTest {
         verify {
             analyticsClient.widgetClick(
                 text = "Follow countries for updates",
+                external = false,
+                section = "Travel Abroad Notifications"
+            )
+        }
+    }
+
+    @Test
+    fun `Given edit countries click, then analytics event is fired`() {
+        viewModel.onEditCountriesClick("Edit")
+
+        verify {
+            analyticsClient.widgetClick(
+                text = "Edit",
                 external = false,
                 section = "Travel Abroad Notifications"
             )

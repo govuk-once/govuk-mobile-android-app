@@ -12,8 +12,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -63,6 +63,7 @@ fun EditCountriesScreen(
     val viewModel: EditCountriesViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
+    val followAnotherText = stringResource(R.string.edit_countries_follow_another)
 
     LaunchedEffect(Unit) {
         viewModel.onPageView()
@@ -124,7 +125,10 @@ fun EditCountriesScreen(
             is EditCountriesViewModel.State.Loaded -> {
                 EditCountriesLoaded(
                     state = state,
-                    onFollowAnotherCountry = onFollowAnotherCountry,
+                    onFollowAnotherCountry = {
+                        viewModel.onFollowAnotherCountryClick(followAnotherText)
+                        onFollowAnotherCountry()
+                    },
                     onToggleNotifications = viewModel::toggleNotifications,
                     onUnfollowCountry = viewModel::unfollowCountry,
                     onClearToggleError = viewModel::clearToggleError,
@@ -294,7 +298,7 @@ private fun EditCountriesLoaded(
 
 @Composable
 private fun EditCountriesError(
-    onRetry: () -> Unit,
+    onRetry: () -> Unit
 ) {
     ProblemMessageWithRetry(onButtonClick = onRetry)
 }
@@ -305,6 +309,7 @@ private fun EditCountriesDeviceOffline(
 ) {
     OfflineMessage(onButtonClick = onRetry)
 }
+
 @Composable
 @PreviewLightDark
 internal fun EditCountriesLoadingPreview() {
@@ -336,7 +341,7 @@ internal fun EditCountriesLoadedPreview() {
         Country("Bosnia and Herzegovina", "bosnia-and-herzegovina", "2022-01-01T00:00:00Z", listOf()),
         Country("Fiji", "fiji", "2023-01-01T00:00:00Z", listOf()),
         Country("Italy", "italy", "2024-01-01T00:00:00Z", listOf()),
-        Country("St Helena, Ascension and Tristan da Cunha", "st-helena", "2025-01-01T00:00:00Z", listOf()),
+        Country("St Helena, Ascension and Tristan da Cunha", "st-helena", "2025-01-01T00:00:00Z", listOf())
     )
 
     val state = EditCountriesViewModel.State.Loaded(

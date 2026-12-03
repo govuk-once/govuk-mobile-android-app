@@ -40,7 +40,9 @@ import uk.gov.govuk.dvla.ui.component.AddVehicleListItem
 import uk.gov.govuk.dvla.ui.component.DrivingCategoriesSection
 import uk.gov.govuk.dvla.ui.component.DrivingRecordSection
 import uk.gov.govuk.dvla.ui.component.LicenceNotAvailableCard
+import uk.gov.govuk.dvla.ui.component.LicenceRevokedForMedicalReasonsCard
 import uk.gov.govuk.dvla.ui.component.LicenceSummaryCard
+import uk.gov.govuk.dvla.ui.component.NoLicenceCard
 import uk.gov.govuk.dvla.ui.component.SummaryErrorCard
 import uk.gov.govuk.dvla.ui.component.VehicleSummaryCard
 import uk.gov.govuk.dvla.ui.model.DrivingView
@@ -239,7 +241,7 @@ private fun VehiclesViewContent(
 }
 
 @Composable
-private fun LicenceViewContent(
+internal fun LicenceViewContent(
     launchBrowser: (text: String, url: UrlModel) -> Unit,
     licenceState: LicenceSummaryUiState,
     onMenuItemClick: (OverflowMenuItem) -> Unit,
@@ -258,6 +260,11 @@ private fun LicenceViewContent(
             modifier = modifier
         )
 
+        is LicenceSummaryUiState.LicenceRevokedForMedicalReasons -> LicenceRevokedForMedicalReasonsCard(
+            onClick = { text -> launchBrowser(text, licenceState.url) },
+            modifier = modifier
+        )
+
         is LicenceSummaryUiState.Success -> {
             LicenceSummarySuccess(
                 launchBrowser = launchBrowser,
@@ -268,6 +275,8 @@ private fun LicenceViewContent(
                 modifier = modifier
             )
         }
+
+        LicenceSummaryUiState.NoLicence -> NoLicenceCard(modifier = modifier)
     }
 }
 
@@ -420,22 +429,22 @@ private fun LicenceSummarySuccess(
             )
         }
 
+        licenceSummary.offencesAndPoints?.let { offencesAndPointsUrl ->
+            LargeVerticalSpacer()
+
+            DrivingRecordSection(
+                onLinkClick = launchBrowser,
+                url = offencesAndPointsUrl,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
         LargeVerticalSpacer()
 
         DrivingCategoriesSection(
             onClick = onCategoriesClick,
             modifier = Modifier.fillMaxWidth()
         )
-
-        licenceSummary.drivingRecordUrl?.let { drivingRecordUrl ->
-            LargeVerticalSpacer()
-
-            DrivingRecordSection(
-                onLinkClick = launchBrowser,
-                url = drivingRecordUrl,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
     }
 }
 

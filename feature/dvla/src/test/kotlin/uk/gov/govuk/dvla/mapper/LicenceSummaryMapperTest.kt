@@ -56,46 +56,46 @@ class LicenceSummaryMapperTest {
         ).licence
 
     @Test
-    fun `Given licence status is valid, then result is Success and drivingRecordUrl is populated from dvlaUrls`() {
+    fun `Given licence status is valid, then result is Success and offencesAndPointsUrl is populated from dvlaUrls`() {
         val licence = successLicence(status = LicenceStatus.VALID)
-        assertEquals(dvlaUrls.drivingRecord, licence.drivingRecordUrl)
+        assertEquals(dvlaUrls.endorsements, licence.offencesAndPoints)
     }
 
     @Test
-    fun `Given licence status is valid and expiring soon, then result is Success and drivingRecordUrl is still populated`() {
+    fun `Given licence status is valid and expiring soon, then result is Success and offencesAndPointsUrl is still populated`() {
         val licence = successLicence(status = LicenceStatus.VALID, expiryDate = LocalDate.now().plusDays(10))
-        assertEquals(dvlaUrls.drivingRecord, licence.drivingRecordUrl)
+        assertEquals(dvlaUrls.endorsements, licence.offencesAndPoints)
     }
 
     @Test
-    fun `Given licence status is valid and expiry date is in the past, then result is Success and drivingRecordUrl is still populated`() {
+    fun `Given licence status is valid and expiry date is in the past, then result is Success and offencesAndPointsUrl is still populated`() {
         val licence = successLicence(status = LicenceStatus.VALID, expiryDate = LocalDate.now().minusDays(10))
-        assertEquals(dvlaUrls.drivingRecord, licence.drivingRecordUrl)
+        assertEquals(dvlaUrls.endorsements, licence.offencesAndPoints)
     }
 
     @Test
-    fun `Given licence status is expired, then result is Success and drivingRecordUrl is null`() {
+    fun `Given licence status is expired, then result is Success and offencesAndPointsUrl is null`() {
         val licence = successLicence(status = LicenceStatus.EXPIRED)
-        assertNull(licence.drivingRecordUrl)
+        assertNull(licence.offencesAndPoints)
     }
 
     @Test
-    fun `Given dvlaUrls is null, then result is Success and drivingRecordUrl is null even when licence is valid`() {
+    fun `Given dvlaUrls is null, then result is Success and offencesAndPointsUrl is null even when licence is valid`() {
         val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.VALID), dvlaUrls = null)
         assertTrue(result is LicenceSummaryUiState.Success)
-        assertNull((result as LicenceSummaryUiState.Success).licence.drivingRecordUrl)
+        assertNull((result as LicenceSummaryUiState.Success).licence.offencesAndPoints)
     }
 
     @Test
-    fun `Given dvlaUrls drivingRecord is blank, then result is Success and drivingRecordUrl is null even when licence is valid`() {
-        val blankUrls = dvlaUrls.copy(drivingRecord = "")
+    fun `Given dvlaUrls endorsements is blank, then result is Success and offencesAndPointsUrl is null even when licence is valid`() {
+        val blankUrls = dvlaUrls.copy(endorsements = "")
         val licence = (
             mapper.toUiModel(
                 makeLicenceDetails(status = LicenceStatus.VALID),
                 blankUrls
             ) as LicenceSummaryUiState.Success
             ).licence
-        assertNull(licence.drivingRecordUrl)
+        assertNull(licence.offencesAndPoints)
     }
 
     @Test
@@ -113,15 +113,32 @@ class LicenceSummaryMapperTest {
     }
 
     @Test
-    fun `Given licence status is exchanged, then result is NotAvailable with the driver details url`() {
+    fun `Given licence status is exchanged, then result is NoLicence`() {
         val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.EXCHANGED), dvlaUrls)
-        assertTrue(result is LicenceSummaryUiState.NotAvailable)
-        assertEquals(dvlaUrls.driverDetails, (result as LicenceSummaryUiState.NotAvailable).url.originalUrl)
+        assertEquals(LicenceSummaryUiState.NoLicence, result)
+    }
+
+    @Test
+    fun `Given licence status is surrendered, then result is NoLicence`() {
+        val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.SURRENDERED), dvlaUrls)
+        assertEquals(LicenceSummaryUiState.NoLicence, result)
+    }
+
+    @Test
+    fun `Given licence status is surrendered voluntarily, then result is NoLicence`() {
+        val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.SURRENDERED_VOLUNTARILY), dvlaUrls)
+        assertEquals(LicenceSummaryUiState.NoLicence, result)
+    }
+
+    @Test
+    fun `Given licence status is surrendered for medical reasons, then result is NoLicence`() {
+        val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.SURRENDERED_FOR_MEDICAL_REASONS), dvlaUrls)
+        assertEquals(LicenceSummaryUiState.NoLicence, result)
     }
 
     @Test
     fun `Given licence status is not available and dvlaUrls is null, then NotAvailable falls back to the GOV_UK url`() {
-        val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.EXCHANGED), dvlaUrls = null)
+        val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.REVOKED), dvlaUrls = null)
         assertTrue(result is LicenceSummaryUiState.NotAvailable)
         assertEquals(Urls.GOV_UK_HOME, (result as LicenceSummaryUiState.NotAvailable).url.originalUrl)
     }
@@ -142,5 +159,39 @@ class LicenceSummaryMapperTest {
     fun `Given an unknown licence type, then there is no not valid ID note`() {
         val licence = successLicence(status = LicenceStatus.VALID, type = LicenceType.UNKNOWN)
         assertNull(licence.notValidIdNote)
+    }
+
+    @Test
+    fun `Given licence status is revoked for medical reasons, then result is LicenceRevokedForMedicalReasons`() {
+        val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.REVOKED_FOR_MEDICAL_REASONS), dvlaUrls)
+        assertTrue(result is LicenceSummaryUiState.LicenceRevokedForMedicalReasons)
+    }
+
+    @Test
+    fun `Given licence status is revoked for medical reasons, then result url is reapplyForLicenceHealthCondition`() {
+        val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.REVOKED_FOR_MEDICAL_REASONS), dvlaUrls)
+        assertEquals(
+            dvlaUrls.reapplyForLicenceHealthCondition,
+            (result as LicenceSummaryUiState.LicenceRevokedForMedicalReasons).url.originalUrl
+        )
+    }
+
+    @Test
+    fun `Given licence status is revoked for medical reasons and dvlaUrls is null, then result url falls back to GOV_UK_HOME`() {
+        val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.REVOKED_FOR_MEDICAL_REASONS), dvlaUrls = null)
+        assertEquals(
+            Urls.GOV_UK_HOME,
+            (result as LicenceSummaryUiState.LicenceRevokedForMedicalReasons).url.originalUrl
+        )
+    }
+
+    @Test
+    fun `Given licence status is revoked for medical reasons and reapplyForLicenceHealthCondition is blank, then result url falls back to GOV_UK_HOME`() {
+        val blankUrls = dvlaUrls.copy(reapplyForLicenceHealthCondition = "")
+        val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.REVOKED_FOR_MEDICAL_REASONS), blankUrls)
+        assertEquals(
+            Urls.GOV_UK_HOME,
+            (result as LicenceSummaryUiState.LicenceRevokedForMedicalReasons).url.originalUrl
+        )
     }
 }

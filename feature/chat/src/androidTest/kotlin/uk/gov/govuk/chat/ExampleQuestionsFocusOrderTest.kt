@@ -80,11 +80,7 @@ class ExampleQuestionsFocusOrderTest {
     @Test
     fun tapping_an_example_question_submits_that_question_and_no_other() {
         var submittedQuestion: String? = null
-        var submittedAsSuggestedPrompt: Boolean? = null
-        setupChatScreen(onSubmit = { question, isSuggestedPrompt ->
-            submittedQuestion = question
-            submittedAsSuggestedPrompt = isSuggestedPrompt
-        })
+        setupChatScreen(onExampleQuestionSelected = { question, _ -> submittedQuestion = question })
         waitForExampleQuestionsToAppear()
 
         val tappedQuestion = questions[1]
@@ -93,7 +89,6 @@ class ExampleQuestionsFocusOrderTest {
             .performClick()
 
         assertEquals(tappedQuestion, submittedQuestion)
-        assertEquals(true, submittedAsSuggestedPrompt)
     }
 
     private fun waitForExampleQuestionsToAppear() {
@@ -104,7 +99,7 @@ class ExampleQuestionsFocusOrderTest {
     }
 
     private fun setupChatScreen(
-        onSubmit: (String, Boolean) -> Unit = { _, _ -> }
+        onExampleQuestionSelected: (String, Int) -> Unit = { _, _ -> }
     ) {
         composeTestRule.setContent {
             GovUkTheme {
@@ -118,16 +113,18 @@ class ExampleQuestionsFocusOrderTest {
                         onMarkdownLinkClicked = { _, _ -> },
                         onSourcesExpanded = { },
                         onExampleQuestionsViewed = { },
-                        onExampleQuestionSelected = { _, _ -> }
+                        onExampleQuestionSelected = onExampleQuestionSelected,
+                        onQuestionCopied = { },
+                        onAnswerCopied = { }
                     ),
                     launchBrowser = { _ -> },
                     hasConversation = false,
-                    chatUrls = ChatUrls("", "", "", ""),
+                    chatUrls = ChatUrls("", "", ""),
                     chatExampleQuestions = questions,
                     isImeVisible = false,
                     uiEvents = UiEvents(
                         onQuestionUpdated = { _ -> },
-                        onSubmit = onSubmit,
+                        onSubmit = { _ -> },
                         onClear = { },
                         onFeedbackClick = { _, _, _ -> },
                         onFeedbackGiven = { _, _, _ -> }
