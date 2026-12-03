@@ -43,7 +43,7 @@ internal fun LicenceCategoriesScreen(
     onBack: () -> Unit,
     onPageView: (title: String) -> Unit,
     onCategoryInfoClick: (code: String, type: EntitlementType) -> Unit,
-    onFurtherInfoLinkClick: (text: String, url: String) -> Unit,
+    onGuidanceLinkClick: (text: String, url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val title = stringResource(R.string.licence_categories_title)
@@ -86,7 +86,7 @@ internal fun LicenceCategoriesScreen(
 
             Guidance(
                 links = categories.guidanceLinks,
-                onLinkClick = onFurtherInfoLinkClick
+                onLinkClick = onGuidanceLinkClick
             )
 
             LargeVerticalSpacer()
@@ -193,7 +193,7 @@ internal fun LicenceCategoriesScreenPreview() {
                 onBack = {},
                 onPageView = {},
                 onCategoryInfoClick = { _, _ -> },
-                onFurtherInfoLinkClick = { _, _ -> }
+                onGuidanceLinkClick = { _, _ -> }
             )
         }
     }

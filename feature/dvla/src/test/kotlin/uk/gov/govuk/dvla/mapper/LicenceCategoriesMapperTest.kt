@@ -145,7 +145,7 @@ class LicenceCategoriesMapperTest {
     }
 
     @Test
-    fun `Given dvlaUrls, then further information links are mapped with their text and url`() {
+    fun `Given dvlaUrls, then guidance links are mapped with their text and url`() {
         val result = mapper.toUiModel(emptyList(), dvlaUrls)
 
         assertEquals(
@@ -159,7 +159,7 @@ class LicenceCategoriesMapperTest {
     }
 
     @Test
-    fun `Given dvlaUrls is null, then there are no further information links`() {
+    fun `Given dvlaUrls is null, then there are no guidance links`() {
         val result = mapper.toUiModel(emptyList(), dvlaUrls = null)
 
         assertTrue(result.guidanceLinks.isEmpty())
