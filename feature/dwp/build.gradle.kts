@@ -52,6 +52,12 @@ android {
     }
 }
 
+sonar {
+    properties {
+        property("sonar.exclusions", "**/FakeApiResponse.kt")
+    }
+}
+
 dependencies {
     implementation(projects.analytics)
     implementation(projects.design)
