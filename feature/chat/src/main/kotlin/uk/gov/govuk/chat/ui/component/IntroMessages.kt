@@ -25,24 +25,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices.PHONE
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import kotlin.math.ceil
-import kotlin.math.floor
 import kotlinx.coroutines.delay
 import uk.gov.govuk.chat.R
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
@@ -229,7 +224,7 @@ private fun ExampleQuestion(
         borderColour = GovUkTheme.colourScheme.strokes.chatExampleQuestionCardBorder,
         shape = RoundedCornerShape(18.dp),
         padding = GovUkTheme.spacing.medium,
-        modifier = modifier
+        modifier = modifier.fillMaxWidth()
     ) {
         ExampleQuestionText(
             text = text,
@@ -243,36 +238,15 @@ private fun ExampleQuestionText(
     text: String,
     modifier: Modifier = Modifier
 ) {
-    // don't hyphenate words and use paragraph line breaking so questions are easier to read
-    val style = GovUkTheme.typography.bodyRegular.copy(
-        hyphens = Hyphens.None,
-        lineBreak = LineBreak.Paragraph
-    )
-    val textMeasurer = rememberTextMeasurer()
-
+    // override default line breaking to keep questions easier to read
     Text(
         text = text,
         color = GovUkTheme.colourScheme.textAndIcons.chatExampleQuestionText,
-        style = style,
-        modifier = modifier.layout { measurable, constraints ->
-            // wrapped text fills the max width, so shrink to the widest line
-            // to remove the trailing white space from the chip
-            val placeable = measurable.measure(constraints)
-            val textLayout = textMeasurer.measure(
-                text = text,
-                style = style,
-                constraints = Constraints(maxWidth = constraints.maxWidth)
-            )
-            val lines = 0 until textLayout.lineCount
-            val lineLeft = lines.minOf { textLayout.getLineLeft(it) }
-            val lineRight = lines.maxOf { textLayout.getLineRight(it) }
-            val width = ceil(lineRight - lineLeft).toInt()
-                .coerceIn(constraints.minWidth, placeable.width)
-
-            layout(width, placeable.height) {
-                placeable.place(-floor(lineLeft).toInt(), 0)
-            }
-        }
+        style = GovUkTheme.typography.bodyRegular.copy(
+            hyphens = Hyphens.None,
+            lineBreak = LineBreak.Paragraph
+        ),
+        modifier = modifier.fillMaxWidth()
     )
 }
 
