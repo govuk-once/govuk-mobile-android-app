@@ -15,6 +15,7 @@ import uk.gov.govuk.notifications.navigation.NOTIFICATIONS_ONBOARDING_GRAPH_ROUT
 import uk.gov.govuk.terms.navigation.TERMS_GRAPH_ROUTE
 import uk.gov.govuk.topics.navigation.TOPIC_SELECTION_GRAPH_ROUTE
 
+@Suppress("TooManyFunctions")
 @Singleton
 internal class AppNavigation @Inject constructor(
     private val authRepo: AuthRepo,
