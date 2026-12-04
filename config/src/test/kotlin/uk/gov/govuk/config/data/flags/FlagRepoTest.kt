@@ -533,10 +533,10 @@ class FlagRepoTest {
     }
 
     @Test
-    fun `Given a debug build DWP feature is disabled, return false`() {
+    fun `Given a debug build DWP feature is enabled, return true`() {
         flagRepo = FlagRepo(true, debugFlags, configRepo)
 
-        assertFalse(flagRepo.isDwpLinkEnabled())
+        assertTrue(flagRepo.isDwpLinkEnabled())
     }
 
     @Test
