@@ -15,6 +15,9 @@ complexity:
       - '**/androidTest/**'
   LongMethod:
     ignoreAnnotated: ['Composable']
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
   LongParameterList:
     functionThreshold: 8
     constructorThreshold: 8
