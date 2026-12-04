@@ -41,6 +41,7 @@ import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryDetailUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryRestrictionUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryUiModel
+import uk.gov.govuk.dvla.util.toSpacedString
 
 @Composable
 internal fun LicenceCategoryDetailScreen(
@@ -50,7 +51,7 @@ internal fun LicenceCategoryDetailScreen(
     modifier: Modifier = Modifier
 ) {
     val category = detail.category
-    val categoryAltText = stringResource(R.string.licence_category_alt_text, category.code)
+    val categoryAltText = stringResource(R.string.licence_category_alt_text, category.code.toSpacedString())
 
     RunOnceLaunchedEffect {
         onPageView(detail.title)

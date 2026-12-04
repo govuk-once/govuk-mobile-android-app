@@ -35,6 +35,7 @@ import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.ui.model.CategoryListItemColours
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryUiModel
+import uk.gov.govuk.dvla.util.toSpacedString
 
 @Composable
 internal fun CategoryListItem(
@@ -43,7 +44,7 @@ internal fun CategoryListItem(
     modifier: Modifier = Modifier,
     showDivider: Boolean = true
 ) {
-    val categoryAltText = stringResource(R.string.licence_category_alt_text, category.code)
+    val categoryAltText = stringResource(R.string.licence_category_alt_text, category.code.toSpacedString())
 
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
