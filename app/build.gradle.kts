@@ -17,15 +17,14 @@ plugins {
 
 val majorVersion = "1"
 val minorVersion = "16"
+val buildNumber = System.getenv("VERSION_CODE")?.toInt()
+    ?: System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 1
 
 val privacyPolicyUrl: String by project
 
 android {
     namespace = "uk.gov.govuk"
     compileSdk = Version.COMPILE_SDK
-
-    val buildNumber = System.getenv("VERSION_CODE")?.toInt()
-        ?: System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 1
 
     defaultConfig {
         applicationId = "uk.gov.govuk"
@@ -201,4 +200,22 @@ dependencies {
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk8")
     }
     screenshotTestImplementation(libs.androidx.compose.ui.tooling)
+}
+
+tasks.register("collectArtifacts") {
+    group = "build"
+    description = "Copies APK, AAB, and mapping file into build-output with a versioned filename."
+    doLast {
+        val base = "GovUKApp-$majorVersion.$minorVersion-$buildNumber"
+        val out = File(rootDir, "build-output").also { it.mkdirs() }
+
+        fileTree("build/outputs/apk").matching { include("**/*.apk") }
+            .files.firstOrNull()?.copyTo(File(out, "$base.apk"), overwrite = true)
+
+        fileTree("build/outputs/bundle").matching { include("**/*.aab") }
+            .files.firstOrNull()?.copyTo(File(out, "$base.aab"), overwrite = true)
+
+        fileTree("build/outputs/mapping").matching { include("**/mapping.txt") }
+            .files.firstOrNull()?.copyTo(File(out, "$base-mapping.txt"), overwrite = true)
+    }
 }
