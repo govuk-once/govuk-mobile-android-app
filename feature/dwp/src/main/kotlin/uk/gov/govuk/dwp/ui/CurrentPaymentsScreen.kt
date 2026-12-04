@@ -337,7 +337,7 @@ private fun PaymentDate(
 ) {
     BodyRegularLabel(
         text = LocalDate.now().toDistanceInWordsFormat(dueDate),
-        color = GovUkTheme.colourScheme.textAndIcons.secondary,
+        color = GovUkTheme.colourScheme.textAndIcons.primary,
         modifier = modifier.padding(start = GovUkTheme.spacing.medium, end = GovUkTheme.spacing.medium, bottom = 12.dp)
     )
 }

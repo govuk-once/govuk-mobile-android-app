@@ -23,5 +23,7 @@
     <string name="dwp_history_empty">Once you start receiving this benefit, past payments will show here.</string>
     <string name="dwp_history_payment_type">Your past %s (%s) payments. %s.</string>
     <string name="dwp_history_payment_guidance">%s (%s) guidance</string>
-    <string name="dwp_history_payment_more">Show more</string>
+    <string name="dwp_history_previous">Previous</string>
+    <string name="dwp_history_next">Next</string>
+    <string name="dwp_history_page">Page %d</string>
 </resources>
