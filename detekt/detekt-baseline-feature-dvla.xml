@@ -4,8 +4,6 @@
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:VehicleColour.kt$internal fun RemoteVehicleColour?.toDomain()</ID>
     <ID>CyclomaticComplexMethod:VehicleColourMapper.kt$fun VehicleColour.getResource()</ID>
-    <ID>LargeClass:TaxAndMotStatusMapperTest.kt$TaxAndMotStatusMapperTest</ID>
-    <ID>LargeClass:VehicleDetailsMapperTest.kt$VehicleDetailsMapperTest</ID>
     <ID>LongMethod:DvlaNavigation.kt$fun NavGraphBuilder.dvlaGraph( onBack: () -&gt; Unit, onIntroClose: () -&gt; Unit, onContinueToLink: () -&gt; Unit, launchBrowser: (String) -&gt; Unit, onWebFlowClosed: () -&gt; Unit, onLinkComplete: () -&gt; Unit, onUnlinkComplete: () -&gt; Unit, onVehicleFound: (String) -&gt; Unit, onCategoryInfoClick: (code: String, type: EntitlementType) -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:FuelTypeMapper.kt$internal fun FuelType.getResources()</ID>
     <ID>LongParameterList:DvlaNavigation.kt$( onBack: () -&gt; Unit, onIntroClose: () -&gt; Unit, onContinueToLink: () -&gt; Unit, launchBrowser: (String) -&gt; Unit, onWebFlowClosed: () -&gt; Unit, onLinkComplete: () -&gt; Unit, onUnlinkComplete: () -&gt; Unit, onVehicleFound: (String) -&gt; Unit, onCategoryInfoClick: (code: String, type: EntitlementType) -&gt; Unit, modifier: Modifier = Modifier )</ID>
@@ -13,6 +11,7 @@
     <ID>MagicNumber:DateExtension.kt$100</ID>
     <ID>MagicNumber:RegistrationPlate.kt$0.05f</ID>
     <ID>MatchingDeclarationName:RegistrationPlate.kt$RegistrationPlateStyle</ID>
+    <ID>ReturnCount:LicenceCategoriesMapper.kt$LicenceCategoriesMapper$fun toDetailUiModel( entitlement: Entitlement ): LicenceCategoryDetailUiModel?</ID>
     <ID>ReturnCount:LicenceCategoryDetailViewModel.kt$LicenceCategoryDetailViewModel$private fun createInitialState(): LicenceCategoryDetailUiState</ID>
     <ID>ReturnCount:LicenceSummaryMapper.kt$LicenceSummaryMapper$fun toUiModel( details: LicenceDetails, dvlaUrls: DvlaUrls? ): LicenceSummaryUiState</ID>
     <ID>SwallowedException:ApiCall.kt$e: AuthenticationException</ID>
