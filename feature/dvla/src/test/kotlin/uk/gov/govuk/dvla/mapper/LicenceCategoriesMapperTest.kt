@@ -10,9 +10,9 @@ import org.junit.Before
 import org.junit.Test
 import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.domain.Entitlement
+import uk.gov.govuk.dvla.domain.EntitlementStatus
 import uk.gov.govuk.dvla.domain.EntitlementType
 import uk.gov.govuk.dvla.domain.Restriction
-import uk.gov.govuk.dvla.domain.EntitlementStatus
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryGroupUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryLinkUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryRestrictionUiModel

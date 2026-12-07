@@ -1,12 +1,11 @@
 package uk.gov.govuk.dvla.domain
 
-import com.google.gson.annotations.SerializedName
 import java.time.LocalDate
 import uk.gov.govuk.data.extension.toLocalDateOrNull
 import uk.gov.govuk.dvla.remote.model.Entitlement as RemoteEntitlement
 import uk.gov.govuk.dvla.remote.model.Restriction as RemoteRestriction
-import uk.gov.govuk.dvla.remote.model.common.EntitlementType as RemoteEntitlementType
 import uk.gov.govuk.dvla.remote.model.common.EntitlementStatus as RemoteEntitlementStatus
+import uk.gov.govuk.dvla.remote.model.common.EntitlementType as RemoteEntitlementType
 
 data class Entitlement(
     val categoryCode: String,

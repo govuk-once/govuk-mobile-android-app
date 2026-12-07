@@ -8,8 +8,8 @@ import org.junit.Test
 import uk.gov.govuk.dvla.remote.model.Entitlement as RemoteEntitlement
 import uk.gov.govuk.dvla.remote.model.LicenceResponse
 import uk.gov.govuk.dvla.remote.model.Restriction as RemoteRestriction
-import uk.gov.govuk.dvla.remote.model.common.EntitlementType as RemoteEntitlementType
 import uk.gov.govuk.dvla.remote.model.common.EntitlementStatus as RemoteEntitlementStatus
+import uk.gov.govuk.dvla.remote.model.common.EntitlementType as RemoteEntitlementType
 
 class EntitlementTest {
 
@@ -33,7 +33,7 @@ class EntitlementTest {
         assertEquals(
             listOf(
                 Entitlement("B", EntitlementType.FULL, EntitlementStatus.VALID),
-                Entitlement("A", EntitlementType.PROVISIONAL,EntitlementStatus.VALID)
+                Entitlement("A", EntitlementType.PROVISIONAL, EntitlementStatus.VALID)
             ),
             domainModel.entitlements
         )
@@ -93,6 +93,47 @@ class EntitlementTest {
             .toDomainModel().entitlements.single()
 
         assertEquals(emptyList<Restriction>(), entitlement.restrictions)
+    }
+
+    @Test
+    fun `Given an entitlement with a missing status, when mapped, then its status is UNKNOWN`() {
+        val domainModel = createResponse(createEntitlement(categoryStatus = null)).toDomainModel()
+
+        assertEquals(
+            listOf(Entitlement("B", EntitlementType.FULL, EntitlementStatus.UNKNOWN)),
+            domainModel.entitlements
+        )
+    }
+
+    @Test
+    fun `Given each remote entitlement status, when mapped, then it maps to the matching domain status`() {
+        val expected = mapOf(
+            RemoteEntitlementStatus.VALID to EntitlementStatus.VALID,
+            RemoteEntitlementStatus.REVOKED to EntitlementStatus.REVOKED,
+            RemoteEntitlementStatus.REVOKED_UNTIL_TEST_PASS to EntitlementStatus.REVOKED_UNTIL_TEST_PASS,
+            RemoteEntitlementStatus.REVOKED_FOR_MEDICAL_REASONS to EntitlementStatus.REVOKED_FOR_MEDICAL_REASONS,
+            RemoteEntitlementStatus.EXPIRED to EntitlementStatus.EXPIRED,
+            RemoteEntitlementStatus.SURRENDERED to EntitlementStatus.SURRENDERED,
+            RemoteEntitlementStatus.DISQUALIFIED to EntitlementStatus.DISQUALIFIED,
+            RemoteEntitlementStatus.DISQUALIFIED_UNTIL_TEST_PASS to EntitlementStatus.DISQUALIFIED_UNTIL_TEST_PASS,
+            RemoteEntitlementStatus.DISQUALIFIED_UNTIL_EXTENDED_TEST_PASS to
+                EntitlementStatus.DISQUALIFIED_UNTIL_EXTENDED_TEST_PASS,
+            RemoteEntitlementStatus.SUSPENDED to EntitlementStatus.SUSPENDED,
+            RemoteEntitlementStatus.LAPSED to EntitlementStatus.LAPSED,
+            RemoteEntitlementStatus.REFUSED to EntitlementStatus.REFUSED,
+            RemoteEntitlementStatus.REFUSED_FOR_MEDICAL_REASONS to EntitlementStatus.REFUSED_FOR_MEDICAL_REASONS
+        )
+
+        assertEquals(RemoteEntitlementStatus.entries.toSet(), expected.keys)
+
+        expected.forEach { (remote, domain) ->
+            val actual = createResponse(createEntitlement(categoryStatus = remote))
+                .toDomainModel()
+                .entitlements
+                .single()
+                .categoryStatus
+            assertEquals(remote.name, domain, actual)
+        }
     }
 
     private fun createResponse(
