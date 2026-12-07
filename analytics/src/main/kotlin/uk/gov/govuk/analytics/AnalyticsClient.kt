@@ -1,5 +1,6 @@
 package uk.gov.govuk.analytics
 
+import androidx.annotation.Size
 import com.google.firebase.analytics.FirebaseAnalytics
 import java.util.Locale
 import javax.inject.Inject
@@ -511,20 +512,21 @@ class AnalyticsClient @Inject constructor(
         logEvent("notifications_rationale_view", mapOf("origin" to origin))
     }
 
-    fun notificationsRationaleSettingsContinue(
+    /**
+     * The user answered the "Turn on notifications" message: [action] is "continue" (opens
+     * Settings) or "cancel".
+     */
+    fun notificationsRationaleSettings(
+        action: String,
         origin: String
     ) {
-        logEvent("notifications_rationale_settings_continue", mapOf("origin" to origin))
+        logEvent("notifications_rationale_settings", mapOf("action" to action, "origin" to origin))
     }
 
-    fun notificationsRationaleSettingsCancel(
-        origin: String
-    ) {
-        logEvent("notifications_rationale_settings_cancel", mapOf("origin" to origin))
-    }
-
+    // Firebase drops events whose name is over 40 characters. @Size lets Lint flag a
+    // longer literal here, as Firebase's own logEvent does for direct callers.
     private fun logEvent(
-        name: String,
+        @Size(max = 40) name: String,
         parameters: Map<String, Any>
     ) {
         if (isAnalyticsEnabled() && isUserSessionActive()) {
