@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import uk.gov.govuk.design.R
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
+import uk.gov.govuk.design.ui.component.HeaderDismissButton
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 
 class SearchFieldActions(
@@ -54,15 +55,12 @@ fun SearchField(
             .background(GovUkTheme.colourScheme.surfaces.search),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        TextButton(
-            onClick = actions.onBack
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.content_desc_back),
-                tint = GovUkTheme.colourScheme.textAndIcons.link
-            )
-        }
+        HeaderDismissButton(
+            icon = Icons.AutoMirrored.Filled.ArrowBack,
+            altText = stringResource(R.string.content_desc_back),
+            onClick = actions.onBack,
+            defaultContentColour = GovUkTheme.colourScheme.textAndIcons.link
+        )
 
         Box(Modifier.weight(1f)) {
             if (searchTerm.text.isEmpty()) {
@@ -96,18 +94,16 @@ fun SearchField(
         }
 
         if (searchTerm.text.isNotEmpty()) {
-            TextButton(
+            HeaderDismissButton(
+                icon = Icons.Filled.Clear,
+                altText = stringResource(uk.gov.govuk.search.R.string.content_desc_clear),
                 onClick = {
                     actions.onSearchTermChange(TextFieldValue(""))
                     actions.onClear()
-                }
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Clear,
-                    contentDescription = stringResource(uk.gov.govuk.search.R.string.content_desc_clear),
-                    tint = GovUkTheme.colourScheme.textAndIcons.primary
-                )
-            }
+                    focusRequester.requestFocus()
+                },
+                defaultContentColour = GovUkTheme.colourScheme.textAndIcons.primary
+            )
         }
     }
 }
