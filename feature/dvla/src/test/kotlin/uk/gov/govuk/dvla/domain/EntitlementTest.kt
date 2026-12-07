@@ -9,6 +9,7 @@ import uk.gov.govuk.dvla.remote.model.Entitlement as RemoteEntitlement
 import uk.gov.govuk.dvla.remote.model.LicenceResponse
 import uk.gov.govuk.dvla.remote.model.Restriction as RemoteRestriction
 import uk.gov.govuk.dvla.remote.model.common.EntitlementType as RemoteEntitlementType
+import uk.gov.govuk.dvla.remote.model.common.EntitlementStatus as RemoteEntitlementStatus
 
 class EntitlementTest {
 
@@ -19,7 +20,7 @@ class EntitlementTest {
             createEntitlement(categoryCode = "B")
         ).toDomainModel()
 
-        assertEquals(listOf(Entitlement("B", EntitlementType.FULL)), domainModel.entitlements)
+        assertEquals(listOf(Entitlement("B", EntitlementType.FULL, EntitlementStatus.VALID)), domainModel.entitlements)
     }
 
     @Test
@@ -31,8 +32,8 @@ class EntitlementTest {
 
         assertEquals(
             listOf(
-                Entitlement("B", EntitlementType.FULL),
-                Entitlement("A", EntitlementType.PROVISIONAL)
+                Entitlement("B", EntitlementType.FULL, EntitlementStatus.VALID),
+                Entitlement("A", EntitlementType.PROVISIONAL,EntitlementStatus.VALID)
             ),
             domainModel.entitlements
         )
@@ -42,7 +43,7 @@ class EntitlementTest {
     fun `Given an entitlement with a missing or unrecognised type, when mapped, then its type is UNKNOWN`() {
         val domainModel = createResponse(createEntitlement(categoryType = null)).toDomainModel()
 
-        assertEquals(listOf(Entitlement("B", EntitlementType.UNKNOWN)), domainModel.entitlements)
+        assertEquals(listOf(Entitlement("B", EntitlementType.UNKNOWN, EntitlementStatus.VALID)), domainModel.entitlements)
     }
 
     @Test
@@ -103,6 +104,7 @@ class EntitlementTest {
     private fun createEntitlement(
         categoryCode: String? = "B",
         categoryType: RemoteEntitlementType? = RemoteEntitlementType.FULL,
+        categoryStatus: RemoteEntitlementStatus? = RemoteEntitlementStatus.VALID,
         fromDate: String? = null,
         expiryDate: String? = null,
         restrictions: List<RemoteRestriction>? = null,
@@ -110,6 +112,7 @@ class EntitlementTest {
     ) = RemoteEntitlement(
         categoryCode = categoryCode,
         categoryType = categoryType,
+        categoryStatus = categoryStatus,
         fromDate = fromDate,
         expiryDate = expiryDate,
         restrictions = restrictions,

@@ -12,6 +12,7 @@ import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.domain.Entitlement
 import uk.gov.govuk.dvla.domain.EntitlementType
 import uk.gov.govuk.dvla.domain.Restriction
+import uk.gov.govuk.dvla.domain.EntitlementStatus
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryGroupUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryLinkUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryRestrictionUiModel
@@ -45,10 +46,10 @@ class LicenceCategoriesMapperTest {
 
     private fun full(
         code: String
-    ) = Entitlement(code, EntitlementType.FULL)
+    ) = Entitlement(code, EntitlementType.FULL, EntitlementStatus.VALID)
     private fun provisional(
         code: String
-    ) = Entitlement(code, EntitlementType.PROVISIONAL)
+    ) = Entitlement(code, EntitlementType.PROVISIONAL, EntitlementStatus.VALID)
 
     private fun List<LicenceCategoryGroupUiModel>.codes() = flatMap { group -> group.categories.map { it.code } }
 
@@ -131,7 +132,7 @@ class LicenceCategoriesMapperTest {
     @Test
     fun `Given an entitlement with an unknown type, then it is not shown in either section`() {
         val result = mapper.toUiModel(
-            listOf(Entitlement("B", EntitlementType.UNKNOWN)),
+            listOf(Entitlement("B", EntitlementType.UNKNOWN, EntitlementStatus.VALID)),
             dvlaUrls = null
         )
 
@@ -321,6 +322,7 @@ class LicenceCategoriesMapperTest {
             Entitlement(
                 categoryCode = "B",
                 categoryType = EntitlementType.FULL,
+                categoryStatus = EntitlementStatus.VALID,
                 categoryLegalLiteral = "Cars"
             )
         )
@@ -333,6 +335,7 @@ class LicenceCategoriesMapperTest {
             Entitlement(
                 categoryCode = "B",
                 categoryType = EntitlementType.PROVISIONAL,
+                categoryStatus = EntitlementStatus.VALID,
                 categoryLegalLiteral = "Cars"
             )
         )

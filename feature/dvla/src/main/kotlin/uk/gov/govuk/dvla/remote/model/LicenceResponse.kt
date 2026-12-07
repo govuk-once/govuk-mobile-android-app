@@ -1,6 +1,7 @@
 package uk.gov.govuk.dvla.remote.model
 
 import com.google.gson.annotations.SerializedName
+import uk.gov.govuk.dvla.remote.model.common.EntitlementStatus
 import uk.gov.govuk.dvla.remote.model.common.EntitlementType
 import uk.gov.govuk.dvla.remote.model.common.LicenceStatus
 import uk.gov.govuk.dvla.remote.model.common.LicenceType
@@ -26,6 +27,7 @@ data class Entitlement(
     @SerializedName("categoryType") val categoryType: EntitlementType?,
     @SerializedName("fromDate") val fromDate: String?,
     @SerializedName("expiryDate") val expiryDate: String?,
+    @SerializedName("categoryStatus") val categoryStatus: EntitlementStatus?,
     @SerializedName("restrictions") val restrictions: List<Restriction>?,
     @SerializedName("categoryLegalLiteral") val categoryLegalLiteral: String?
 )
