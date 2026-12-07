@@ -48,6 +48,7 @@ class AuthRepo @Inject constructor(
 ) {
     companion object {
         private const val REFRESH_TOKEN_KEY = "refreshToken"
+
         @Suppress("UnusedPrivateProperty")
         private const val SUB_ID_KEY = "subId"
     }
