@@ -19,6 +19,7 @@ class NotificationsRepo @Inject constructor(
     private val notificationsDataStore: NotificationsDataStore,
     private val notificationsProvider: NotificationsProvider,
     private val userRepo: UserRepo,
+    @Suppress("UnusedPrivateProperty")
     private val analyticsClient: AnalyticsClient,
     private val flagRepo: FlagRepo,
     @param:NotificationsScope private val scope: CoroutineScope
