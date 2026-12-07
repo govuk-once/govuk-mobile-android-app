@@ -5,6 +5,7 @@ import javax.inject.Inject
 import uk.gov.govuk.config.data.remote.model.DvlaUrls
 import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.domain.Entitlement
+import uk.gov.govuk.dvla.domain.EntitlementStatus
 import uk.gov.govuk.dvla.domain.EntitlementType
 import uk.gov.govuk.dvla.ui.model.LicenceCategoriesUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryDetailUiModel
@@ -30,8 +31,9 @@ internal class LicenceCategoriesMapper @Inject constructor(
         entitlements: List<Entitlement>,
         dvlaUrls: DvlaUrls?
     ) = LicenceCategoriesUiModel(
-        canDrive = entitlements.toGroups(EntitlementType.FULL),
-        provisionallyDrive = entitlements.toGroups(EntitlementType.PROVISIONAL),
+        canDrive = entitlements.toGroups(EntitlementStatus.VALID, EntitlementType.FULL),
+        provisionallyDrive = entitlements.toGroups(EntitlementStatus.VALID, EntitlementType.PROVISIONAL),
+        expired = entitlements.toGroups(EntitlementStatus.EXPIRED, EntitlementType.FULL, EntitlementType.PROVISIONAL),
         guidanceLinks = dvlaUrls?.toGuidanceLinks().orEmpty()
     )
 
@@ -81,10 +83,11 @@ internal class LicenceCategoriesMapper @Inject constructor(
     }
 
     private fun List<Entitlement>.toGroups(
-        type: EntitlementType
+        status: EntitlementStatus,
+        vararg types: EntitlementType
     ): List<LicenceCategoryGroupUiModel> {
         // codes customer holds for this type
-        val heldCodes = filter { it.categoryType == type }
+        val heldCodes = filter { it.categoryStatus == status && it.categoryType in types }
             .map { it.categoryCode.uppercase() }
             .toSet()
 

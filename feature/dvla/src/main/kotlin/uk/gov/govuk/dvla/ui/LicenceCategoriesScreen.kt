@@ -84,6 +84,12 @@ internal fun LicenceCategoriesScreen(
                 onInfoClick = { code -> onCategoryInfoClick(code, EntitlementType.PROVISIONAL) }
             )
 
+            CategorySection(
+                title = stringResource(R.string.licence_categories_expired_header),
+                groups = categories.expired,
+                onInfoClick = { } // TODO GOVUKAPP-4572
+            )
+
             Guidance(
                 links = categories.guidanceLinks,
                 onLinkClick = onGuidanceLinkClick
@@ -182,6 +188,22 @@ internal fun LicenceCategoriesScreenPreview() {
                         LicenceCategoryGroupUiModel(
                             "Motorcycles",
                             listOf(LicenceCategoryUiModel("A", R.drawable.ic_licence_cat_a))
+                        )
+                    ),
+                    expired = listOf(
+                        LicenceCategoryGroupUiModel(
+                            "Medium-sized vehicles",
+                            listOf(
+                                LicenceCategoryUiModel("C1", R.drawable.ic_licence_cat_c1),
+                                LicenceCategoryUiModel("C1E", R.drawable.ic_licence_cat_c1e)
+                            )
+                        ),
+                        LicenceCategoryGroupUiModel(
+                            "Minibuses",
+                            listOf(
+                                LicenceCategoryUiModel("D1", R.drawable.ic_licence_cat_d1),
+                                LicenceCategoryUiModel("D1E", R.drawable.ic_licence_cat_d1e)
+                            )
                         )
                     ),
                     guidanceLinks = listOf(

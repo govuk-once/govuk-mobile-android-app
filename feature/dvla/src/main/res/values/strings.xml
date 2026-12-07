@@ -209,6 +209,7 @@
     <string name="licence_categories_intro">There may be restrictions on when you can drive some vehicle categories. Check each category for restrictions and expiry dates.</string>
     <string name="licence_categories_can_drive_header">You can drive</string>
     <string name="licence_categories_provisionally_drive_header">You can provisionally drive</string>
+    <string name="licence_categories_expired_header">Expired</string>
     <string name="licence_categories_guidance_header">Guidance</string>
     <string name="licence_category_alt_text">Category %1$s</string>
     <string name="categories_group_mopeds">Mopeds</string>
