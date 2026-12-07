@@ -6,7 +6,6 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import uk.gov.govuk.messages.data.model.Notification
 
-@Suppress("UtilityClassWithPublicConstructor")
 class MessagesFixtures {
     companion object {
         private val referenceDate: OffsetDateTime = LocalDateTime.now()

@@ -4,7 +4,6 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
-@Suppress("UtilityClassWithPublicConstructor")
 class NotificationFixtures {
     companion object {
         @Suppress("ktlint:standard:max-line-length")

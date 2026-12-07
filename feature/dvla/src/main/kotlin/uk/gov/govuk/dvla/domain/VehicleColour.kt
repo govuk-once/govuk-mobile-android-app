@@ -26,7 +26,6 @@ enum class VehicleColour {
     UNKNOWN
 }
 
-@Suppress("CyclomaticComplexMethod")
 internal fun RemoteVehicleColour?.toDomain() = when (this) {
     RemoteVehicleColour.BROWN -> VehicleColour.BROWN
     RemoteVehicleColour.BRONZE -> VehicleColour.BRONZE

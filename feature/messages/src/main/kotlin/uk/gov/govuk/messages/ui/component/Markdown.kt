@@ -81,7 +81,6 @@ private fun MarkdownElementItem(
     }
 }
 
-@Suppress("MagicNumber")
 @Composable
 private fun headingStyle(
     level: Int
@@ -184,7 +183,6 @@ private fun BlockQuoteItem(
     }
 }
 
-@Suppress("MagicNumber")
 @Composable
 private fun ListItemItem(
     listItem: MarkdownElement.ListItem,

@@ -1,4 +1,3 @@
-@file:Suppress("MatchingDeclarationName")
 package uk.gov.govuk.design.markdown
 
 import androidx.compose.ui.graphics.Color
@@ -100,7 +99,6 @@ fun appendInlineContent(
     }
 }
 
-@Suppress("CyclomaticComplexMethod")
 fun splitIntoSegments(
     content: List<InlineContent>,
     linkColor: Color,

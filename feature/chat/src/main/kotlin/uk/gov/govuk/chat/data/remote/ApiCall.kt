@@ -6,7 +6,6 @@ import uk.gov.govuk.data.auth.AuthRepo
 import uk.gov.govuk.data.remote.AuthenticationException
 import uk.gov.govuk.data.remote.withAuthRetry
 
-@Suppress("MagicNumber", "SwallowedException", "TooGenericExceptionCaught", "CyclomaticComplexMethod")
 internal suspend fun <T> safeChatApiCall(
     apiCall: suspend () -> Response<T>,
     authRepo: AuthRepo,

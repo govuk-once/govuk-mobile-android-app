@@ -20,7 +20,6 @@ import uk.gov.govuk.travelalerts.data.model.Group
 import uk.gov.govuk.travelalerts.data.model.Subgroup
 import uk.gov.govuk.travelalerts.navigation.SHOW_ERROR_ARG
 
-@Suppress("TooManyFunctions")
 @HiltViewModel
 class EditCountriesViewModel @Inject constructor(
     private val travelAlertsRepo: TravelAlertsRepo,

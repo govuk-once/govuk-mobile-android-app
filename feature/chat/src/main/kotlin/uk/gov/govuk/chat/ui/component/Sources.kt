@@ -39,7 +39,6 @@ import uk.gov.govuk.design.ui.component.MediumVerticalSpacer
 import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 
-@Suppress("MagicNumber")
 @Composable
 internal fun Sources(
     sources: List<String>,

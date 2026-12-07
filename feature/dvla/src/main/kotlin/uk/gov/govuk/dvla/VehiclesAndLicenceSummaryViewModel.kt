@@ -23,7 +23,6 @@ import uk.gov.govuk.dvla.ui.model.UrlModel
 import uk.gov.govuk.dvla.ui.model.VehiclesSummaryUiState
 import uk.gov.govuk.govkit.browser.Urls
 
-@Suppress("TooManyFunctions")
 @HiltViewModel
 internal class VehiclesAndLicenceSummaryViewModel @Inject constructor(
     private val dvlaRepo: DvlaRepo,

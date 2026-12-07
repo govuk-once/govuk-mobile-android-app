@@ -1,4 +1,3 @@
-@file:Suppress("MagicNumber")
 package uk.gov.govuk.design.ui.theme
 
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -24,7 +23,6 @@ private val BlueDarker65 = Color(0xFF0A2740)
 private val BlueDarker70 = Color(0xFF092237)
 private val BlueDarker80 = Color(0xFF061625)
 private val BlueDarker90 = Color(0xFF030B12)
-@Suppress("UnusedPrivateProperty")
 private val BlueDarker80Alpha50 = Color(0x80061625)
 private val BlueDarkMode = Color(0xFF263D54)
 private val TealPrimary = Color(0xFF158187)
@@ -71,7 +69,6 @@ private val BlackLighter95 = Color(0xFFF3F3F3)
 
 private val White = Color(0xFFFFFFFF)
 private val WhiteAlpha30 = Color(0x4DFFFFFF)
-@Suppress("UnusedPrivateProperty")
 private val WhiteAlpha50 = Color(0x80FFFFFF)
 private val WhiteAlpha75 = Color(0x4BFFFFFF)
 

@@ -61,7 +61,6 @@ internal fun ChatEntry(
     }
 }
 
-@Suppress("MagicNumber", "CyclomaticComplexMethod")
 @Composable
 private fun AnimatedChatEntry(
     chatEntry: ChatEntry,

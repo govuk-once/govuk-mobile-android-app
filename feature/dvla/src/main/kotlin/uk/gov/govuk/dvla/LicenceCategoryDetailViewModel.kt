@@ -38,7 +38,6 @@ internal class LicenceCategoryDetailViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(createInitialState())
     val uiState = _uiState.asStateFlow()
 
-    @Suppress("ReturnCount")
     private fun createInitialState(): LicenceCategoryDetailUiState {
         val code: String? = savedStateHandle[ARG_CATEGORY_CODE]
         val typeName: String? = savedStateHandle[ARG_ENTITLEMENT_TYPE]

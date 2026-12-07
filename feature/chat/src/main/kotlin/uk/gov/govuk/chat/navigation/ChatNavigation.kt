@@ -22,7 +22,6 @@ private const val CHAT_ONBOARDING_PAGE_3_ROUTE = "chat_onboarding_3_route"
 
 val chatDeepLinks = mapOf("/chat" to listOf(CHAT_ROUTE))
 
-@Suppress("LongMethod")
 fun NavGraphBuilder.chatGraph(
     navController: NavHostController,
     launchBrowser: (url: String) -> Unit,

@@ -14,7 +14,6 @@ internal fun LocalDate.toYearDisplayFormat(): String = this.format(yearFormatter
 
 internal fun LocalDate.toMonthYearDisplayFormat(): String = this.format(monthYearFormatter)
 
-@Suppress("MagicNumber")
 internal fun LocalDate.getNumberOfDaysWithinDayRangeAsPercentage(
     dayRange: Int
 ): Float {

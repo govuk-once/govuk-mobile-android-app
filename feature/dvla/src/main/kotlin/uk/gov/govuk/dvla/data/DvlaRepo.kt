@@ -26,7 +26,6 @@ import uk.gov.govuk.dvla.remote.DvlaApi
 import uk.gov.govuk.dvla.remote.safeLicenceApiCall
 import uk.gov.govuk.dvla.ui.model.DrivingView
 
-@Suppress("TooManyFunctions")
 @Singleton
 class DvlaRepo @Inject constructor(
     @param:CoroutineScopeIo private val externalScope: CoroutineScope,

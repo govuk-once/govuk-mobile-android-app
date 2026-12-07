@@ -27,7 +27,6 @@ import uk.gov.govuk.dvla.util.resolveSummaryDescription
 import uk.gov.govuk.dvla.util.toSummaryDisplayFormat
 import uk.gov.govuk.govkit.browser.Urls
 
-@Suppress("TooManyFunctions")
 internal class LicenceSummaryMapper @Inject constructor(
     private val stringProvider: StringProvider
 ) {
@@ -42,7 +41,6 @@ internal class LicenceSummaryMapper @Inject constructor(
         )
     }
 
-    @Suppress("ReturnCount")
     fun toUiModel(
         details: LicenceDetails,
         dvlaUrls: DvlaUrls?

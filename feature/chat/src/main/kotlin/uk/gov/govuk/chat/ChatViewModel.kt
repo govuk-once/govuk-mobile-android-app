@@ -50,7 +50,6 @@ internal sealed class ChatUiState {
     ) : ChatUiState()
 }
 
-@Suppress("TooManyFunctions")
 @HiltViewModel
 internal class ChatViewModel @Inject constructor(
     private val chatRepo: ChatRepo,
