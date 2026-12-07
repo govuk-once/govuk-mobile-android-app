@@ -1,9 +1,0 @@
-<?xml version="1.0" ?>
-<SmellBaseline>
-  <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>TooManyFunctions:NotificationsRepo.kt$NotificationsRepo</ID>
-    <ID>UnusedPrivateMember:NotificationsRepo.kt$NotificationsRepo$private suspend fun sendExistingConsentWhenPreferenceUnknown( consentPreference: ConsentStatus )</ID>
-    <ID>UnusedPrivateProperty:NotificationsRepo.kt$NotificationsRepo$private val analyticsClient: AnalyticsClient</ID>
-  </CurrentIssues>
-</SmellBaseline>
