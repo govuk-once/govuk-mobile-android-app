@@ -1,5 +1,3 @@
-@file:Suppress("MatchingDeclarationName")
-
 package uk.gov.govuk.dvla.ui.component
 
 import androidx.compose.foundation.background
@@ -27,7 +25,6 @@ enum class RegistrationPlateStyle {
     REAR // yellow plate
 }
 
-@Suppress("MagicNumber")
 @Composable
 internal fun RegistrationPlate(
     registration: String,

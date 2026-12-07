@@ -1,4 +1,4 @@
-package uk.govuk.app.local
+package uk.govuk.app.loca
 
 import io.mockk.coVerify
 import io.mockk.every
@@ -10,6 +10,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import uk.govuk.app.local.DefaultLocalFeature
 import uk.govuk.app.local.data.LocalRepo
 import uk.govuk.app.local.domain.model.LocalAuthority
 

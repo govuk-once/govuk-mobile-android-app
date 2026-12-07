@@ -47,7 +47,6 @@ class MarkdownParser {
         return elements
     }
 
-    @Suppress("LongMethod", "CyclomaticComplexMethod")
     private fun extractElement(
         node: Node,
         elements: MutableList<MarkdownElement>

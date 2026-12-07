@@ -1,5 +1,3 @@
-@file:Suppress("MatchingDeclarationName")
-
 package uk.gov.govuk.data.remote
 
 import retrofit2.Response
@@ -8,7 +6,6 @@ import uk.gov.govuk.data.model.Result
 
 class AuthenticationException : Exception()
 
-@Suppress("MagicNumber")
 suspend fun <T> withAuthRetry(
     apiCall: suspend () -> Response<T>,
     authRepo: AuthRepo,

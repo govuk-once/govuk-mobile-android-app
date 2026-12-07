@@ -152,7 +152,6 @@ internal class AllViewModel @Inject constructor(
         )
     }
 
-    @Suppress("LongParameterList")
     private fun onClick(
         analyticsClient: AnalyticsClient,
         viewModelScope: CoroutineScope,

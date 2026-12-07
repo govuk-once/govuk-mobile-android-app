@@ -1,5 +1,3 @@
-@file:Suppress("MatchingDeclarationName")
-
 package uk.gov.govuk.design.ui.model
 
 import androidx.compose.runtime.Composable

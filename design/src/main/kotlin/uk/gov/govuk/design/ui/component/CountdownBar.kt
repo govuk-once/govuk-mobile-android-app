@@ -13,7 +13,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 
-@Suppress("MagicNumber")
 @Composable
 fun CountdownBar(
     percentage: Float,

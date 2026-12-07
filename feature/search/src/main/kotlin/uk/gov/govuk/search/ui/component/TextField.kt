@@ -1,5 +1,3 @@
-@file:Suppress("MatchingDeclarationName")
-
 package uk.gov.govuk.search.ui.component
 
 import androidx.compose.foundation.background

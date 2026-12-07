@@ -11,7 +11,6 @@ import uk.gov.govuk.data.model.Result.Error
 import uk.gov.govuk.data.model.Result.ServiceNotResponding
 import uk.gov.govuk.data.model.Result.Success
 
-@Suppress("MagicNumber", "TooGenericExceptionCaught")
 suspend fun <T> safeApiCall(
     apiCall: suspend () -> Response<T>
 ): Result<T> = try {

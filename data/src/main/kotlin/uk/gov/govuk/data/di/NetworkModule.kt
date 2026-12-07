@@ -32,7 +32,6 @@ internal class HeaderInterceptor @Inject constructor() : Interceptor {
 @Module
 class NetworkModule {
 
-    @Suppress("MagicNumber")
     @Provides
     @Singleton
     @Named("FlexRetrofit")

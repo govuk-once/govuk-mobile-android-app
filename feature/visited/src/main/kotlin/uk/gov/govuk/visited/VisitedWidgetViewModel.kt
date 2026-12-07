@@ -44,7 +44,6 @@ internal class VisitedWidgetViewModel @Inject constructor(
         }
     }
 
-    @Suppress("MagicNumber")
     private fun Map<String, List<VisitedUi>>.getTopThree(): List<VisitedUi> = this.values.flatten().take(3)
 
     fun onVisitedItemClicked(

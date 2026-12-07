@@ -99,7 +99,6 @@ internal fun SearchRoute(
     )
 }
 
-@Suppress("LongParameterList")
 private class SearchScreenActions(
     val onPageView: () -> Unit,
     val onBack: () -> Unit,
@@ -202,7 +201,6 @@ private fun SearchScreen(
     }
 }
 
-@Suppress("MagicNumber")
 @Composable
 private fun SearchContent(
     uiState: SearchUiState,

@@ -33,7 +33,6 @@ internal class MessagesRepoImpl @Inject constructor(
         val value: T,
         val lastUpdated: Instant = Instant.now()
     ) {
-        @Suppress("MagicNumber")
         fun hasExpired(
             now: Instant
         ): Boolean = now.isAfter(lastUpdated.plus(30, ChronoUnit.SECONDS))
@@ -41,7 +40,6 @@ internal class MessagesRepoImpl @Inject constructor(
 
     private var notifications: CacheEntry<List<Message>>? = null
 
-    @Suppress("ReturnCount")
     override suspend fun getMessages(): Result<List<Message>> {
         val currNotifications = notifications
 
@@ -71,7 +69,6 @@ internal class MessagesRepoImpl @Inject constructor(
         return res
     }
 
-    @Suppress("MagicNumber")
     override suspend fun getSingleMessage(
         messageId: String
     ): Result<Message?> {

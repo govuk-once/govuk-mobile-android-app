@@ -32,7 +32,6 @@ import uk.gov.govuk.data.auth.model.Tokens
 import uk.gov.govuk.data.crypto.CryptoProvider
 import uk.gov.govuk.data.remote.AuthApi
 
-@Suppress("TooManyFunctions", "LongParameterList")
 @Singleton
 class AuthRepo @Inject constructor(
     private val attestationProvider: AttestationProvider,
@@ -48,8 +47,6 @@ class AuthRepo @Inject constructor(
 ) {
     companion object {
         private const val REFRESH_TOKEN_KEY = "refreshToken"
-
-        @Suppress("UnusedPrivateProperty")
         private const val SUB_ID_KEY = "subId"
     }
 
@@ -152,7 +149,6 @@ class AuthRepo @Inject constructor(
         }
     }
 
-    @Suppress("ComplexCondition")
     private fun handleTokenResponse(
         tokenResponse: TokenResponse?,
         exception: AuthorizationException?,
@@ -269,7 +265,6 @@ class AuthRepo @Inject constructor(
      */
     private fun getSubId() = getIdTokenProperty("sub")
 
-    @Suppress("MagicNumber")
     private fun getIdTokenProperty(
         name: String
     ): String {

@@ -28,7 +28,6 @@ internal class YourAccountsViewModel @Inject constructor(
         private const val ACTION_EDIT = "Edit"
     }
 
-    @Suppress("MagicNumber")
     val linkedAccounts: StateFlow<List<LinkedAccountUiModel>> =
         linkedAccountsRepo.getLinkedAccounts()
             .stateIn(
