@@ -86,7 +86,6 @@ fun ChildPageHeader(
     dismissStyle: HeaderDismissStyle = HeaderDismissStyle.None,
     actionStyle: HeaderActionStyle = HeaderActionStyle.None
 ) {
-
     val dismissFocusRequester = remember { FocusRequester() }
 
     LifecycleResumeEffect(Unit) {
