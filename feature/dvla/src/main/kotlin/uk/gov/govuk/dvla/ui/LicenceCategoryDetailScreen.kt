@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.VerticalDivider
@@ -75,6 +78,11 @@ internal fun LicenceCategoryDetailScreen(
                 modifier = Modifier.semantics { heading() }
             )
 
+            detail.status?.let {
+                Spacer(Modifier.height(GovUkTheme.spacing.medium))
+                StatusRow(text = it)
+            }
+
             Spacer(Modifier.height(48.dp))
 
             BodyRegularLabel(
@@ -109,7 +117,7 @@ internal fun LicenceCategoryDetailScreen(
                 }
             }
 
-            // you can drive
+            // entitlement
             detail.entitlementDescription?.let {
                 Spacer(Modifier.height(48.dp))
                 SectionHeadingLabel(title3 = detail.entitlementHeading)
@@ -118,6 +126,25 @@ internal fun LicenceCategoryDetailScreen(
 
             Spacer(Modifier.height(48.dp))
         }
+    }
+}
+
+@Composable
+private fun StatusRow(
+    text: String
+) {
+    Row {
+        Box(
+            modifier = Modifier
+                .alignBy { it.measuredHeight }
+                .size(12.dp)
+                .background(GovUkTheme.colourScheme.textAndIcons.primary, CircleShape)
+        )
+        Spacer(Modifier.width(6.dp))
+        BodyBoldLabel(
+            text = text,
+            modifier = Modifier.alignByBaseline()
+        )
     }
 }
 
@@ -223,6 +250,40 @@ internal fun LicenceCategoryDetailScreenPreview() {
                     ),
                     entitlementHeading = "You can drive",
                     entitlementDescription = "Minibuses with a trailer, within the weight limits for this category."
+                ),
+                onBack = {},
+                onPageView = {}
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+internal fun LicenceCategoryDetailScreenExpiredPreview() {
+    GovUkTheme {
+        Box(modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.background)) {
+            LicenceCategoryDetailScreen(
+                detail = LicenceCategoryDetailUiModel(
+                    title = "Minibuses",
+                    category = LicenceCategoryUiModel("D1E", R.drawable.ic_licence_cat_d1e),
+                    expiryIndicator = null,
+                    validFrom = "21 December 1990",
+                    validTo = "23 May 2043",
+                    restrictions = listOf(
+                        LicenceCategoryRestrictionUiModel(
+                            "101",
+                            "Not for Hire or reward as an example of a long restriction sentence"
+                        ),
+                        LicenceCategoryRestrictionUiModel("119", "Weight limit does not apply")
+                    ),
+                    entitlementHeading = "About this category",
+                    entitlementDescription = "Vehicles with no more than 16 passenger seats and driver and " +
+                        "with a maximum length not exceeding 8 metres with a trailer over 750 kg, provided " +
+                        "that the Maximum Authorised Mass (MAM) of the combination formed does not exceed " +
+                        "12,000 kg if 'valid from' date shown on the licence is on or after 19 January 2013. " +
+                        "If date shown is before 19 January 2013 not limited to 8 m restriction",
+                    status = "Expired"
                 ),
                 onBack = {},
                 onPageView = {}

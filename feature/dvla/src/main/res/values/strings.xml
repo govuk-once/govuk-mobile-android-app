@@ -230,6 +230,8 @@
     <string name="licence_category_detail_restrictions_header">Restrictions</string>
     <string name="licence_category_detail_can_drive_header">You can drive</string>
     <string name="licence_category_detail_provisionally_drive_header">You can provisionally drive</string>
+    <string name="licence_category_detail_expired_status">Expired</string>
+    <string name="licence_category_detail_expired_header">About this category</string>
     <string name="licence_category_detail_expires_today">Expires today</string>
     <string name="licence_category_detail_restriction_alt_text">%1$s, %2$s</string>
 

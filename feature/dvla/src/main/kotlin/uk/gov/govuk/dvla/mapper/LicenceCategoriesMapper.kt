@@ -31,15 +31,19 @@ internal class LicenceCategoriesMapper @Inject constructor(
         entitlements: List<Entitlement>,
         dvlaUrls: DvlaUrls?
     ) = LicenceCategoriesUiModel(
-        canDrive = entitlements.toGroups(EntitlementStatus.VALID, EntitlementType.FULL),
-        provisionallyDrive = entitlements.toGroups(EntitlementStatus.VALID, EntitlementType.PROVISIONAL),
-        expired = entitlements.toGroups(EntitlementStatus.EXPIRED, EntitlementType.FULL, EntitlementType.PROVISIONAL),
+        canDrive = entitlements.withStatusAndType(EntitlementStatus.VALID, EntitlementType.FULL).toCategoryGroups(),
+        provisionallyDrive = entitlements.withStatusAndType(EntitlementStatus.VALID, EntitlementType.PROVISIONAL).toCategoryGroups(),
+        expired = entitlements
+            .withStatusAndType(EntitlementStatus.EXPIRED, EntitlementType.FULL, EntitlementType.PROVISIONAL)
+            .toCategoryGroups(),
         guidanceLinks = dvlaUrls?.toGuidanceLinks().orEmpty()
     )
 
     fun toDetailUiModel(
         entitlement: Entitlement
     ): LicenceCategoryDetailUiModel? {
+        val isExpired = entitlement.categoryStatus == EntitlementStatus.EXPIRED
+
         // api returns uppercase codes but we display some lowercase
         val matchesCode: (LicenceCategoryUiModel) -> Boolean = {
             it.code.equals(entitlement.categoryCode, ignoreCase = true)
@@ -48,11 +52,15 @@ internal class LicenceCategoriesMapper @Inject constructor(
         // code comes from allCategoryGroups catalogue, this would only fail if the nav args are wrong
         val group = allCategoryGroups.firstOrNull { it.categories.any(matchesCode) } ?: return null
 
-        val headingStringRes = when (entitlement.categoryType) {
-            EntitlementType.FULL -> R.string.licence_category_detail_can_drive_header
-            EntitlementType.PROVISIONAL -> R.string.licence_category_detail_provisionally_drive_header
-            // not reachable from the UI (only FULL and PROVISIONAL are passed), needed for exhaustive when
-            EntitlementType.UNKNOWN -> return null
+        val headingStringRes = if (isExpired) {
+            R.string.licence_category_detail_expired_header
+        } else {
+            when (entitlement.categoryType) {
+                EntitlementType.FULL -> R.string.licence_category_detail_can_drive_header
+                EntitlementType.PROVISIONAL -> R.string.licence_category_detail_provisionally_drive_header
+                // not reachable from the UI (only FULL and PROVISIONAL are passed), needed for an exhaustive when
+                EntitlementType.UNKNOWN -> return null
+            }
         }
 
         return LicenceCategoryDetailUiModel(
@@ -68,7 +76,12 @@ internal class LicenceCategoriesMapper @Inject constructor(
                 )
             },
             entitlementHeading = stringProvider.getString(headingStringRes),
-            entitlementDescription = entitlement.categoryLegalLiteral.takeIf { it.isNotBlank() }
+            entitlementDescription = entitlement.categoryLegalLiteral.takeIf { it.isNotBlank() },
+            status = if (isExpired) {
+                stringProvider.getString(R.string.licence_category_detail_expired_status)
+            } else {
+                null
+            }
         )
     }
 
@@ -82,23 +95,25 @@ internal class LicenceCategoriesMapper @Inject constructor(
         )
     }
 
-    private fun List<Entitlement>.toGroups(
+    // entitlements a section (full, provisional, expired) shows
+    private fun List<Entitlement>.withStatusAndType(
         status: EntitlementStatus,
         vararg types: EntitlementType
-    ): List<LicenceCategoryGroupUiModel> {
-        // codes customer holds for this type
-        val heldCodes = filter { it.categoryStatus == status && it.categoryType in types }
-            .map { it.categoryCode.uppercase() }
-            .toSet()
+    ) = filter { it.categoryStatus == status && it.categoryType in types }
 
-        return allCategoryGroups
-            // groups with categories the customer holds codes for
-            .map { group ->
-                // codes are returned as uppercase but we display some lowercase
-                val heldCategories = group.categories.filter { it.code.uppercase() in heldCodes }
-                group.copy(categories = heldCategories)
-            }
-            .filter { it.categories.isNotEmpty() }
+    // place categories under the group headings
+    private fun List<Entitlement>.toCategoryGroups(): List<LicenceCategoryGroupUiModel> = allCategoryGroups
+        .map { group -> group.copy(categories = this.categoriesHeldInGroup(group)) }
+        .filter { it.categories.isNotEmpty() } // drop groups the customer holds nothing in
+
+    // categories in the group that the customer holds
+    // a category held under two types (e.g. B as FULL and PROVISIONAL) appears twice (once per type)
+    private fun List<Entitlement>.categoriesHeldInGroup(
+        group: LicenceCategoryGroupUiModel
+    ): List<LicenceCategoryUiModel> = group.categories.flatMap { category ->
+        // codes are returned as uppercase but we display some lowercase
+        filter { it.categoryCode.equals(category.code, ignoreCase = true) }
+            .map { category.copy(type = it.categoryType) }
     }
 
     // catalog of every category we display - order is the order on screen as per GOVUKAPP-4152
