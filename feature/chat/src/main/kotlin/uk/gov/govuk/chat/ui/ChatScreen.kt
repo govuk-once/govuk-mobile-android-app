@@ -89,10 +89,10 @@ internal class AnalyticsEvents(
     val onQuestionSubmit: () -> Unit,
     val onMarkdownLinkClicked: (String, String) -> Unit,
     val onSourcesExpanded: () -> Unit,
-    val onExampleQuestionsViewed: () -> Unit,
+    val onExampleQuestionsViewed: () -> Unit = {},
     val onExampleQuestionSelected: (String, Int) -> Unit,
-    val onQuestionCopied: () -> Unit,
-    val onAnswerCopied: () -> Unit
+    val onQuestionCopied: () -> Unit = {},
+    val onAnswerCopied: () -> Unit = {}
 )
 
 internal class UiEvents(
