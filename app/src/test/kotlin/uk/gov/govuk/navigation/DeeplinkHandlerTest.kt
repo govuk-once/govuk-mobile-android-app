@@ -330,7 +330,104 @@ class DeeplinkHandlerTest {
 
         deeplinkHandler.handleDeeplink(navController)
 
+        verify(exactly = 1) {
+            onNotificationRead.invoke("12345")
+        }
+    }
+
+    @Test
+    fun `Handle topic deeplink with notificationID opens topic and invokes onNotificationRead`() {
+        every { flagRepo.isTopicsEnabled() } returns true
+        every { deeplink.path } returns "/topics/$DRIVING_TOPIC_REF"
+        every { deeplink.getQueryParameter("notificationID") } returns "12345"
+        every { deeplink.toString() } returns "govuk://app.gov.uk/topics/$DRIVING_TOPIC_REF?notificationID=12345"
+        every { topicsDeepLinksProvider.deepLinks } returns mapOf(
+            "/topics/$DRIVING_TOPIC_REF" to listOf("$TOPIC_ROUTE/$DRIVING_TOPIC_REF?isSubtopic=false")
+        )
+
+        deeplinkHandler.handleDeeplink(navController)
+
         verify {
+            navController.navigate(HOME_GRAPH_ROUTE, any<NavOptionsBuilder.() -> Unit>())
+            navController.navigate(
+                "$TOPIC_ROUTE/$DRIVING_TOPIC_REF?isSubtopic=false",
+                any<NavOptionsBuilder.() -> Unit>()
+            )
+            analyticsClient.deepLinkEvent(
+                true,
+                "govuk://app.gov.uk/topics/$DRIVING_TOPIC_REF?notificationID=12345"
+            )
+        }
+        verify(exactly = 1) {
+            onNotificationRead.invoke("12345")
+        }
+        verify(exactly = 0) {
+            onLaunchBrowser.invoke(any())
+            onDeeplinkNotFound.invoke()
+        }
+    }
+
+    @Test
+    fun `Handle topic deeplink without notificationID does not invoke onNotificationRead`() {
+        every { flagRepo.isTopicsEnabled() } returns true
+        every { deeplink.path } returns "/topics/$DRIVING_TOPIC_REF"
+        every { deeplink.getQueryParameter("notificationID") } returns null
+        every { topicsDeepLinksProvider.deepLinks } returns mapOf(
+            "/topics/$DRIVING_TOPIC_REF" to listOf("$TOPIC_ROUTE/$DRIVING_TOPIC_REF?isSubtopic=false")
+        )
+
+        deeplinkHandler.handleDeeplink(navController)
+
+        verify {
+            navController.navigate(
+                "$TOPIC_ROUTE/$DRIVING_TOPIC_REF?isSubtopic=false",
+                any<NavOptionsBuilder.() -> Unit>()
+            )
+        }
+        verify(exactly = 0) {
+            onNotificationRead.invoke(any())
+        }
+    }
+
+    @Test
+    fun `Handle deeplink with blank notificationID does not invoke onNotificationRead`() {
+        every { deeplink.path } returns "/home"
+        every { deeplink.getQueryParameter("notificationID") } returns ""
+
+        deeplinkHandler.handleDeeplink(navController)
+
+        verify(exactly = 0) {
+            onNotificationRead.invoke(any())
+        }
+    }
+
+    @Test
+    fun `Handle intercepted deeplink with notificationID invokes onNotificationRead`() {
+        every { deeplink.path } returns "/travelalerts/edit"
+        every { deeplink.getQueryParameter("notificationID") } returns "12345"
+
+        deeplinkHandler.handleDeeplink(navController)
+
+        verify {
+            navController.navigate(EDIT_COUNTRIES_ROUTE, any<NavOptionsBuilder.() -> Unit>())
+        }
+        verify(exactly = 1) {
+            onNotificationRead.invoke("12345")
+        }
+    }
+
+    @Test
+    fun `Handle broken deeplink with notificationID still invokes onNotificationRead`() {
+        every { deeplink.path } returns "/blah"
+        every { deeplink.getQueryParameter(any()) } returns null
+        every { deeplink.getQueryParameter("notificationID") } returns "12345"
+
+        deeplinkHandler.handleDeeplink(navController)
+
+        verify {
+            onDeeplinkNotFound.invoke()
+        }
+        verify(exactly = 1) {
             onNotificationRead.invoke("12345")
         }
     }

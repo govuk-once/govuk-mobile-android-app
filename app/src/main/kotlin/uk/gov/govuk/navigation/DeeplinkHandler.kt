@@ -39,6 +39,10 @@ internal class DeeplinkHandler @Inject constructor(
         const val PARAM_ERROR_MESSAGE = "errorMessage"
     }
 
+    private object NotificationDeeplinkParams {
+        const val PARAM_NOTIFICATION_ID = "notificationID"
+    }
+
     var deepLink: Uri? = null
 
     private val deepLinks: Map<String, List<String>> by lazy {
@@ -73,6 +77,8 @@ internal class DeeplinkHandler @Inject constructor(
         navController: NavController
     ) {
         deepLink?.let {
+            markNotificationAsReadIfRequired(it)
+
             // check for intercepted routes first
             if (interceptLinkedServiceCallback(it, navController)) {
                 deepLink = null
@@ -106,9 +112,6 @@ internal class DeeplinkHandler @Inject constructor(
                 val uri = it.getUrlParam(DeepLink.allowedGovUkUrls)
                 if (uri != null) {
                     onLaunchBrowser?.invoke(uri.toString())
-                    it.getQueryParameter("notificationID")?.let { notificationId ->
-                        onNotificationRead?.invoke(notificationId)
-                    }
                 } else {
                     validDeeplink = false
                     onDeeplinkNotFound?.invoke()
@@ -118,6 +121,18 @@ internal class DeeplinkHandler @Inject constructor(
             analyticsClient.deepLinkEvent(validDeeplink, it.toString())
             deepLink = null
         }
+    }
+
+    /**
+     * If the deeplink comes from a push, and it has a destination other than Messages,
+     * it will have a parameter we can use to mark it as read
+     */
+    private fun markNotificationAsReadIfRequired(
+        uri: Uri
+    ) {
+        uri.getQueryParameter(NotificationDeeplinkParams.PARAM_NOTIFICATION_ID)
+            ?.takeIf { it.isNotBlank() }
+            ?.let { notificationId -> onNotificationRead?.invoke(notificationId) }
     }
 
     /** Intercepts /callback/{service}/auth routes */
