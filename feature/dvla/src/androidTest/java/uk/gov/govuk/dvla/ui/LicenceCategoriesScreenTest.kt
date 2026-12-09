@@ -12,8 +12,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import uk.gov.govuk.dvla.ui.model.LicenceCategoriesUiModel
 import uk.gov.govuk.design.R as DesignR
+import uk.gov.govuk.dvla.ui.model.LicenceCategoriesUiModel
 
 @RunWith(AndroidJUnit4::class)
 class LicenceCategoriesScreenTest {
