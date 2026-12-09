@@ -13,6 +13,7 @@ internal class TopicsMigrationCallback(
     override fun onOpen(
         db: SupportSQLiteDatabase
     ) {
+        @Suppress("TooGenericExceptionCaught")
         try {
             runBlocking {
                 reader.read { items ->

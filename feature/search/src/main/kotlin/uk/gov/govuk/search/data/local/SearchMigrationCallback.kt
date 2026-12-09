@@ -13,6 +13,7 @@ internal class SearchMigrationCallback(
     override fun onOpen(
         db: SupportSQLiteDatabase
     ) {
+        @Suppress("TooGenericExceptionCaught")
         try {
             runBlocking {
                 reader.read { items ->
