@@ -2,7 +2,7 @@ package uk.gov.govuk.dvla.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertHasClickAction
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
@@ -12,8 +12,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import uk.gov.govuk.design.R as DesignR
 import uk.gov.govuk.dvla.ui.model.LicenceCategoriesUiModel
+import uk.gov.govuk.design.R as DesignR
 
 @RunWith(AndroidJUnit4::class)
 class LicenceCategoriesScreenTest {
@@ -24,7 +24,7 @@ class LicenceCategoriesScreenTest {
     private val backContentDesc = getString(DesignR.string.content_desc_back)
 
     @Test
-    fun back_button_is_displayed_and_has_click_action() {
+    fun back_button_is_focused_and_has_click_action() {
         composeTestRule.setContent {
             LicenceCategoriesScreen(
                 onBack = {},
@@ -43,7 +43,7 @@ class LicenceCategoriesScreenTest {
             .onNodeWithContentDescription(
                 backContentDesc
             )
-            .assertIsDisplayed()
+            .assertIsFocused()
             .assertHasClickAction()
     }
 
