@@ -25,10 +25,9 @@ internal suspend fun <T> safeBenefitsApiCall(
         }
 
         else -> {
+            @Suppress("MagicNumber")
             when {
-                @Suppress("MagicNumber")
                 code == 404 -> BenefitsResult.NotFound()
-
                 else -> BenefitsResult.Error()
             }
         }
