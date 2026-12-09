@@ -138,7 +138,7 @@ private fun StatusRow(
             modifier = Modifier
                 .alignBy { it.measuredHeight }
                 .size(12.dp)
-                .background(GovUkTheme.colourScheme.textAndIcons.primary, CircleShape)
+                .background(GovUkTheme.colourScheme.surfaces.statusIndicatorExpired, CircleShape)
         )
         Spacer(Modifier.width(6.dp))
         BodyBoldLabel(

@@ -215,7 +215,8 @@ data class GovUkColourScheme(
         val bottomSheet: Color,
         val sheetButtonAction: Color,
         val sheetButtonCancel: Color,
-        val bottomSheetErrorLabel: Color
+        val bottomSheetErrorLabel: Color,
+        val statusIndicatorExpired: Color
     )
 
     data class Strokes(
@@ -394,7 +395,8 @@ internal val LightColorScheme = GovUkColourScheme(
         bottomSheet = White,
         sheetButtonAction = BluePrimary,
         sheetButtonCancel = Grey60,
-        bottomSheetErrorLabel = YellowLighter80
+        bottomSheetErrorLabel = YellowLighter80,
+        statusIndicatorExpired = AccentPurple
     ),
     strokes = Strokes(
         fixedContainer = BlackAlpha30,
@@ -572,7 +574,8 @@ internal val DarkColorScheme = GovUkColourScheme(
         bottomSheet = BlueDarker50,
         sheetButtonAction = BluePrimary,
         sheetButtonCancel = BlueDarker70,
-        bottomSheetErrorLabel = BlueDarker65
+        bottomSheetErrorLabel = BlueDarker65,
+        statusIndicatorExpired = AccentPurple
     ),
     strokes = Strokes(
         fixedContainer = WhiteAlpha30,
@@ -745,7 +748,8 @@ internal val LocalColourScheme = staticCompositionLocalOf {
             bottomSheet = Color.Unspecified,
             sheetButtonAction = Color.Unspecified,
             sheetButtonCancel = Color.Unspecified,
-            bottomSheetErrorLabel = Color.Unspecified
+            bottomSheetErrorLabel = Color.Unspecified,
+            statusIndicatorExpired = Color.Unspecified
         ),
         strokes = Strokes(
             fixedContainer = Color.Unspecified,
