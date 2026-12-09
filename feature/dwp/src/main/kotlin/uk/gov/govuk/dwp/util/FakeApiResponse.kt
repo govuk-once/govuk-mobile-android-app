@@ -4,6 +4,7 @@ import com.google.gson.Gson
 import uk.gov.govuk.dwp.data.remote.model.AwardDetailsResponse
 import uk.gov.govuk.dwp.data.remote.model.PaymentsQueryResponse
 
+@Suppress("LongMethod")
 fun latestUpcomingPayments(): AwardDetailsResponse {
     val json = """
         {
@@ -374,6 +375,7 @@ fun latestUpcomingPayments(): AwardDetailsResponse {
     return Gson().fromJson(json, AwardDetailsResponse::class.java)
 }
 
+@Suppress("LongMethod")
 fun historicalPayments(): PaymentsQueryResponse {
     val json = """
         {
