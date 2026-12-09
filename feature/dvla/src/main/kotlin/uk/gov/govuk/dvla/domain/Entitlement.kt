@@ -63,6 +63,8 @@ internal fun RemoteEntitlementType?.toDomain(): EntitlementType = when (this) {
     else -> EntitlementType.UNKNOWN
 }
 
+// 1:1 enum mapping, complexity comes from the number of statuses
+@Suppress("CyclomaticComplexMethod")
 internal fun RemoteEntitlementStatus?.toDomain(): EntitlementStatus = when (this) {
     RemoteEntitlementStatus.VALID -> EntitlementStatus.VALID
     RemoteEntitlementStatus.REVOKED -> EntitlementStatus.REVOKED
