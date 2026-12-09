@@ -42,6 +42,8 @@ class LicenceCategoriesMapperTest {
         every { stringProvider.getString(R.string.licence_category_detail_can_drive_header) } returns "You can drive"
         every { stringProvider.getString(R.string.licence_category_detail_provisionally_drive_header) } returns
             "You can provisionally drive"
+        every { stringProvider.getString(R.string.licence_category_detail_expired_header) } returns "About this category"
+        every { stringProvider.getString(R.string.licence_category_detail_expired_status) } returns "Expired"
     }
 
     private fun full(
@@ -50,6 +52,11 @@ class LicenceCategoriesMapperTest {
     private fun provisional(
         code: String
     ) = Entitlement(code, EntitlementType.PROVISIONAL, EntitlementStatus.VALID)
+
+    private fun expired(
+        code: String,
+        type: EntitlementType
+    ) = Entitlement(code, type, EntitlementStatus.EXPIRED)
 
     private fun List<LicenceCategoryGroupUiModel>.codes() = flatMap { group -> group.categories.map { it.code } }
 
@@ -340,5 +347,93 @@ class LicenceCategoriesMapperTest {
             )
         )
         assertEquals("You can provisionally drive", result?.entitlementHeading)
+    }
+
+    @Test
+    fun `Given an expired entitlement of of FULL or PROVISIONAL type, then the heading is about this category`() {
+        listOf(EntitlementType.FULL, EntitlementType.PROVISIONAL).forEach { type ->
+            val result = mapper.toDetailUiModel(expired("D1E", type))
+
+            assertEquals("$type", "About this category", result?.entitlementHeading)
+        }
+    }
+
+    @Test
+    fun `Given an expired entitlement of of FULL or PROVISIONAL type, then the detail has the expired status`() {
+        listOf(EntitlementType.FULL, EntitlementType.PROVISIONAL).forEach { type ->
+            val result = mapper.toDetailUiModel(expired("D1E", type))
+
+            assertEquals("$type", "Expired", result?.status)
+        }
+    }
+
+    @Test
+    fun `Given a valid entitlement, then the detail has no status`() {
+        assertNull(mapper.toDetailUiModel(full("B"))?.status)
+        assertNull(mapper.toDetailUiModel(provisional("A"))?.status)
+    }
+
+    @Test
+    fun `Given expired entitlements of FULL or PROVISIONAL type, then they are shown in the expired section with their type`() {
+        val result = mapper.toUiModel(
+            listOf(expired("C", EntitlementType.FULL), expired("CE", EntitlementType.PROVISIONAL)),
+            dvlaUrls = null
+        )
+
+        val rows = result.expired.flatMap { it.categories }
+        assertEquals(listOf("C", "CE"), rows.map { it.code })
+        assertEquals(listOf(EntitlementType.FULL, EntitlementType.PROVISIONAL), rows.map { it.type })
+        assertTrue(result.canDrive.isEmpty())
+        assertTrue(result.provisionallyDrive.isEmpty())
+    }
+
+    @Test
+    fun `Given valid entitlements, then they are not shown in the expired section and carry their type`() {
+        val result = mapper.toUiModel(listOf(full("B"), provisional("A")), dvlaUrls = null)
+
+        assertTrue(result.expired.isEmpty())
+        assertEquals(listOf(EntitlementType.FULL), result.canDrive.flatMap { it.categories }.map { it.type })
+        assertEquals(
+            listOf(EntitlementType.PROVISIONAL),
+            result.provisionallyDrive.flatMap { it.categories }.map { it.type }
+        )
+    }
+
+    @Test
+    fun `Given an entitlement that is neither valid nor expired, then it is not shown in any section`() {
+        EntitlementStatus.entries
+            .filter { it != EntitlementStatus.VALID && it != EntitlementStatus.EXPIRED }
+            .forEach { status ->
+                val result = mapper.toUiModel(
+                    listOf(
+                        Entitlement("B", EntitlementType.FULL, status),
+                        Entitlement("A", EntitlementType.PROVISIONAL, status)
+                    ),
+                    dvlaUrls = null
+                )
+
+                assertTrue("$status should not be shown", result.canDrive.isEmpty())
+                assertTrue("$status should not be shown", result.provisionallyDrive.isEmpty())
+                assertTrue("$status should not be shown", result.expired.isEmpty())
+            }
+    }
+
+    @Test
+    fun `Given an expired entitlement with an unknown type, then it is not shown in any section`() {
+        val result = mapper.toUiModel(listOf(expired("B", EntitlementType.UNKNOWN)), dvlaUrls = null)
+
+        assertTrue(result.expired.isEmpty())
+    }
+
+    @Test
+    fun `Given the same code expired as full and provisional, then two rows are shown, one per type`() {
+        val result = mapper.toUiModel(
+            listOf(expired("B", EntitlementType.PROVISIONAL), expired("B", EntitlementType.FULL)),
+            dvlaUrls = null
+        )
+
+        val rows = result.expired.flatMap { it.categories }
+        assertEquals(listOf("B", "B"), rows.map { it.code })
+        assertEquals(setOf(EntitlementType.FULL, EntitlementType.PROVISIONAL), rows.map { it.type }.toSet())
     }
 }
