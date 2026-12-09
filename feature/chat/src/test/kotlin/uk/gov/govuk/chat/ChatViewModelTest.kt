@@ -16,6 +16,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -31,6 +32,7 @@ import uk.gov.govuk.chat.data.remote.ChatResult
 import uk.gov.govuk.chat.data.remote.model.Answer
 import uk.gov.govuk.chat.data.remote.model.AnsweredQuestion
 import uk.gov.govuk.chat.data.remote.model.Conversation
+import uk.gov.govuk.chat.data.remote.model.ConversationQuestions
 import uk.gov.govuk.chat.data.remote.model.Feedback
 import uk.gov.govuk.chat.data.remote.model.PendingQuestion
 import uk.gov.govuk.chat.data.remote.model.Source
@@ -1163,4 +1165,348 @@ class ChatViewModelTest {
         createdAt = "",
         pendingQuestion = null
     )
+
+    @Test
+    fun `Load conversation stores the earlier questions url`() = runTest {
+        givenConversation(latestQuestions = listOf(answeredQuestion("q3")), earlierQuestionsUrl = EARLIER_URL)
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+
+        assertEquals(EARLIER_URL, uiState.earlierQuestionsUrl)
+        assertEquals(listOf("q3"), uiState.chatEntries.keys.toList())
+    }
+
+    @Test
+    fun `Load earlier questions prepends entries and stores the next url`() = runTest {
+        givenConversation(
+            latestQuestions = listOf(answeredQuestion("q3"), answeredQuestion("q4")),
+            earlierQuestionsUrl = EARLIER_URL
+        )
+        coEvery { chatRepo.getEarlierQuestions(EARLIER_URL) } returns ChatResult.Success(
+            ConversationQuestions(
+                questions = listOf(answeredQuestion("q1"), answeredQuestion("q2")),
+                earlierQuestionsUrl = OLDER_URL
+            )
+        )
+
+        viewModel.loadEarlierQuestions()
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertEquals(listOf("q1", "q2", "q3", "q4"), uiState.chatEntries.keys.toList())
+        assertEquals("Answer q1", uiState.chatEntries["q1"]?.answer)
+        assertEquals("conversation-id", uiState.chatEntries["q1"]?.conversationId)
+        assertFalse(uiState.chatEntries["q1"]!!.shouldAnimate)
+        assertEquals(OLDER_URL, uiState.earlierQuestionsUrl)
+        assertFalse(uiState.isLoadingEarlierQuestions)
+        assertFalse(uiState.isEarlierQuestionsError)
+    }
+
+    @Test
+    fun `Load earlier questions logs analytics event on success`() = runTest {
+        givenConversation(latestQuestions = listOf(answeredQuestion("q2")), earlierQuestionsUrl = EARLIER_URL)
+        coEvery { chatRepo.getEarlierQuestions(any()) } returns ChatResult.Success(
+            ConversationQuestions(questions = listOf(answeredQuestion("q1")))
+        )
+
+        viewModel.loadEarlierQuestions()
+        advanceUntilIdle()
+
+        verify(exactly = 1) { analyticsClient.chatEarlierQuestionsLoadedEvent() }
+    }
+
+    @Test
+    fun `Load earlier questions sets url to null when start of conversation reached`() = runTest {
+        givenConversation(latestQuestions = listOf(answeredQuestion("q2")), earlierQuestionsUrl = EARLIER_URL)
+        coEvery { chatRepo.getEarlierQuestions(any()) } returns ChatResult.Success(
+            ConversationQuestions(questions = listOf(answeredQuestion("q1")), earlierQuestionsUrl = null)
+        )
+
+        viewModel.loadEarlierQuestions()
+        advanceUntilIdle()
+
+        assertNull((viewModel.uiState.value as ChatUiState.Default).earlierQuestionsUrl)
+    }
+
+    @Test
+    fun `Load earlier questions ignores duplicate and unanswered questions`() = runTest {
+        givenConversation(
+            latestQuestions = listOf(answeredQuestion("q2"), answeredQuestion("q3")),
+            earlierQuestionsUrl = EARLIER_URL
+        )
+        coEvery { chatRepo.getEarlierQuestions(any()) } returns ChatResult.Success(
+            ConversationQuestions(
+                questions = listOf(
+                    answeredQuestion("q0", hasAnswer = false),
+                    answeredQuestion("q1"),
+                    answeredQuestion("q2", answerMessage = "Stale answer")
+                )
+            )
+        )
+
+        viewModel.loadEarlierQuestions()
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertEquals(listOf("q1", "q2", "q3"), uiState.chatEntries.keys.toList())
+        assertEquals("Answer q2", uiState.chatEntries["q2"]?.answer)
+    }
+
+    @Test
+    fun `Load earlier questions does nothing when there are no earlier questions`() = runTest {
+        givenConversation(latestQuestions = listOf(answeredQuestion("q1")), earlierQuestionsUrl = null)
+
+        viewModel.loadEarlierQuestions()
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { chatRepo.getEarlierQuestions(any()) }
+    }
+
+    @Test
+    fun `Load earlier questions shows loading and does not run concurrently`() = runTest {
+        givenConversation(latestQuestions = listOf(answeredQuestion("q2")), earlierQuestionsUrl = EARLIER_URL)
+        coEvery { chatRepo.getEarlierQuestions(any()) } coAnswers {
+            delay(1000)
+            ChatResult.Success(ConversationQuestions(questions = listOf(answeredQuestion("q1"))))
+        }
+
+        viewModel.loadEarlierQuestions()
+        assertTrue((viewModel.uiState.value as ChatUiState.Default).isLoadingEarlierQuestions)
+
+        viewModel.loadEarlierQuestions()
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { chatRepo.getEarlierQuestions(any()) }
+        assertFalse((viewModel.uiState.value as ChatUiState.Default).isLoadingEarlierQuestions)
+    }
+
+    @Test
+    fun `Load earlier questions error shows dialog and keeps the conversation`() = runTest {
+        givenConversation(latestQuestions = listOf(answeredQuestion("q2")), earlierQuestionsUrl = EARLIER_URL)
+        coEvery { chatRepo.getEarlierQuestions(any()) } returns ChatResult.DeviceOffline()
+
+        viewModel.loadEarlierQuestions()
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertTrue(uiState.isEarlierQuestionsError)
+        assertFalse(uiState.isLoadingEarlierQuestions)
+        assertEquals(listOf("q2"), uiState.chatEntries.keys.toList())
+        assertEquals(EARLIER_URL, uiState.earlierQuestionsUrl)
+        verify(exactly = 0) { analyticsClient.chatEarlierQuestionsLoadedEvent() }
+    }
+
+    @Test
+    fun `Load earlier questions does not retry automatically while the error is shown`() = runTest {
+        givenConversation(latestQuestions = listOf(answeredQuestion("q2")), earlierQuestionsUrl = EARLIER_URL)
+        coEvery { chatRepo.getEarlierQuestions(any()) } returns ChatResult.Error()
+
+        viewModel.loadEarlierQuestions()
+        advanceUntilIdle()
+        viewModel.loadEarlierQuestions()
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { chatRepo.getEarlierQuestions(any()) }
+    }
+
+    @Test
+    fun `Load earlier questions not found treats it as the start of the conversation`() = runTest {
+        givenConversation(latestQuestions = listOf(answeredQuestion("q2")), earlierQuestionsUrl = EARLIER_URL)
+        coEvery { chatRepo.getEarlierQuestions(any()) } returns ChatResult.NotFound()
+
+        viewModel.loadEarlierQuestions()
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertNull(uiState.earlierQuestionsUrl)
+        assertFalse(uiState.isEarlierQuestionsError)
+        assertFalse(uiState.isLoadingEarlierQuestions)
+        assertEquals(listOf("q2"), uiState.chatEntries.keys.toList())
+    }
+
+    @Test
+    fun `Load earlier questions auth error clears auth and emits auth error`() = runTest {
+        givenConversation(latestQuestions = listOf(answeredQuestion("q2")), earlierQuestionsUrl = EARLIER_URL)
+        coEvery { chatRepo.getEarlierQuestions(any()) } returns ChatResult.AuthError()
+
+        val authErrors = mutableListOf<Unit>()
+        val job = launch(dispatcher) { viewModel.authError.toList(authErrors) }
+
+        viewModel.loadEarlierQuestions()
+        advanceUntilIdle()
+
+        coVerify { authRepo.clear() }
+        assertEquals(1, authErrors.size)
+        assertFalse((viewModel.uiState.value as ChatUiState.Default).isLoadingEarlierQuestions)
+        job.cancel()
+    }
+
+    @Test
+    fun `Earlier questions retry clears the error and loads again`() = runTest {
+        givenConversation(latestQuestions = listOf(answeredQuestion("q2")), earlierQuestionsUrl = EARLIER_URL)
+        coEvery { chatRepo.getEarlierQuestions(any()) } returns ChatResult.Error() andThen
+            ChatResult.Success(ConversationQuestions(questions = listOf(answeredQuestion("q1"))))
+
+        viewModel.loadEarlierQuestions()
+        advanceUntilIdle()
+        viewModel.onEarlierQuestionsRetry()
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertFalse(uiState.isEarlierQuestionsError)
+        assertEquals(listOf("q1", "q2"), uiState.chatEntries.keys.toList())
+        coVerify(exactly = 2) { chatRepo.getEarlierQuestions(EARLIER_URL) }
+    }
+
+    @Test
+    fun `Earlier questions error dismissed clears the error without loading`() = runTest {
+        givenConversation(latestQuestions = listOf(answeredQuestion("q2")), earlierQuestionsUrl = EARLIER_URL)
+        coEvery { chatRepo.getEarlierQuestions(any()) } returns ChatResult.Error()
+
+        viewModel.loadEarlierQuestions()
+        advanceUntilIdle()
+        viewModel.onEarlierQuestionsErrorDismissed()
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertFalse(uiState.isEarlierQuestionsError)
+        assertEquals(EARLIER_URL, uiState.earlierQuestionsUrl)
+        coVerify(exactly = 1) { chatRepo.getEarlierQuestions(any()) }
+    }
+
+    @Test
+    fun `onPause cancels loading earlier questions`() = runTest {
+        givenConversation(latestQuestions = listOf(answeredQuestion("q2")), earlierQuestionsUrl = EARLIER_URL)
+        coEvery { chatRepo.getEarlierQuestions(any()) } coAnswers {
+            delay(1000)
+            ChatResult.Success(ConversationQuestions(questions = listOf(answeredQuestion("q1"))))
+        }
+
+        viewModel.loadEarlierQuestions()
+        viewModel.onPause()
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertFalse(uiState.isLoadingEarlierQuestions)
+        assertEquals(listOf("q2"), uiState.chatEntries.keys.toList())
+    }
+
+    @Test
+    fun `Reloading the conversation keeps earlier questions already loaded`() = runTest {
+        givenConversation(
+            latestQuestions = listOf(answeredQuestion("q3"), answeredQuestion("q4")),
+            earlierQuestionsUrl = EARLIER_URL
+        )
+        coEvery { chatRepo.getEarlierQuestions(EARLIER_URL) } returns ChatResult.Success(
+            ConversationQuestions(
+                questions = listOf(answeredQuestion("q1"), answeredQuestion("q2")),
+                earlierQuestionsUrl = OLDER_URL
+            )
+        )
+        viewModel.loadEarlierQuestions()
+        advanceUntilIdle()
+
+        // A new question has been answered since, so the latest page has moved on by one
+        coEvery { chatRepo.getConversation() } returns ChatResult.Success(
+            conversation(
+                latestQuestions = listOf(
+                    answeredQuestion("q4", answerMessage = "Updated answer"),
+                    answeredQuestion("q5")
+                ),
+                earlierQuestionsUrl = "/api/v1/conversation/conversation-id/questions?before=q4"
+            )
+        )
+        viewModel.onResume()
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertEquals(listOf("q1", "q2", "q3", "q4", "q5"), uiState.chatEntries.keys.toList())
+        assertEquals("Updated answer", uiState.chatEntries["q4"]?.answer)
+        assertEquals(OLDER_URL, uiState.earlierQuestionsUrl)
+    }
+
+    @Test
+    fun `Reloading the conversation drops earlier questions if the latest page does not overlap`() = runTest {
+        givenConversation(latestQuestions = listOf(answeredQuestion("q2")), earlierQuestionsUrl = EARLIER_URL)
+        coEvery { chatRepo.getEarlierQuestions(EARLIER_URL) } returns ChatResult.Success(
+            ConversationQuestions(questions = listOf(answeredQuestion("q1")), earlierQuestionsUrl = OLDER_URL)
+        )
+        viewModel.loadEarlierQuestions()
+        advanceUntilIdle()
+
+        val newUrl = "/api/v1/conversation/conversation-id/questions?before=q8"
+        coEvery { chatRepo.getConversation() } returns ChatResult.Success(
+            conversation(latestQuestions = listOf(answeredQuestion("q8")), earlierQuestionsUrl = newUrl)
+        )
+        viewModel.onResume()
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertEquals(listOf("q8"), uiState.chatEntries.keys.toList())
+        assertEquals(newUrl, uiState.earlierQuestionsUrl)
+    }
+
+    @Test
+    fun `Clear conversation resets earlier questions`() = runTest {
+        givenConversation(latestQuestions = listOf(answeredQuestion("q2")), earlierQuestionsUrl = EARLIER_URL)
+
+        viewModel.clearConversation()
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertNull(uiState.earlierQuestionsUrl)
+        assertTrue(uiState.chatEntries.isEmpty())
+    }
+
+    private fun TestScope.givenConversation(
+        latestQuestions: List<AnsweredQuestion>,
+        earlierQuestionsUrl: String?
+    ) {
+        every { chatRepo.isChatIntroSeen } returns flowOf(true)
+        coEvery { chatRepo.getConversation() } returns ChatResult.Success(
+            conversation(latestQuestions, earlierQuestionsUrl)
+        )
+        viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
+        advanceUntilIdle()
+    }
+
+    private fun conversation(
+        latestQuestions: List<AnsweredQuestion>,
+        earlierQuestionsUrl: String?
+    ) = Conversation(
+        id = "conversation-id",
+        answeredQuestions = latestQuestions,
+        createdAt = "",
+        pendingQuestion = null,
+        earlierQuestionsUrl = earlierQuestionsUrl
+    )
+
+    private fun answeredQuestion(
+        id: String,
+        hasAnswer: Boolean = true,
+        answerMessage: String = "Answer $id"
+    ) = AnsweredQuestion(
+        id = id,
+        answer = if (hasAnswer) {
+            Answer(
+                id = "answer-$id",
+                createdAt = "",
+                feedbackUrl = null,
+                feedback = null,
+                message = answerMessage,
+                status = "",
+                sources = null
+            )
+        } else {
+            null
+        },
+        conversationId = "conversation-id",
+        createdAt = "",
+        message = "Question $id"
+    )
+
+    private companion object {
+        const val EARLIER_URL = "/api/v1/conversation/conversation-id/questions?before=q3"
+        const val OLDER_URL = "/api/v1/conversation/conversation-id/questions?before=q1"
+    }
 }

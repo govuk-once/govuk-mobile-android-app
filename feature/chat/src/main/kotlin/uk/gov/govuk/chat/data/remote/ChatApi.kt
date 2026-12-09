@@ -6,11 +6,13 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 import uk.gov.govuk.chat.data.remote.model.Answer
 import uk.gov.govuk.chat.data.remote.model.AnswerFeedbackRequest
 import uk.gov.govuk.chat.data.remote.model.AnsweredQuestion
 import uk.gov.govuk.chat.data.remote.model.Conversation
 import uk.gov.govuk.chat.data.remote.model.ConversationQuestionRequest
+import uk.gov.govuk.chat.data.remote.model.ConversationQuestions
 
 interface ChatApi {
     // Headers are added via interceptor in ChatModule.kt
@@ -24,6 +26,12 @@ interface ChatApi {
     suspend fun getConversation(
         @Path("conversationId") conversationId: String
     ): Response<Conversation>
+
+    @GET("conversation/{conversationId}/questions")
+    suspend fun getQuestions(
+        @Path("conversationId") conversationId: String,
+        @Query("before") before: String
+    ): Response<ConversationQuestions>
 
     @PUT("conversation/{conversationId}")
     suspend fun updateConversation(

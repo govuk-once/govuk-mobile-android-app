@@ -4,6 +4,9 @@
     <string name="pii_error_title">Personal data</string>
     <string name="pii_error_message">Personal data has been detected in your question. Remove it and try again.</string>
     <string name="pii_error_ok_button">OK</string>
+    <string name="earlier_questions_loading">Loading earlier messages</string>
+    <string name="earlier_questions_error_title">Unable to load conversation history</string>
+    <string name="earlier_questions_error_message">We could not load your conversation history. Try again.</string>
     <plurals name="characterCountUnderOrAtLimit">
         <item quantity="one">1 character remaining</item>
         <item quantity="other">%d characters remaining</item>

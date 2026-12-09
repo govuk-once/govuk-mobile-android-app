@@ -43,6 +43,49 @@ fun InfoAlert(
     )
 }
 
+@Composable
+fun ConfirmAlert(
+    @StringRes title: Int,
+    @StringRes message: Int,
+    @StringRes confirmButtonText: Int,
+    @StringRes dismissButtonText: Int,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(GovUkTheme.numbers.cornerAndroidList),
+        title = {
+            BodyBoldLabel(
+                text = stringResource(id = title),
+                color = GovUkTheme.colourScheme.textAndIcons.primary
+            )
+        },
+        text = {
+            BodyRegularLabel(
+                text = stringResource(id = message),
+                color = GovUkTheme.colourScheme.textAndIcons.secondary
+            )
+        },
+        confirmButton = {
+            DialogButton(
+                text = stringResource(id = confirmButtonText),
+                onClick = onConfirm,
+                isBold = true,
+                defaultTextColour = GovUkTheme.colourScheme.textAndIcons.linkSecondary
+            )
+        },
+        dismissButton = {
+            DialogButton(
+                text = stringResource(id = dismissButtonText),
+                onClick = onDismiss,
+                defaultTextColour = GovUkTheme.colourScheme.textAndIcons.linkSecondary
+            )
+        },
+        containerColor = GovUkTheme.colourScheme.surfaces.alert
+    )
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun InfoAlertPreview() {
@@ -51,6 +94,21 @@ private fun InfoAlertPreview() {
             title = R.string.problem_title,
             message = R.string.problem_description,
             buttonText = R.string.try_again,
+            onDismiss = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ConfirmAlertPreview() {
+    GovUkTheme {
+        ConfirmAlert(
+            title = R.string.problem_title,
+            message = R.string.problem_description,
+            confirmButtonText = R.string.try_again,
+            dismissButtonText = R.string.cancel,
+            onConfirm = {},
             onDismiss = {}
         )
     }

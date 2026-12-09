@@ -24,6 +24,7 @@ import uk.gov.govuk.chat.data.remote.ChatResult.NotFound
 import uk.gov.govuk.chat.data.remote.ChatResult.Success
 import uk.gov.govuk.chat.data.remote.ChatResult.ValidationError
 import uk.gov.govuk.chat.data.remote.model.Answer
+import uk.gov.govuk.chat.data.remote.model.AnsweredQuestion
 import uk.gov.govuk.chat.domain.Analytics
 import uk.gov.govuk.chat.domain.StringCleaner
 import uk.gov.govuk.chat.ui.model.ChatEntry
@@ -46,7 +47,10 @@ internal sealed class ChatUiState {
         val isPiiError: Boolean = false,
         val displayCharacterWarning: Boolean = false,
         val displayCharacterError: Boolean = false,
-        val charactersRemaining: Int = 0
+        val charactersRemaining: Int = 0,
+        val earlierQuestionsUrl: String? = null,
+        val isLoadingEarlierQuestions: Boolean = false,
+        val isEarlierQuestionsError: Boolean = false
     ) : ChatUiState()
 }
 
@@ -72,6 +76,7 @@ internal class ChatViewModel @Inject constructor(
 
     private var loadConversationJob: Job? = null
     private var askQuestionJob: Job? = null
+    private var loadEarlierQuestionsJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -96,9 +101,13 @@ internal class ChatViewModel @Inject constructor(
     fun onPause() {
         loadConversationJob?.cancel()
         askQuestionJob?.cancel()
+        loadEarlierQuestionsJob?.cancel()
         val currentState = _uiState.value
         if (currentState is Default) {
-            _uiState.value = currentState.copy(isLoading = false)
+            _uiState.value = currentState.copy(
+                isLoading = false,
+                isLoadingEarlierQuestions = false
+            )
         }
     }
 
@@ -113,25 +122,22 @@ internal class ChatViewModel @Inject constructor(
         loadConversationJob = viewModelScope.launch {
             chatRepo.getConversation()?.let { result ->
                 handleChatResult(result) { conversation ->
-                    val currentQuestion = (_uiState.value as? Default)?.question ?: ""
+                    val currentState = _uiState.value as? Default
+                    val latestEntries = conversation.answeredQuestions.toChatEntries(conversation.id)
+                    val olderEntries = currentState?.olderEntriesThan(latestEntries).orEmpty()
+
                     _uiState.value = Default(
-                        question = currentQuestion,
-                        chatEntries = conversation.answeredQuestions.mapNotNull { question ->
-                            question.answer?.let { answer ->
-                                question.id to ChatEntry(
-                                    id = question.id,
-                                    question = question.message,
-                                    answer = answer.message,
-                                    sources = answer.sources?.map { source ->
-                                        "[${source.title}](${source.url})"
-                                    },
-                                    shouldAnimate = false,
-                                    conversationId = conversation.id,
-                                    answerId = answer.id,
-                                    feedbackReaction = answer.feedback?.reaction
-                                )
-                            }
-                        }.toMap(LinkedHashMap())
+                        question = currentState?.question ?: "",
+                        chatEntries = LinkedHashMap<String, ChatEntry>().apply {
+                            putAll(olderEntries)
+                            putAll(latestEntries)
+                        },
+                        // If earlier pages have already been loaded keep paging from the oldest
+                        earlierQuestionsUrl = if (olderEntries.isNotEmpty()) {
+                            currentState?.earlierQuestionsUrl
+                        } else {
+                            conversation.earlierQuestionsUrl
+                        }
                     )
 
                     conversation.pendingQuestion?.let { pendingQuestion ->
@@ -154,6 +160,64 @@ internal class ChatViewModel @Inject constructor(
                 _uiState.value = Default(question = currentQuestion)
             }
         }
+    }
+
+    fun loadEarlierQuestions() {
+        val earlierQuestionsUrl = earlierQuestionsUrlToLoad() ?: return
+
+        _uiState.updateDefault { it.copy(isLoadingEarlierQuestions = true) }
+
+        loadEarlierQuestionsJob = viewModelScope.launch {
+            when (val result = chatRepo.getEarlierQuestions(earlierQuestionsUrl)) {
+                is Success -> {
+                    val page = result.value
+                    _uiState.updateDefault { state ->
+                        val earlierEntries = page.questions
+                            .toChatEntries()
+                            .filterKeys { it !in state.chatEntries }
+                        state.copy(
+                            chatEntries = LinkedHashMap<String, ChatEntry>().apply {
+                                putAll(earlierEntries)
+                                putAll(state.chatEntries)
+                            },
+                            earlierQuestionsUrl = page.earlierQuestionsUrl,
+                            isLoadingEarlierQuestions = false
+                        )
+                    }
+                    analyticsClient.chatEarlierQuestionsLoadedEvent()
+                }
+                // The earlier questions no longer exist (e.g. they have expired), so treat this as
+                // the start of the conversation rather than offering a retry that cannot succeed
+                is NotFound -> _uiState.updateDefault {
+                    it.copy(earlierQuestionsUrl = null, isLoadingEarlierQuestions = false)
+                }
+                is AuthError -> {
+                    _uiState.updateDefault { it.copy(isLoadingEarlierQuestions = false) }
+                    authRepo.clear()
+                    _authError.emit(Unit)
+                }
+                else -> _uiState.updateDefault {
+                    it.copy(isLoadingEarlierQuestions = false, isEarlierQuestionsError = true)
+                }
+            }
+        }
+    }
+
+    private fun earlierQuestionsUrlToLoad(): String? {
+        val currentState = _uiState.value as? Default
+        val canLoad = currentState?.isEarlierQuestionsError == false &&
+            loadEarlierQuestionsJob?.isActive != true &&
+            loadConversationJob?.isActive != true
+        return currentState?.earlierQuestionsUrl?.takeIf { canLoad }
+    }
+
+    fun onEarlierQuestionsRetry() {
+        _uiState.updateDefault { it.copy(isEarlierQuestionsError = false) }
+        loadEarlierQuestions()
+    }
+
+    fun onEarlierQuestionsErrorDismissed() {
+        _uiState.updateDefault { it.copy(isEarlierQuestionsError = false) }
     }
 
     fun clearConversation() {
@@ -460,6 +524,47 @@ internal class ChatViewModel @Inject constructor(
                     put(entry.key, entry.value.copy(feedbackReaction = reaction))
                 }
             )
+        }
+    }
+
+    private fun List<AnsweredQuestion>.toChatEntries(
+        conversationId: String? = null
+    ): LinkedHashMap<String, ChatEntry> =
+        mapNotNull { question ->
+            question.answer?.let { answer ->
+                question.id to ChatEntry(
+                    id = question.id,
+                    question = question.message,
+                    answer = answer.message,
+                    sources = answer.sources?.map { source ->
+                        "[${source.title}](${source.url})"
+                    },
+                    shouldAnimate = false,
+                    conversationId = conversationId ?: question.conversationId,
+                    answerId = answer.id,
+                    feedbackReaction = answer.feedback?.reaction
+                )
+            }
+        }.toMap(LinkedHashMap())
+
+    /**
+     * Returns the entries already displayed that precede [latestEntries], i.e. those loaded from
+     * earlier pages. Reloading the conversation only returns the latest page, so without this any
+     * earlier history the user has scrolled back through would be lost (e.g. on resume).
+     *
+     * Entries are only retained if the latest page overlaps with what is displayed, otherwise
+     * there is no way to tell if they are contiguous.
+     */
+    private fun Default.olderEntriesThan(
+        latestEntries: Map<String, ChatEntry>
+    ): Map<String, ChatEntry> {
+        val firstLatestId = latestEntries.keys.firstOrNull()
+        return if (firstLatestId == null || firstLatestId !in chatEntries) {
+            emptyMap()
+        } else {
+            chatEntries.entries
+                .takeWhile { it.key != firstLatestId }
+                .associateTo(LinkedHashMap()) { it.key to it.value }
         }
     }
 

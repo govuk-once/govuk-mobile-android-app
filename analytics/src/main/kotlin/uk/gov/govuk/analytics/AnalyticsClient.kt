@@ -287,6 +287,10 @@ class AnalyticsClient @Inject constructor(
         navigation(text = "Chat Question Answer Returned", type = "ChatQuestionAnswerReturned")
     }
 
+    fun chatEarlierQuestionsLoadedEvent() {
+        navigation(text = "Chat Earlier Questions Loaded", type = "ChatEarlierQuestionsLoaded")
+    }
+
     fun chatFeedback(
         text: String,
         action: String,

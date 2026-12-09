@@ -13,12 +13,14 @@ import org.junit.Test
 import retrofit2.Response
 import uk.gov.govuk.chat.data.local.ChatDataStore
 import uk.gov.govuk.chat.data.remote.ChatApi
+import uk.gov.govuk.chat.data.remote.ChatResult
 import uk.gov.govuk.chat.data.remote.ChatResult.NotFound
 import uk.gov.govuk.chat.data.remote.ChatResult.Success
 import uk.gov.govuk.chat.data.remote.model.Answer
 import uk.gov.govuk.chat.data.remote.model.AnswerFeedbackRequest
 import uk.gov.govuk.chat.data.remote.model.AnsweredQuestion
 import uk.gov.govuk.chat.data.remote.model.ConversationQuestionRequest
+import uk.gov.govuk.chat.data.remote.model.ConversationQuestions
 import uk.gov.govuk.config.data.ConfigRepo
 import uk.gov.govuk.data.auth.AuthRepo
 
@@ -57,6 +59,68 @@ class ChatRepoTest {
         coVerify {
             chatApi.getConversation("123")
         }
+    }
+
+    @Test
+    fun `Get earlier questions requests questions before the cursor in the url`() = runTest {
+        val questionsResponse = mockk<Response<ConversationQuestions>>(relaxed = true)
+        val questions = ConversationQuestions(questions = emptyList())
+        coEvery { dataStore.conversationId() } returns "123"
+        coEvery { chatApi.getQuestions(any(), any()) } returns questionsResponse
+        every { questionsResponse.isSuccessful } returns true
+        every { questionsResponse.code() } returns 200
+        every { questionsResponse.body() } returns questions
+
+        val result = chatRepo.getEarlierQuestions(
+            "/api/v1/conversation/123/questions?before=abc-456"
+        )
+
+        coVerify { chatApi.getQuestions("123", "abc-456") }
+        assertEquals(questions, (result as Success).value)
+    }
+
+    @Test
+    fun `Get earlier questions reads the cursor from an absolute url`() = runTest {
+        coEvery { dataStore.conversationId() } returns "123"
+
+        chatRepo.getEarlierQuestions(
+            "https://chat.example.com/api/v1/conversation/123/questions?after=xyz&before=abc"
+        )
+
+        coVerify { chatApi.getQuestions("123", "abc") }
+    }
+
+    @Test
+    fun `Get earlier questions returns error when the url has no before cursor`() = runTest {
+        coEvery { dataStore.conversationId() } returns "123"
+
+        val result = chatRepo.getEarlierQuestions("/api/v1/conversation/123/questions")
+
+        assertTrue(result is ChatResult.Error)
+        coVerify(exactly = 0) { chatApi.getQuestions(any(), any()) }
+    }
+
+    @Test
+    fun `Get earlier questions returns error when there is no conversation id`() = runTest {
+        coEvery { dataStore.conversationId() } returns null
+
+        val result = chatRepo.getEarlierQuestions("/api/v1/conversation/123/questions?before=abc")
+
+        assertTrue(result is ChatResult.Error)
+        coVerify(exactly = 0) { chatApi.getQuestions(any(), any()) }
+    }
+
+    @Test
+    fun `Get earlier questions returns not found when the api returns 404`() = runTest {
+        val questionsResponse = mockk<Response<ConversationQuestions>>(relaxed = true)
+        coEvery { dataStore.conversationId() } returns "123"
+        coEvery { chatApi.getQuestions(any(), any()) } returns questionsResponse
+        every { questionsResponse.isSuccessful } returns false
+        every { questionsResponse.code() } returns 404
+
+        val result = chatRepo.getEarlierQuestions("/api/v1/conversation/123/questions?before=abc")
+
+        assertTrue(result is NotFound)
     }
 
     @Test

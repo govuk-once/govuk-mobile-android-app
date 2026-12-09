@@ -29,8 +29,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
@@ -40,8 +42,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -61,6 +65,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import uk.gov.govuk.chat.ChatUiState
 import uk.gov.govuk.chat.ChatViewModel
@@ -71,7 +77,9 @@ import uk.gov.govuk.chat.ui.component.ChatInput
 import uk.gov.govuk.chat.ui.component.IntroMessages
 import uk.gov.govuk.chat.ui.model.ChatEntry as ChatEntryModel
 import uk.gov.govuk.config.data.remote.model.ChatUrls
+import uk.gov.govuk.design.R as DesignR
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
+import uk.gov.govuk.design.ui.component.ConfirmAlert
 import uk.gov.govuk.design.ui.component.InfoAlert
 import uk.gov.govuk.design.ui.component.RunOnceLaunchedEffect
 import uk.gov.govuk.design.ui.component.SmallHorizontalSpacer
@@ -95,8 +103,25 @@ internal class UiEvents(
     val onSubmit: (question: String, isSuggestedPrompt: Boolean) -> Unit,
     val onClear: () -> Unit,
     val onFeedbackGiven: (String, String, String) -> Unit,
-    val onFeedbackClick: (String, String, String) -> Unit
+    val onFeedbackClick: (String, String, String) -> Unit,
+    val onLoadEarlierQuestions: () -> Unit = {},
+    val onEarlierQuestionsRetry: () -> Unit = {},
+    val onEarlierQuestionsErrorDismissed: () -> Unit = {}
 )
+
+private const val CHAT_ENTRY_CONTENT_TYPE = "chat_entry"
+private const val EARLIER_QUESTIONS_LOADING_KEY = "earlier_questions_loading"
+
+/**
+ * Tracks the first chat entry and the first visible chat entry so the scroll position can be
+ * restored when earlier questions are prepended. Deliberately not snapshot state, it is only
+ * read when the entries change and should not trigger recomposition as the list scrolls.
+ */
+private class PrependScrollAnchor {
+    var firstEntryKey: String? = null
+    var visibleEntryKey: String? = null
+    var visibleEntryOffset: Int = 0
+}
 
 @Composable
 internal fun ChatRoute(
@@ -179,6 +204,11 @@ internal fun ChatRoute(
                         },
                         onFeedbackClick = { text, action, questionId ->
                             viewModel.onFeedbackClick(text, action, questionId)
+                        },
+                        onLoadEarlierQuestions = { viewModel.loadEarlierQuestions() },
+                        onEarlierQuestionsRetry = { viewModel.onEarlierQuestionsRetry() },
+                        onEarlierQuestionsErrorDismissed = {
+                            viewModel.onEarlierQuestionsErrorDismissed()
                         }
                     ),
                     chatUrls = viewModel.chatUrls,
@@ -215,6 +245,33 @@ internal fun ChatScreen(
     val listState = rememberLazyListState()
     val chatEntries = uiState.chatEntries.toList()
     val animationDelay = 500
+
+    // The welcome message belongs at the start of the conversation, so only show it once there
+    // is no earlier history left to load
+    val showIntroMessages = uiState.earlierQuestionsUrl == null
+    // Header, optional loading indicator and optional intro messages precede the chat entries
+    val entriesStartIndex = 1 +
+        (if (uiState.isLoadingEarlierQuestions) 1 else 0) +
+        (if (showIntroMessages) 1 else 0)
+    val lastEntryIndex by rememberUpdatedState(entriesStartIndex + chatEntries.size - 1)
+
+    // Earlier questions must not be requested until the list has scrolled to the latest entry,
+    // the list starts at the top so would otherwise immediately request the previous page
+    var isInitialScrollComplete by remember { mutableStateOf(false) }
+
+    PreserveScrollPositionOnPrepend(
+        listState = listState,
+        entryKeys = chatEntries.map { it.first },
+        entriesStartIndex = entriesStartIndex
+    )
+
+    LoadEarlierQuestionsOnScrollToTop(
+        listState = listState,
+        earlierQuestionsUrl = uiState.earlierQuestionsUrl,
+        isEnabled = isInitialScrollComplete,
+        onLoadEarlierQuestions = uiEvents.onLoadEarlierQuestions
+    )
+
     val coroutineScope = rememberCoroutineScope()
     var showPiiErrorDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -265,24 +322,33 @@ internal fun ChatScreen(
                     }
                 }
 
-                item {
-                    IntroMessages(
-                        hasConversation = hasConversation,
-                        question = uiState.question,
-                        isImeVisible = isImeVisible,
-                        isLoading = uiState.isLoading,
-                        onExampleQuestionsViewed = analyticsEvents.onExampleQuestionsViewed,
-                        onExampleQuestionClicked = { question, index ->
-                            uiEvents.onSubmit(question, true)
-                            analyticsEvents.onExampleQuestionSelected(question, index)
-                        },
-                        chatExampleQuestions = chatExampleQuestions
-                    )
+                if (uiState.isLoadingEarlierQuestions) {
+                    item(key = EARLIER_QUESTIONS_LOADING_KEY) {
+                        EarlierQuestionsLoadingIndicator()
+                    }
+                }
+
+                if (showIntroMessages) {
+                    item {
+                        IntroMessages(
+                            hasConversation = hasConversation,
+                            question = uiState.question,
+                            isImeVisible = isImeVisible,
+                            isLoading = uiState.isLoading,
+                            onExampleQuestionsViewed = analyticsEvents.onExampleQuestionsViewed,
+                            onExampleQuestionClicked = { question, index ->
+                                uiEvents.onSubmit(question, true)
+                                analyticsEvents.onExampleQuestionSelected(question, index)
+                            },
+                            chatExampleQuestions = chatExampleQuestions
+                        )
+                    }
                 }
 
                 items(
                     items = chatEntries,
-                    key = { item -> item.first }
+                    key = { item -> item.first },
+                    contentType = { CHAT_ENTRY_CONTENT_TYPE }
                 ) { item ->
                     ChatEntry(
                         chatEntry = item.second,
@@ -320,7 +386,7 @@ internal fun ChatScreen(
                             onThankYouShown = {
                                 coroutineScope.launch {
                                     delay(100)
-                                    listState.animateScrollToItem(chatEntries.size + 1)
+                                    listState.animateScrollToItem(lastEntryIndex)
                                 }
                             }
                         )
@@ -379,21 +445,37 @@ internal fun ChatScreen(
         )
     }
 
+    if (uiState.isEarlierQuestionsError) {
+        ConfirmAlert(
+            title = R.string.earlier_questions_error_title,
+            message = R.string.earlier_questions_error_message,
+            confirmButtonText = DesignR.string.try_again,
+            dismissButtonText = DesignR.string.cancel,
+            onConfirm = uiEvents.onEarlierQuestionsRetry,
+            onDismiss = uiEvents.onEarlierQuestionsErrorDismissed
+        )
+    }
+
     if (chatEntries.isNotEmpty()) {
         val answer = chatEntries.last().second.answer
         LaunchedEffect(answer) {
-            if (answer.isEmpty()) {
-                // If the updated entry is the user's question then immediately scroll to the bottom
-                // wait for the loading text to fade in and then scroll to the bottom again if required
-                listState.animateScrollToItem(chatEntries.size + 1) // + 1 due to header and welcome message
-                delay(animationDelay.toLong() + 100)
-                listState.animateScrollToItem(chatEntries.size + 1) // + 1 due to header and welcome message
-            } else {
-                // Scroll after the answer fades in, then again after the feedback icons appear
-                delay(animationDelay.toLong() + 100)
-                listState.animateScrollToItem(chatEntries.size + 1) // + 1 due to header and welcome message
-                delay(ANIMATION_DURATION.toLong() * 2)
-                listState.animateScrollToItem(chatEntries.size + 1)
+            try {
+                if (answer.isEmpty()) {
+                    // If the updated entry is the user's question then immediately scroll to the bottom
+                    // wait for the loading text to fade in and then scroll to the bottom again if required
+                    listState.animateScrollToItem(lastEntryIndex)
+                    delay(animationDelay.toLong() + 100)
+                    listState.animateScrollToItem(lastEntryIndex)
+                } else {
+                    // Scroll after the answer fades in, then again after the feedback icons appear
+                    delay(animationDelay.toLong() + 100)
+                    listState.animateScrollToItem(lastEntryIndex)
+                    delay(ANIMATION_DURATION.toLong() * 2)
+                    listState.animateScrollToItem(lastEntryIndex)
+                }
+            } finally {
+                // Also set if the scroll is interrupted, e.g. by the user scrolling
+                isInitialScrollComplete = true
             }
         }
     }
@@ -403,6 +485,87 @@ private enum class FeedbackSelection { Icons, Positive, Negative, ThankYou }
 
 private const val THANK_YOU_DELAY_MILLIS = 500L
 private const val ANIMATION_DURATION = 200
+
+/**
+ * When entries are added before the current first entry, keeps the entry the user was looking at
+ * in the same place rather than jumping to the newly loaded entries.
+ */
+@Composable
+private fun PreserveScrollPositionOnPrepend(
+    listState: LazyListState,
+    entryKeys: List<String>,
+    entriesStartIndex: Int
+) {
+    val anchor = remember { PrependScrollAnchor() }
+
+    val firstEntryKey = entryKeys.firstOrNull()
+    if (firstEntryKey != anchor.firstEntryKey) {
+        val previousFirstEntryIndex = entryKeys.indexOf(anchor.firstEntryKey)
+        val visibleEntryIndex = entryKeys.indexOf(anchor.visibleEntryKey)
+        anchor.firstEntryKey = firstEntryKey
+
+        if (previousFirstEntryIndex > 0 && visibleEntryIndex >= 0) {
+            // Called during composition so the position is applied in the same layout pass as the
+            // new entries, avoiding a visible jump
+            listState.requestScrollToItem(
+                index = entriesStartIndex + visibleEntryIndex,
+                scrollOffset = -anchor.visibleEntryOffset
+            )
+        }
+    }
+
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            listState.layoutInfo.visibleItemsInfo
+                .firstOrNull { it.contentType == CHAT_ENTRY_CONTENT_TYPE }
+                ?.let { it.key as String to it.offset }
+        }.collect { visibleEntry ->
+            anchor.visibleEntryKey = visibleEntry?.first
+            anchor.visibleEntryOffset = visibleEntry?.second ?: 0
+        }
+    }
+}
+
+@Composable
+private fun LoadEarlierQuestionsOnScrollToTop(
+    listState: LazyListState,
+    earlierQuestionsUrl: String?,
+    isEnabled: Boolean,
+    onLoadEarlierQuestions: () -> Unit
+) {
+    val onLoad by rememberUpdatedState(onLoadEarlierQuestions)
+
+    LaunchedEffect(listState, earlierQuestionsUrl, isEnabled) {
+        if (earlierQuestionsUrl != null && isEnabled) {
+            // Restarted for each new page, so if the top of the list is still visible after a
+            // page is loaded (i.e. it was too short to fill the screen) the next page is requested
+            snapshotFlow { listState.firstVisibleItemIndex == 0 }
+                .distinctUntilChanged()
+                .filter { isAtTop -> isAtTop }
+                .collect { onLoad() }
+        }
+    }
+}
+
+@Composable
+private fun EarlierQuestionsLoadingIndicator(
+    modifier: Modifier = Modifier
+) {
+    val description = stringResource(R.string.earlier_questions_loading)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = GovUkTheme.spacing.medium),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator(
+            modifier = Modifier
+                .size(36.dp)
+                .semantics { contentDescription = description },
+            color = GovUkTheme.colourScheme.surfaces.primary
+        )
+    }
+}
 
 @Composable
 private fun AnimatedFeedback(

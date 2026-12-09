@@ -681,6 +681,23 @@ class AnalyticsClientTest {
     }
 
     @Test
+    fun `Given earlier questions are loaded in chat, then log event`() {
+        analyticsClient.chatEarlierQuestionsLoadedEvent()
+
+        verify {
+            analyticsCoordinator.logEvent(
+                "Navigation",
+                mapOf(
+                    "type" to "ChatEarlierQuestionsLoaded",
+                    "external" to false,
+                    "language" to Locale.getDefault().language,
+                    "text" to "Chat Earlier Questions Loaded"
+                )
+            )
+        }
+    }
+
+    @Test
     fun `Given a chat response markdown link click, then log event`() {
         analyticsClient.chatMarkdownLinkClick("chat title", "chat link")
 
