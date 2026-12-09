@@ -28,6 +28,7 @@ internal object DwpLinkModule {
     fun provideAuthApi(): DwpLinkApi = DwpLinkApi { _ ->
         // TODO: Replace this local API binding with the authenticated Retrofit DwpLinkApi,
         // as in DVLA's module, once the identity-linking endpoint is confirmed.
+        @Suppress("MagicNumber")
         Response.success(204, Unit)
     }
 

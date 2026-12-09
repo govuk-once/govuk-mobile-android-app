@@ -5,6 +5,7 @@ import retrofit2.Response
 import uk.gov.govuk.data.auth.AuthRepo
 import uk.gov.govuk.data.remote.withAuthRetry
 
+@Suppress("TooGenericExceptionCaught", "SwallowedException")
 internal suspend fun <T> safeBenefitsApiCall(
     apiCall: suspend () -> Response<T>,
     authRepo: AuthRepo
@@ -25,6 +26,7 @@ internal suspend fun <T> safeBenefitsApiCall(
 
         else -> {
             when {
+                @Suppress("MagicNumber")
                 code == 404 -> BenefitsResult.NotFound()
                 else -> BenefitsResult.Error()
             }

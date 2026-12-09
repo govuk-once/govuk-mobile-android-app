@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package uk.gov.govuk.dwp.ui
 
 import androidx.compose.foundation.background
@@ -371,7 +373,7 @@ private fun PaymentDate(
 
 @Composable
 private fun PaymentHistory(
-    benefitCode: String,
+    @Suppress("UnusedParameter") benefitCode: String,
     modifier: Modifier = Modifier
 ) {
     // TODO: Add onclick to filtered query based on benefit code - see GOVUKAPP-4281

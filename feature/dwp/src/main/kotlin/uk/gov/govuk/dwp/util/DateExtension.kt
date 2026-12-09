@@ -8,6 +8,7 @@ import kotlin.math.abs
 
 private val dayMonthYearFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK)
 
+@Suppress("CyclomaticComplexMethod")
 fun LocalDate.toDistanceInWordsFormat(
     date: LocalDate
 ): String {
