@@ -53,6 +53,7 @@ class RealmEncryptionHelper @Inject constructor(
         }
     }
 
+    @Suppress("MagicNumber")
     private fun decryptRealmKey(
         encryptedKeyString: String,
         ivString: String
@@ -72,6 +73,7 @@ class RealmEncryptionHelper @Inject constructor(
         return secretKeyEntry.secretKey
     }
 
+    @Suppress("MagicNumber")
     private fun createKeystoreKey(): SecretKey {
         val keyGenerator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         val keyGenParameterSpec = KeyGenParameterSpec.Builder(
@@ -87,6 +89,7 @@ class RealmEncryptionHelper @Inject constructor(
         return keyGenerator.generateKey()
     }
 
+    @Suppress("MagicNumber")
     private fun createRealmEncryptionKey(): ByteArray {
         val key = ByteArray(64) // 256 bits = 32 bytes
         val secureRandom = SecureRandom()
