@@ -1,12 +1,12 @@
 package uk.gov.govuk.data.local
 
 import android.content.Context
+import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.security.SecureRandom
 import javax.inject.Inject
 import javax.inject.Singleton
 import uk.gov.govuk.data.crypto.CryptoProvider
-import androidx.core.content.edit
 
 @Singleton
 class RoomEncryptionHelper @Inject constructor(

@@ -14,6 +14,7 @@ internal class TimeoutManager @Inject constructor() {
     private var job: Job? = null
     private var lastInteractionTime: Long = 0L
 
+    @Suppress("MagicNumber")
     fun onUserInteraction(
         interactionTime: Long = SystemClock.elapsedRealtime(),
         warningInterval: Long = 13 * 60 * 1000L, // 13 mins

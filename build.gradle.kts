@@ -1,4 +1,6 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
+import io.gitlab.arturbosch.detekt.extensions.DetektExtension
+
 plugins {
     alias(libs.plugins.androidApplication) apply false
     alias(libs.plugins.jetbrainsKotlinAndroid) apply false
@@ -15,6 +17,7 @@ plugins {
     alias(libs.plugins.about.libraries) apply false
     alias(libs.plugins.sonarqube)
     alias(libs.plugins.ktlint) apply false
+    alias(libs.plugins.detekt) apply false
 }
 
 subprojects {
@@ -37,11 +40,29 @@ subprojects {
                     "sonar.androidLint.reportPaths",
                     "${projectDir}/build/reports/lint-results-debug.xml"
                 )
+                property(
+                    "sonar.kotlin.detekt.reportPaths",
+                    "${projectDir}/build/reports/detekt/detekt.xml"
+                )
             }
         }
     }
 
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
+    apply(plugin = "io.gitlab.arturbosch.detekt")
+
+
+    // Converts module path like ":feature:dvla" into "feature-dvla"
+    val moduleName = path.removePrefix(":").replace(":", "-")
+    extensions.configure<DetektExtension> {
+        // Shared detekt ruleset
+        config.setFrom(files("${rootProject.rootDir}/detekt/detekt.yml"))
+
+        // Centralised baseline file per module
+        baseline = file("${rootProject.rootDir}/detekt/detekt-baseline-$moduleName.xml")
+
+        buildUponDefaultConfig = true
+    }
 }
 
 apply(from = "${project.rootDir}/sonar.gradle")
