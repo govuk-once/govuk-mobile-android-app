@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -20,6 +20,7 @@ import uk.gov.govuk.data.identity.model.ServiceLinkStatus
 import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
 import uk.gov.govuk.dwp.DwpLinkWidgetViewModel
 import uk.gov.govuk.dwp.ui.component.DwpLinkCard
+import uk.gov.govuk.dwp.ui.component.UniversalCreditCard
 import uk.gov.govuk.dwp.util.benefitFrequencyContentItem
 import uk.gov.govuk.dwp.util.getBenefitLink
 import uk.gov.govuk.dwp.util.latestUpcomingPayments
@@ -28,7 +29,7 @@ import uk.gov.govuk.dwp.util.latestUpcomingPayments
 fun DwpLinkHeader(
     onActionClick: () -> Unit,
     onShowTopicContent: (Boolean) -> Unit = {},
-    onClick: (String, String, String) -> Unit,
+    onPaymentHistoryClick: (String) -> Unit,
     launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -40,7 +41,7 @@ fun DwpLinkHeader(
             onActionClick()
         },
         onShowTopicContent = onShowTopicContent,
-        onClick = onClick,
+        onPaymentHistoryClick = onPaymentHistoryClick,
         launchBrowser = launchBrowser,
         modifier = modifier
     )
@@ -51,15 +52,15 @@ internal fun DwpLinkHeaderContent(
     state: ServiceLinkStatus,
     onActionClick: (String) -> Unit,
     onShowTopicContent: (Boolean) -> Unit = {},
-    onClick: (String, String, String) -> Unit,
+    onPaymentHistoryClick: (String) -> Unit,
     launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isLinked = state == ServiceLinkStatus.LINKED
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableStateOf(BenefitsTab.YOUR_BENEFITS) }
 
     LaunchedEffect(isLinked, selectedTab) {
-        onShowTopicContent(!isLinked || selectedTab == 1)
+        onShowTopicContent(!isLinked || selectedTab == BenefitsTab.OTHER_BENEFITS)
     }
 
     Column(modifier = modifier) {
@@ -70,9 +71,9 @@ internal fun DwpLinkHeaderContent(
                     onTabSelected = { selectedTab = it }
                 )
 
-                if (selectedTab == 0) {
+                if (selectedTab == BenefitsTab.YOUR_BENEFITS) {
                     BenefitsPaymentsContent(
-                        onClick = onClick,
+                        onPaymentHistoryClick = onPaymentHistoryClick,
                         launchBrowser = launchBrowser
                     )
                 }
@@ -88,7 +89,7 @@ internal fun DwpLinkHeaderContent(
 
 @Composable
 private fun BenefitsPaymentsContent(
-    onClick: (String, String, String) -> Unit,
+    onPaymentHistoryClick: (String) -> Unit,
     launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -109,15 +110,15 @@ private fun BenefitsPaymentsContent(
                     amount = payment.amount,
                     dueDate = LocalDate.parse(payment.dueDate),
                     benefitCode = benefitCode,
-                    onClick = onClick
+                    onPaymentHistoryClick = onPaymentHistoryClick
                 )
             }
             Spacer(Modifier.height(24.dp))
         }
 
-        UniversalCreditCard(
-            onUrlClick = { launchBrowser(benefitUrl) }
-        )
-        Spacer(Modifier.height(24.dp))
+        if (benefitUrl != null) {
+            UniversalCreditCard(onUrlClick = { launchBrowser(benefitUrl) })
+            Spacer(Modifier.height(24.dp))
+        }
     }
 }

@@ -29,7 +29,6 @@ import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -48,13 +47,13 @@ import uk.gov.govuk.design.ui.component.CardListItem
 import uk.gov.govuk.design.ui.component.ConnectedButton
 import uk.gov.govuk.design.ui.component.ConnectedButtonGroup
 import uk.gov.govuk.design.ui.component.ListDivider
-import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
 import uk.gov.govuk.design.ui.component.Title1BoldLabel
 import uk.gov.govuk.design.ui.component.Title3BoldLabel
 import uk.gov.govuk.design.ui.component.Title3RegularLabel
 import uk.gov.govuk.design.ui.model.ButtonColours
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dwp.R
+import uk.gov.govuk.dwp.ui.component.UniversalCreditCard
 import uk.gov.govuk.dwp.util.benefitFrequencyContentItem
 import uk.gov.govuk.dwp.util.convert
 import uk.gov.govuk.dwp.util.getBenefitLink
@@ -63,23 +62,23 @@ import uk.gov.govuk.dwp.util.toDistanceInWordsFormat
 
 @Composable
 internal fun CurrentPaymentsRoute(
-    onClick: (String, String, String) -> Unit,
+    onPaymentHistoryClick: (String) -> Unit,
     launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val benefitUrl = getBenefitLink("UC")
 
     CurrentPaymentsScreen(
-        onClick = onClick,
-        onUrlClick = { launchBrowser(benefitUrl) },
+        onPaymentHistoryClick = onPaymentHistoryClick,
+        onUrlClick = benefitUrl?.let { url -> { launchBrowser(url) } },
         modifier = modifier
     )
 }
 
 @Composable
 internal fun CurrentPaymentsScreen(
-    onClick: (String, String, String) -> Unit,
-    onUrlClick: () -> Unit,
+    onPaymentHistoryClick: (String) -> Unit,
+    onUrlClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -98,7 +97,7 @@ internal fun CurrentPaymentsScreen(
                     .padding(horizontal = GovUkTheme.spacing.medium)
             ) {
                 item {
-                    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+                    var selectedTab by rememberSaveable { mutableStateOf(BenefitsTab.YOUR_BENEFITS) }
                     BenefitsToggleSwitch(
                         selectedTab = selectedTab,
                         onTabSelected = { selectedTab = it }
@@ -120,7 +119,7 @@ internal fun CurrentPaymentsScreen(
                                 amount = payment.amount,
                                 dueDate = LocalDate.parse(payment.dueDate), // Format: YYYY-MM-DD
                                 benefitCode = payment.amountsPerBenefitCode.first().benefitShortName,
-                                onClick = onClick
+                                onPaymentHistoryClick = onPaymentHistoryClick
                             )
                         }
                     }
@@ -129,24 +128,26 @@ internal fun CurrentPaymentsScreen(
                     }
                 }
 
-                item {
-                    UniversalCreditCard(
-                        onUrlClick = onUrlClick
-                    )
-                }
-
-                item {
-                    Spacer(Modifier.height(24.dp))
+                if (onUrlClick != null) {
+                    item {
+                        UniversalCreditCard(onUrlClick = onUrlClick)
+                        Spacer(Modifier.height(24.dp))
+                    }
                 }
             }
         }
     }
 }
 
+internal enum class BenefitsTab {
+    YOUR_BENEFITS,
+    OTHER_BENEFITS
+}
+
 @Composable
 internal fun BenefitsToggleSwitch(
-    selectedTab: Int,
-    onTabSelected: (Int) -> Unit,
+    selectedTab: BenefitsTab,
+    onTabSelected: (BenefitsTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
     CardListItem(
@@ -158,8 +159,18 @@ internal fun BenefitsToggleSwitch(
         ConnectedButtonGroup(
             firstText = stringResource(R.string.dwp_payments_your_benefits),
             secondText = stringResource(R.string.dwp_payments_other_benefits),
-            activeButton = if (selectedTab == 0) ConnectedButton.FIRST else ConnectedButton.SECOND,
-            onActiveStateChange = { onTabSelected(if (it == ConnectedButton.FIRST) 0 else 1) },
+            activeButton = when (selectedTab) {
+                BenefitsTab.YOUR_BENEFITS -> ConnectedButton.FIRST
+                BenefitsTab.OTHER_BENEFITS -> ConnectedButton.SECOND
+            },
+            onActiveStateChange = { button ->
+                onTabSelected(
+                    when (button) {
+                        ConnectedButton.FIRST -> BenefitsTab.YOUR_BENEFITS
+                        ConnectedButton.SECOND -> BenefitsTab.OTHER_BENEFITS
+                    }
+                )
+            },
             modifier = Modifier.padding(GovUkTheme.spacing.medium),
             colours = ButtonColours(
                 containerActive = GovUkTheme.colourScheme.surfaces.connectedButtonGroupActive,
@@ -177,7 +188,7 @@ internal fun PaymentCard(
     amount: Double,
     dueDate: LocalDate,
     benefitCode: String,
-    onClick: (String, String, String) -> Unit,
+    onPaymentHistoryClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -190,12 +201,7 @@ internal fun PaymentCard(
         PaymentFrequency(text = frequency)
         PaymentAmount(amount = amount)
         PaymentDate(dueDate = dueDate)
-        PaymentHistory(
-            onClick = onClick,
-            benefitCode = benefitCode,
-            benefitName = benefitName,
-            frequency = frequency
-        )
+        PaymentHistory(onClick = { onPaymentHistoryClick(benefitCode) })
     }
 }
 
@@ -344,10 +350,7 @@ private fun PaymentDate(
 
 @Composable
 private fun PaymentHistory(
-    benefitCode: String,
-    benefitName: String,
-    frequency: String,
-    onClick: (String, String, String) -> Unit,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     ListDivider(
@@ -362,11 +365,7 @@ private fun PaymentHistory(
                 top = 12.dp,
                 bottom = 12.dp
             )
-            .clickable(
-                onClick = {
-                    onClick(benefitCode, benefitName, frequency)
-                }
-            ),
+            .clickable(onClick = onClick),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -388,61 +387,12 @@ private fun PaymentHistory(
     }
 }
 
-@Composable
-internal fun UniversalCreditCard(
-    onUrlClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(GovUkTheme.numbers.cornerAndroidList),
-        colors = CardDefaults.cardColors(
-            containerColor = GovUkTheme.colourScheme.surfaces.cardDefault
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(GovUkTheme.spacing.medium)
-                .clickable(
-                    onClick = onUrlClick
-                )
-        ) {
-            Row(
-                verticalAlignment = Alignment.Top
-            ) {
-                BodyRegularLabel(
-                    text = stringResource(R.string.dwp_payments_universal_credit_sign_in),
-                    modifier = Modifier.weight(1f),
-                    color = GovUkTheme.colourScheme.textAndIcons.link
-                )
-
-                Icon(
-                    painter = painterResource(
-                        uk.gov.govuk.design.R.drawable.ic_external_link
-                    ),
-                    contentDescription = stringResource(
-                        uk.gov.govuk.design.R.string.opens_in_web_browser
-                    ),
-                    tint = GovUkTheme.colourScheme.textAndIcons.link,
-                    modifier = Modifier.padding(start = GovUkTheme.spacing.large)
-                )
-            }
-
-            SmallVerticalSpacer()
-
-            BodyRegularLabel(
-                text = stringResource(R.string.dwp_payments_universal_credit_info),
-                color = GovUkTheme.colourScheme.textAndIcons.secondary
-            )
-        }
-    }
-}
-
 @PreviewLightDark
 @Composable
 internal fun CurrentPaymentsScreenPreview() {
     GovUkTheme {
         CurrentPaymentsScreen(
-            onClick = { _, _, _ -> },
+            onPaymentHistoryClick = {},
             onUrlClick = { },
             modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.background)
         )

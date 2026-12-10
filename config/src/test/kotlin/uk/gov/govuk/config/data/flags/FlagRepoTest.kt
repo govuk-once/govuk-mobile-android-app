@@ -533,15 +533,25 @@ class FlagRepoTest {
     }
 
     @Test
-    fun `Given a debug build DWP feature is enabled, return true`() {
+    fun `Given a debug build and DWP feature is enabled, return true`() {
         flagRepo = FlagRepo(true, debugFlags, configRepo)
+        every { debugFlags.isDwpLinkEnabled } returns true
 
         assertTrue(flagRepo.isDwpLinkEnabled())
     }
 
     @Test
+    fun `Given a debug build and DWP feature is disabled, return false`() {
+        flagRepo = FlagRepo(true, debugFlags, configRepo)
+        every { debugFlags.isDwpLinkEnabled } returns false
+
+        assertFalse(flagRepo.isDwpLinkEnabled())
+    }
+
+    @Test
     fun `Given a release build, DWP feature is disabled, return false`() {
         flagRepo = FlagRepo(false, debugFlags, configRepo)
+        every { debugFlags.isDwpLinkEnabled } returns true
 
         assertFalse(flagRepo.isDwpLinkEnabled())
     }

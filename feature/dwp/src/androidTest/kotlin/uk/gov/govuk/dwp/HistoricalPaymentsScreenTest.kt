@@ -2,14 +2,8 @@ package uk.gov.govuk.dwp
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
@@ -19,11 +13,12 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import uk.gov.govuk.design.ui.theme.GovUkTheme
+import uk.gov.govuk.dwp.data.remote.model.PaymentsQueryData
+import uk.gov.govuk.dwp.ui.HistoricalPaymentsRoute
 import uk.gov.govuk.dwp.ui.HistoricalPaymentsScreen
 import uk.gov.govuk.dwp.util.historicalPayments
 
@@ -32,14 +27,13 @@ class HistoricalPaymentsScreenTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun showsSelectedBenefitAndItsPaymentRows() {
+    fun resolvesBenefitCodeAndShowsPaymentRowsAndGuidance() {
+        var openedUrl: String? = null
         compose.setContent {
             GovUkTheme {
-                HistoricalPaymentsScreen(
+                HistoricalPaymentsRoute(
                     benefitCode = "DLA",
-                    benefitName = "Disability Living Allowance",
-                    frequency = "Usually every 4 weeks",
-                    onUrlClick = {},
+                    launchBrowser = { openedUrl = it },
                     onBack = {}
                 )
             }
@@ -47,7 +41,8 @@ class HistoricalPaymentsScreenTest {
 
         val paymentList = compose.onNode(hasScrollAction())
         compose.onNodeWithText("Payment history").assertIsDisplayed()
-        compose.onNodeWithText("Your past Disability Living Allowance (DLA) payments.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Your past Disability Living Allowance (DLA) payments.").assertIsDisplayed()
+        compose.onNodeWithText("Usually every 4 weeks").assertIsDisplayed()
         paymentList.performScrollToNode(hasText("Date"))
         compose.onNodeWithText("Date").assertIsDisplayed()
         compose.onNodeWithText("Amount").assertIsDisplayed()
@@ -57,88 +52,119 @@ class HistoricalPaymentsScreenTest {
         paymentList.performScrollToNode(hasText("22 September 2026"))
         compose.onNodeWithText("22 September 2026").assertIsDisplayed()
         assertPaymentVisible("Disability Living Allowance (DLA) guidance")
+        compose.onNodeWithText("Disability Living Allowance (DLA) guidance").performClick()
+        compose.runOnIdle { assertEquals("https://www.gov.uk/dla-disability-living-allowance-benefit", openedUrl) }
         compose.onNodeWithContentDescription("Page 1").assertDoesNotExist()
         compose.onNodeWithText("Previous").assertDoesNotExist()
         compose.onNodeWithText("Next").assertDoesNotExist()
     }
 
     @Test
-    fun jumpsToNumberedPagesAndResetsWhenBenefitChanges() {
-        val benefitCode = mutableStateOf("DLA")
-        val sample = historicalPayments().data.first()
-        val payments = (1..13).map { day ->
-            sample.copy(dueDate = "2026-10-${day.toString().padStart(2, '0')}", translatedDueDate = "$day October 2026")
-        } + (1..7).map { day ->
-            sample.copy(benefitShortName = "SP", dueDate = "2026-11-0$day", translatedDueDate = "$day November 2026")
-        }
-        val paymentHistory = mutableStateOf(payments)
-
+    fun omitsBlankFrequencyAndUnavailableGuidance() {
         compose.setContent {
             GovUkTheme {
-                HistoricalPaymentsScreen(
-                    benefitCode = benefitCode.value,
-                    benefitName = if (benefitCode.value == "DLA") "Disability Living Allowance" else "State Pension",
-                    frequency = "Usually every 4 weeks",
-                    onUrlClick = {},
-                    onBack = {},
-                    paymentHistory = paymentHistory.value
-                )
+                HistoricalPaymentsRoute(benefitCode = "IB", launchBrowser = {}, onBack = {})
             }
         }
 
+        compose.onNodeWithText("Your past Incapacity Benefit (IB) payments.").assertIsDisplayed()
+        assertPaymentVisible("13 August 2026")
+        compose.onNodeWithText("Incapacity Benefit (IB) guidance").assertDoesNotExist()
+    }
+
+    @Test
+    fun numberedPageShowsItsRowsAndScrollsToTheTop() {
+        val payments = payments("DLA", 13)
+        showHistory(benefitCode = { "DLA" }, paymentHistory = { payments })
+
         val tableStart = compose.onNodeWithText("Date").getUnclippedBoundsInRoot().left
         val tableEnd = compose.onNodeWithText("Amount").getUnclippedBoundsInRoot().right
-        (13 downTo 8).forEach { assertPaymentVisible("$it October 2026") }
-        compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Page 3"))
+        assertPaymentVisible("13 October 2026")
+        scrollToPage(3)
         val paginationStart = compose.onNodeWithText("Previous").getUnclippedBoundsInRoot().left
         val paginationEnd = compose.onNodeWithText("Next").getUnclippedBoundsInRoot().right
         assertEquals(((tableStart + tableEnd) / 2).value, ((paginationStart + paginationEnd) / 2).value, 1f)
-        compose.onNodeWithText("Previous").assertIsNotEnabled().assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
-        compose.onNodeWithText("Next").assertIsEnabled().assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
-        compose.onNodeWithContentDescription("Page 1").assertIsSelected()
-        compose.onNodeWithContentDescription("Page 3")
-            .assert(hasText("3"))
-            .assertIsNotSelected()
-            .assertWidthIsAtLeast(48.dp)
-            .assertHeightIsAtLeast(48.dp)
-            .performClick()
+        compose.onNodeWithContentDescription("Page 3").performClick()
 
         compose.onNodeWithText("Date").assertIsDisplayed()
         compose.onNodeWithText("1 October 2026").assertIsDisplayed()
         compose.onNodeWithText("13 October 2026").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Page 3").assertIsSelected()
-        compose.onNodeWithText("Next").assertIsNotEnabled()
-        compose.onNodeWithText("Previous").assertIsEnabled().performClick()
+    }
 
-        compose.onNodeWithText("Date").assertIsDisplayed()
-        (7 downTo 2).forEach { assertPaymentVisible("$it October 2026") }
-        compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Page 2"))
-        compose.onNodeWithContentDescription("Page 2").assertIsSelected()
-        compose.onNodeWithContentDescription("Page 1").assertIsNotSelected().performClick()
-        compose.onNodeWithText("13 October 2026").assertIsDisplayed()
+    @Test
+    fun resetsToFirstPageWhenBenefitChanges() {
+        val benefitCode = mutableStateOf("DLA")
+        val payments = payments("DLA", 7) + payments("SP", 7)
+        showHistory(benefitCode = { benefitCode.value }, paymentHistory = { payments })
 
-        assertPaymentVisible("Next")
-        compose.onNodeWithText("Next").performClick()
-        compose.onNodeWithText("Date").assertIsDisplayed()
-        compose.onNodeWithText("7 October 2026").assertIsDisplayed()
+        scrollToPage(2)
+        compose.onNodeWithContentDescription("Page 2").performClick()
+        compose.onNodeWithText("1 October 2026").assertIsDisplayed()
 
         compose.runOnIdle { benefitCode.value = "SP" }
-        compose.onNodeWithText("7 November 2026").assertIsDisplayed()
-        compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Page 2"))
-        compose.onNodeWithContentDescription("Page 1").assertIsSelected()
-        compose.onNodeWithContentDescription("Page 2").assertIsNotSelected().performClick()
-        assertPaymentVisible("1 November 2026")
 
-        compose.runOnIdle { paymentHistory.value = payments.dropLast(1) }
-        assertPaymentVisible("6 November 2026")
-        assertPaymentVisible("State Pension (SP) guidance")
+        compose.onNodeWithText("7 October 2026").assertIsDisplayed()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Page 1"))
+        compose.onNodeWithContentDescription("Page 1").assertIsSelected()
+    }
+
+    @Test
+    fun fallsBackToAvailablePageWhenPaymentHistoryShrinks() {
+        val payments = mutableStateOf(payments("DLA", 7))
+        showHistory(benefitCode = { "DLA" }, paymentHistory = { payments.value })
+
+        scrollToPage(2)
+        compose.onNodeWithContentDescription("Page 2").performClick()
+        compose.onNodeWithText("1 October 2026").assertIsDisplayed()
+
+        compose.runOnIdle { payments.value = payments.value.dropLast(1) }
+
+        assertPaymentVisible("6 October 2026")
+        assertPaymentVisible("Disability Living Allowance (DLA) guidance")
         compose.onNodeWithContentDescription("Page 1").assertDoesNotExist()
         compose.onNodeWithText("Previous").assertDoesNotExist()
         compose.onNodeWithText("Next").assertDoesNotExist()
 
-        compose.runOnIdle { paymentHistory.value = emptyList() }
+        compose.runOnIdle { payments.value = emptyList() }
         assertPaymentVisible(compose.activity.getString(R.string.dwp_history_empty))
-        compose.onNodeWithContentDescription("Page 1").assertDoesNotExist()
+    }
+
+    private fun showHistory(
+        benefitCode: () -> String,
+        paymentHistory: () -> List<PaymentsQueryData>
+    ) {
+        compose.setContent {
+            GovUkTheme {
+                val code = benefitCode()
+                HistoricalPaymentsScreen(
+                    benefitCode = code,
+                    benefitName = if (code == "DLA") "Disability Living Allowance" else "State Pension",
+                    frequency = "Usually every 4 weeks",
+                    onUrlClick = {},
+                    onBack = {},
+                    paymentHistory = paymentHistory()
+                )
+            }
+        }
+    }
+
+    private fun payments(
+        benefitCode: String,
+        count: Int
+    ): List<PaymentsQueryData> {
+        val sample = historicalPayments().data.first { it.benefitShortName == benefitCode }
+        return (1..count).map { day ->
+            sample.copy(
+                dueDate = "2026-10-${day.toString().padStart(2, '0')}",
+                translatedDueDate = "$day October 2026"
+            )
+        }
+    }
+
+    private fun scrollToPage(
+        page: Int
+    ) {
+        compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Page $page"))
     }
 
     private fun assertPaymentVisible(

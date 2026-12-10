@@ -242,6 +242,7 @@ private fun BottomNavScaffold(
     val isLicenceCategoryDetailRoute = currentRoute?.startsWith(LICENCE_CATEGORY_DETAIL_ROUTE) == true
     val isVehicleDetailsRoute = currentRoute?.startsWith(VEHICLE_DETAILS_ROUTE) == true
     val isVehicleSearchResultRoute = currentRoute?.startsWith(VEHICLE_SEARCH_RESULT_ROUTE) == true
+    val isHistoricalPaymentsRoute = currentRoute == HISTORICAL_PAYMENTS_ROUTE
 
     val hideStatusBarBackground = currentRoute in TRANSPARENT_STATUS_BAR_ROUTES ||
         currentNavParentRoute in TRANSPARENT_STATUS_BAR_ROUTES ||
@@ -256,7 +257,7 @@ private fun BottomNavScaffold(
             isLicenceCategoryDetailRoute ||
             isVehicleDetailsRoute ||
             isVehicleSearchResultRoute ||
-            currentRoute == HISTORICAL_PAYMENTS_ROUTE
+            isHistoricalPaymentsRoute
         ) &&
         !isSystemInDarkTheme()
 
@@ -709,7 +710,7 @@ private fun GovUkNavHost(
                                 DwpLinkHeader(
                                     onActionClick = { navController.navigateToDwpLinkIntro() },
                                     onShowTopicContent = onShowTopicContent,
-                                    onClick = navController::navigateToHistoricalPayments,
+                                    onPaymentHistoryClick = navController::navigateToHistoricalPayments,
                                     launchBrowser = { url ->
                                         browserLauncher.launch(url) { showBrowserNotFoundAlert = true }
                                     }
@@ -741,7 +742,8 @@ private fun GovUkNavHost(
             )
 
             dwpGraph(
-                navController,
+                onPaymentHistoryClick = navController::navigateToHistoricalPayments,
+                onBack = { navController.popBackStack() },
                 onClose = { navController.popBackStack(DWP_GRAPH_ROUTE, inclusive = true) },
                 onLinkComplete = { navController.popBackStack(DWP_GRAPH_ROUTE, inclusive = true) },
                 launchBrowser = { url ->

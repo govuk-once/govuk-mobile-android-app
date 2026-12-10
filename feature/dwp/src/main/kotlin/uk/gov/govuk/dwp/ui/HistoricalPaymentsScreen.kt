@@ -1,7 +1,6 @@
 package uk.gov.govuk.dwp.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,11 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,7 +32,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -54,29 +48,40 @@ import uk.gov.govuk.design.ui.model.HeaderDismissStyle
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dwp.R
 import uk.gov.govuk.dwp.data.remote.model.PaymentsQueryData
+import uk.gov.govuk.dwp.ui.component.BenefitLinkCard
+import uk.gov.govuk.dwp.util.benefitFrequencyContentItem
 import uk.gov.govuk.dwp.util.convert
 import uk.gov.govuk.dwp.util.getBenefitLink
 import uk.gov.govuk.dwp.util.historicalPayments
-
-private const val PAGE_SIZE = 6
+import uk.gov.govuk.dwp.util.latestUpcomingPayments
+import uk.gov.govuk.dwp.util.paginatePaymentHistory
 
 @Composable
 internal fun HistoricalPaymentsRoute(
     benefitCode: String,
-    benefitName: String,
-    frequency: String,
     launchBrowser: (url: String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val paymentHistory = remember { historicalPayments().data }
+    val benefitName = remember(benefitCode, paymentHistory) {
+        val upcomingBenefit = latestUpcomingPayments().data.upcoming.data
+            .asSequence()
+            .flatMap { it.amountsPerBenefitCode }
+            .firstOrNull { it.benefitShortName == benefitCode }
+        upcomingBenefit?.benefitName
+            ?: paymentHistory.firstOrNull { it.benefitShortName == benefitCode }?.benefitName.orEmpty()
+    }
+    val frequency = remember(benefitName) { benefitFrequencyContentItem()[benefitName].orEmpty() }
     val benefitUrl = getBenefitLink(benefitCode)
 
     HistoricalPaymentsScreen(
         benefitCode = benefitCode,
         benefitName = benefitName,
         frequency = frequency,
-        onUrlClick = { launchBrowser(benefitUrl) },
+        onUrlClick = benefitUrl?.let { url -> { launchBrowser(url) } },
         onBack = onBack,
+        paymentHistory = paymentHistory,
         modifier = modifier
     )
 }
@@ -86,26 +91,27 @@ internal fun HistoricalPaymentsScreen(
     benefitCode: String,
     benefitName: String,
     frequency: String,
-    onUrlClick: () -> Unit,
+    onUrlClick: (() -> Unit)?,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-    paymentHistory: List<PaymentsQueryData> = remember { historicalPayments().data }
+    paymentHistory: List<PaymentsQueryData>,
+    modifier: Modifier = Modifier
 ) {
     val pages = remember(benefitCode, paymentHistory) {
-        paymentHistory
-            .filter { it.benefitShortName == benefitCode }
-            .sortedByDescending { it.dueDate }
-            .chunked(PAGE_SIZE)
+        paginatePaymentHistory(benefitCode, paymentHistory)
     }
 
     var pageIndex by rememberSaveable(benefitCode) { mutableIntStateOf(0) }
     val pageCount = pages.size
     val currentPageIndex = pageIndex.coerceAtMost(pages.lastIndex.coerceAtLeast(0))
     val currentPayments = pages.getOrNull(currentPageIndex).orEmpty()
+    val benefitLabel = if (benefitName.isBlank()) {
+        benefitCode
+    } else {
+        stringResource(R.string.dwp_history_benefit_label, benefitName, benefitCode)
+    }
     val listState = rememberLazyListState()
 
     LaunchedEffect(benefitCode, currentPageIndex) {
-        pageIndex = currentPageIndex
         listState.scrollToItem(0)
     }
 
@@ -120,14 +126,18 @@ internal fun HistoricalPaymentsScreen(
             modifier = Modifier.padding(bottom = GovUkTheme.spacing.medium).semantics { heading() }
         )
 
-        BodyRegularLabel(
-            text = stringResource(R.string.dwp_history_payment_type, benefitName, benefitCode, frequency),
+        Column(
             modifier = Modifier.padding(
                 bottom = 48.dp,
                 start = GovUkTheme.spacing.medium,
                 end = GovUkTheme.spacing.medium
             )
-        )
+        ) {
+            BodyRegularLabel(text = stringResource(R.string.dwp_history_payment_type, benefitLabel))
+            if (frequency.isNotBlank()) {
+                BodyRegularLabel(text = frequency)
+            }
+        }
 
         LazyColumn(
             state = listState,
@@ -150,68 +160,88 @@ internal fun HistoricalPaymentsScreen(
                         BodyRegularLabel("£${payment.awardAmount.toDouble().convert()}", textAlign = TextAlign.End)
                     }
                 }
-                item {
-                    if (pageCount > 1) {
-                        val spacing = GovUkTheme.spacing
-                        val linkColour = GovUkTheme.colourScheme.textAndIcons.link
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = spacing.medium).selectableGroup(),
-                            horizontalArrangement = Arrangement.spacedBy(spacing.small, Alignment.CenterHorizontally),
-                            verticalArrangement = Arrangement.spacedBy(spacing.small),
-                            itemVerticalAlignment = Alignment.CenterVertically
-                        ) {
-                            PaymentHistoryPageButton(
-                                text = stringResource(R.string.dwp_history_previous),
-                                enabled = currentPageIndex > 0,
-                                onClick = { pageIndex = currentPageIndex - 1 }
-                            )
-                            repeat(pageCount) { index ->
-                                val isCurrentPage = index == currentPageIndex
-                                val pageNumber = index + 1
-                                val pageLabel = stringResource(R.string.dwp_history_page, pageNumber)
-                                Box(
-                                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                                        .selectable(
-                                            selected = isCurrentPage,
-                                            role = Role.Button,
-                                            onClick = {
-                                                if (isCurrentPage) listState.requestScrollToItem(0) else pageIndex = index
-                                            }
-                                        )
-                                        .semantics { contentDescription = pageLabel },
-                                    contentAlignment = Alignment.CenterEnd
-                                ) {
-                                    if (isCurrentPage) {
-                                        BodyBoldLabel(text = pageNumber.toString(), color = linkColour)
-                                    } else {
-                                        BodyRegularLabel(text = pageNumber.toString(), color = linkColour)
-                                    }
+                if (pageCount > 1) {
+                    item {
+                        PaymentHistoryPagination(
+                            pageCount = pageCount,
+                            currentPage = currentPageIndex,
+                            onPageSelected = { index ->
+                                if (index == currentPageIndex) {
+                                    listState.requestScrollToItem(0)
+                                } else {
+                                    pageIndex = index
                                 }
                             }
-                            PaymentHistoryPageButton(
-                                text = stringResource(R.string.dwp_history_next),
-                                enabled = currentPageIndex < pages.lastIndex,
-                                onClick = { pageIndex = currentPageIndex + 1 }
-                            )
-                        }
-                    } else {
-                        Spacer(Modifier.height(24.dp))
+                        )
                     }
+                } else {
+                    item { Spacer(Modifier.height(24.dp)) }
                 }
             }
 
-            item {
-                BenefitGuidanceCard(
-                    benefitCode = benefitCode,
-                    benefitName = benefitName,
-                    onUrlClick = onUrlClick
-                )
+            if (onUrlClick != null) {
+                item {
+                    BenefitLinkCard(
+                        linkText = stringResource(R.string.dwp_history_payment_guidance, benefitLabel),
+                        containerColor = GovUkTheme.colourScheme.surfaces.chatBackground,
+                        onUrlClick = onUrlClick
+                    )
+                }
             }
 
             item {
                 Spacer(Modifier.height(24.dp))
             }
         }
+    }
+}
+
+@Composable
+internal fun PaymentHistoryPagination(
+    pageCount: Int,
+    currentPage: Int,
+    onPageSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val spacing = GovUkTheme.spacing
+    val linkColour = GovUkTheme.colourScheme.textAndIcons.link
+    FlowRow(
+        modifier = modifier.fillMaxWidth().padding(vertical = spacing.medium).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(spacing.small, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(spacing.small),
+        itemVerticalAlignment = Alignment.CenterVertically
+    ) {
+        PaymentHistoryPageButton(
+            text = stringResource(R.string.dwp_history_previous),
+            enabled = currentPage > 0,
+            onClick = { onPageSelected(currentPage - 1) }
+        )
+        repeat(pageCount) { index ->
+            val isCurrentPage = index == currentPage
+            val pageNumber = index + 1
+            val pageLabel = stringResource(R.string.dwp_history_page, pageNumber)
+            Box(
+                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    .selectable(
+                        selected = isCurrentPage,
+                        role = Role.Button,
+                        onClick = { onPageSelected(index) }
+                    )
+                    .semantics { contentDescription = pageLabel },
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                if (isCurrentPage) {
+                    BodyBoldLabel(text = pageNumber.toString(), color = linkColour)
+                } else {
+                    BodyRegularLabel(text = pageNumber.toString(), color = linkColour)
+                }
+            }
+        }
+        PaymentHistoryPageButton(
+            text = stringResource(R.string.dwp_history_next),
+            enabled = currentPage < pageCount - 1,
+            onClick = { onPageSelected(currentPage + 1) }
+        )
     }
 }
 
@@ -254,50 +284,6 @@ private fun PaymentHistoryRow(
     ListDivider()
 }
 
-@Composable
-private fun BenefitGuidanceCard(
-    benefitCode: String,
-    benefitName: String,
-    onUrlClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(GovUkTheme.numbers.cornerAndroidList),
-        colors = CardDefaults.cardColors(
-            containerColor = GovUkTheme.colourScheme.surfaces.chatBackground
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(GovUkTheme.spacing.medium)
-        ) {
-            Row(
-                verticalAlignment = Alignment.Top,
-                modifier = Modifier.clickable(
-                    onClick = onUrlClick
-                )
-            ) {
-                BodyRegularLabel(
-                    text = stringResource(R.string.dwp_history_payment_guidance, benefitName, benefitCode),
-                    modifier = Modifier.weight(1f),
-                    color = GovUkTheme.colourScheme.textAndIcons.link
-                )
-
-                Icon(
-                    painter = painterResource(
-                        uk.gov.govuk.design.R.drawable.ic_external_link
-                    ),
-                    contentDescription = stringResource(
-                        uk.gov.govuk.design.R.string.opens_in_web_browser
-                    ),
-                    tint = GovUkTheme.colourScheme.textAndIcons.link,
-                    modifier = Modifier.padding(start = GovUkTheme.spacing.large)
-                )
-            }
-        }
-    }
-}
-
 @PreviewLightDark
 @Composable
 internal fun HistoricalPaymentsScreenPreview() {
@@ -307,7 +293,8 @@ internal fun HistoricalPaymentsScreenPreview() {
             benefitName = "Personal Independence Payment",
             frequency = "Usually every 4 weeks",
             onUrlClick = {},
-            onBack = {}
+            onBack = {},
+            paymentHistory = emptyList()
         )
     }
 }

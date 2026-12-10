@@ -114,7 +114,7 @@ class FlagRepo @Inject constructor(
 
     fun isDwpLinkEnabled(): Boolean = isEnabled(
         debugEnabled = debugEnabled,
-        debugFlag = true, // Set debug release always true for benefits feature
+        debugFlag = debugFlags.isDwpLinkEnabled,
         remoteFlag = false // Set production release always off
     )
 }
