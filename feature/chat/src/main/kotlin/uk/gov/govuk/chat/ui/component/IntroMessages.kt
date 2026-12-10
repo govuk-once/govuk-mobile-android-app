@@ -24,11 +24,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -114,24 +109,11 @@ private fun Message(
     val welcomeMessage = stringResource(R.string.bot_message, botName)
 
     BodyRegularLabel(
-        text = welcomeMessage.withBold(botName),
+        text = welcomeMessage,
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = GovUkTheme.spacing.medium)
     )
-}
-
-private fun String.withBold(
-    target: String
-): AnnotatedString = buildAnnotatedString {
-    val start = this@withBold.indexOf(target)
-    if (start < 0) {
-        append(this@withBold)
-    } else {
-        append(this@withBold.substring(0, start))
-        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(target) }
-        append(this@withBold.substring(start + target.length))
-    }
 }
 
 @Composable
