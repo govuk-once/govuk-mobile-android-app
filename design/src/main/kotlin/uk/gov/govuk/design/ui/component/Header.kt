@@ -14,6 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -23,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import uk.gov.govuk.design.ui.model.HeaderActionStyle
 import uk.gov.govuk.design.ui.model.HeaderDismissStyle
 import uk.gov.govuk.design.ui.theme.GovUkTheme
@@ -58,11 +61,21 @@ fun FullScreenHeader(
     dismissStyle: HeaderDismissStyle = HeaderDismissStyle.None,
     actionStyle: HeaderActionStyle = HeaderActionStyle.None
 ) {
+    val dismissFocusRequester = remember { FocusRequester() }
+
+    LifecycleResumeEffect(Unit) {
+        if (dismissStyle is HeaderDismissStyle.DismissButton) {
+            dismissFocusRequester.requestFocus()
+        }
+        onPauseOrDispose { }
+    }
+
     Header(
         modifier = modifier,
         text = text,
         dismissStyle = dismissStyle,
-        actionStyle = actionStyle
+        actionStyle = actionStyle,
+        dismissFocusRequester = dismissFocusRequester
     )
 }
 
@@ -73,6 +86,15 @@ fun ChildPageHeader(
     dismissStyle: HeaderDismissStyle = HeaderDismissStyle.None,
     actionStyle: HeaderActionStyle = HeaderActionStyle.None
 ) {
+    val dismissFocusRequester = remember { FocusRequester() }
+
+    LifecycleResumeEffect(Unit) {
+        if (dismissStyle is HeaderDismissStyle.DismissButton) {
+            dismissFocusRequester.requestFocus()
+        }
+        onPauseOrDispose { }
+    }
+
     Header(
         modifier = modifier,
         text = text,
@@ -80,7 +102,8 @@ fun ChildPageHeader(
         actionColour = GovUkTheme.colourScheme.textAndIcons.linkHeader,
         titleColour = GovUkTheme.colourScheme.textAndIcons.header,
         dismissStyle = dismissStyle,
-        actionStyle = actionStyle
+        actionStyle = actionStyle,
+        dismissFocusRequester = dismissFocusRequester
     )
 }
 
@@ -107,7 +130,8 @@ private fun Header(
     actionColour: Color = GovUkTheme.colourScheme.textAndIcons.linkSecondary,
     titleColour: Color = GovUkTheme.colourScheme.textAndIcons.primary,
     dismissStyle: HeaderDismissStyle = HeaderDismissStyle.None,
-    actionStyle: HeaderActionStyle = HeaderActionStyle.None
+    actionStyle: HeaderActionStyle = HeaderActionStyle.None,
+    dismissFocusRequester: FocusRequester? = null
 ) {
     Column(
         modifier
@@ -131,7 +155,10 @@ private fun Header(
                         icon = dismissStyle.icon,
                         altText = stringResource(dismissStyle.altText),
                         onClick = dismissStyle.onClick,
-                        defaultContentColour = actionColour
+                        defaultContentColour = actionColour,
+                        modifier = dismissFocusRequester
+                            ?.let { Modifier.focusRequester(it) }
+                            ?: Modifier
                     )
                 }
                 when (actionStyle) {
