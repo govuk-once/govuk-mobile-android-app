@@ -160,9 +160,11 @@ private fun ExampleQuestions(
             modifier = Modifier.clearAndSetSemantics {}
         )
 
+        // Left aligned, with a gap on the right so the questions don't run to the edge
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(end = GovUkTheme.spacing.medium)
                 .semantics { isTraversalGroup = true }
         ) {
             chatExampleQuestions.forEachIndexed { index, exampleQuestion ->
