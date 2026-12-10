@@ -13,6 +13,7 @@ internal class LocalMigrationCallback(
     override fun onOpen(
         db: SupportSQLiteDatabase
     ) {
+        @Suppress("TooGenericExceptionCaught")
         try {
             runBlocking {
                 reader.read { item ->
