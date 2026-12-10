@@ -81,7 +81,10 @@ class FeedbackSurveyLinkTest {
                         onMarkdownLinkClicked = { _, _ -> },
                         onSourcesExpanded = { },
                         onExampleQuestionsViewed = { },
-                        onExampleQuestionSelected = { _, _ -> }
+                        onExampleQuestionSelected = { _, _ -> },
+                        onQuestionCopied = { },
+                        onAnswerCopied = { },
+                        onPrivacyNoticeClicked = { _, _ -> }
                     ),
                     launchBrowser = { _ -> },
                     hasConversation = true,

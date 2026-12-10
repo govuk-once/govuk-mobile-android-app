@@ -45,7 +45,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -79,6 +82,7 @@ import uk.gov.govuk.design.ui.component.Title2BoldLabel
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.govkit.accessibility.isTalkBackEnabled
 
+@Suppress("LongParameterList") // A holder for the screen's analytics callbacks
 internal class AnalyticsEvents(
     val onPageView: (String, String, String) -> Unit,
     val onNavigationActionItemClicked: (String, String) -> Unit,
@@ -87,7 +91,10 @@ internal class AnalyticsEvents(
     val onMarkdownLinkClicked: (String, String) -> Unit,
     val onSourcesExpanded: () -> Unit,
     val onExampleQuestionsViewed: () -> Unit,
-    val onExampleQuestionSelected: (String, Int) -> Unit
+    val onExampleQuestionSelected: (String, Int) -> Unit,
+    val onQuestionCopied: () -> Unit,
+    val onAnswerCopied: () -> Unit,
+    val onPrivacyNoticeClicked: (String, String) -> Unit
 )
 
 internal class UiEvents(
@@ -100,12 +107,17 @@ internal class UiEvents(
 
 @Composable
 internal fun ChatRoute(
-    onShowOnboarding: () -> Unit,
     launchBrowser: (url: String) -> Unit,
     onAuthError: () -> Unit,
+    onChatOpened: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val viewModel: ChatViewModel = hiltViewModel()
+
+    // Opening chat (from the tab bar or a deep link) hides the home chat banner
+    LaunchedEffect(Unit) {
+        onChatOpened()
+    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isAnalyticsEnabled by viewModel.isAnalyticsEnabled.collectAsStateWithLifecycle()
 
@@ -133,7 +145,6 @@ internal fun ChatRoute(
 
     uiState?.let {
         when (it) {
-            ChatUiState.Onboarding -> LaunchedEffect(Unit) { onShowOnboarding() }
             is ChatUiState.Error -> {
                 ErrorScreen(
                     canRetry = it.canRetry,
@@ -160,10 +171,15 @@ internal fun ChatRoute(
                         onExampleQuestionsViewed = { viewModel.onExampleQuestionsViewed() },
                         onExampleQuestionSelected = { question, index ->
                             viewModel.onExampleQuestionSelected(question, index)
+                        },
+                        onQuestionCopied = { viewModel.onQuestionCopied() },
+                        onAnswerCopied = { viewModel.onAnswerCopied() },
+                        onPrivacyNoticeClicked = { text, url ->
+                            viewModel.onPrivacyPolicyView(text = text, url = url)
                         }
                     ),
                     launchBrowser = launchBrowser,
-                    hasConversation = it.chatEntries.isNotEmpty(),
+                    hasConversation = it.chatEntries.isNotEmpty() || it.pendingQuestion != null,
                     uiEvents = UiEvents(
                         onQuestionUpdated = { question ->
                             viewModel.onQuestionUpdated(question)
@@ -213,11 +229,30 @@ internal fun ChatScreen(
     isImeVisible: Boolean = WindowInsets.isImeVisible
 ) {
     val listState = rememberWidthAwareLazyListState()
-    val chatEntries = uiState.chatEntries.toList()
+    // A submitted question the api hasn't accepted yet, shown immediately so the user can see
+    // it's in flight. It has no server id until the api responds, so it's displayed under a
+    // local key and never shown feedback, as feedback would send that key to analytics and the
+    // api. Once the api responds it's replaced by the real entry in chatEntries.
+    val pendingChatEntry = remember(uiState.pendingQuestion) {
+        uiState.pendingQuestion?.let { question ->
+            PENDING_QUESTION_KEY to ChatEntryModel(
+                id = PENDING_QUESTION_KEY,
+                question = question,
+                answer = "",
+                sources = emptyList(),
+                conversationId = "",
+                answerId = ""
+            )
+        }
+    }
+    val chatEntries = uiState.chatEntries.toList() + listOfNotNull(pendingChatEntry)
     val animationDelay = 500
     val coroutineScope = rememberCoroutineScope()
     var showPiiErrorDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val hapticFeedback = LocalHapticFeedback.current
+    val questionClipLabel = stringResource(R.string.clipboard_label_question)
+    val answerClipLabel = stringResource(R.string.clipboard_label_answer)
     val headerFocusRequester = remember { FocusRequester() }
 
     LaunchedEffect(uiState.isPiiError) {
@@ -266,17 +301,22 @@ internal fun ChatScreen(
                 }
 
                 item {
+                    val privacyNoticeLinkText = stringResource(R.string.privacy_notice_footer_link_text)
                     IntroMessages(
-                        hasConversation = hasConversation,
-                        question = uiState.question,
-                        isImeVisible = isImeVisible,
-                        isLoading = uiState.isLoading,
+                        isWelcomeVisible = uiState.isWelcomeVisible && chatEntries.isEmpty(),
+                        isPromptVisible = uiState.question.isEmpty() && !isImeVisible && !uiState.isLoading,
                         onExampleQuestionsViewed = analyticsEvents.onExampleQuestionsViewed,
                         onExampleQuestionClicked = { question, index ->
-                            uiEvents.onSubmit(question, true)
                             analyticsEvents.onExampleQuestionSelected(question, index)
                         },
-                        chatExampleQuestions = chatExampleQuestions
+                        chatExampleQuestions = chatExampleQuestions,
+                        onPrivacyNoticeClicked = {
+                            launchBrowser(chatUrls.privacyNotice)
+                            analyticsEvents.onPrivacyNoticeClicked(
+                                privacyNoticeLinkText,
+                                chatUrls.privacyNotice
+                            )
+                        }
                     )
                 }
 
@@ -298,15 +338,18 @@ internal fun ChatScreen(
                                 listState.animateScrollBy(128f)
                             }
                         },
-                        onCopyText = { text ->
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            val clip = ClipData.newPlainText("Markdown content", text)
-                            clipboard.setPrimaryClip(clip)
+                        onCopyQuestion = { text ->
+                            text.copyToClipboard(context, questionClipLabel, hapticFeedback)
+                            analyticsEvents.onQuestionCopied()
+                        },
+                        onCopyAnswer = { text ->
+                            text.copyToClipboard(context, answerClipLabel, hapticFeedback)
+                            analyticsEvents.onAnswerCopied()
                         }
                     )
 
                     // Feedback is part of the last answer - it scrolls when the answer scrolls
-                    if (item == chatEntries.last()) {
+                    if (item == chatEntries.last() && item.first != PENDING_QUESTION_KEY) {
                         AnimatedFeedback(
                             chatEntry = item.second,
                             animationDelay = animationDelay,
@@ -413,6 +456,7 @@ private enum class FeedbackSelection { Icons, Positive, Negative, ThankYou }
 
 private const val THANK_YOU_DELAY_MILLIS = 500L
 private const val ANIMATION_DURATION = 200
+private const val PENDING_QUESTION_KEY = "pending_question"
 
 @Composable
 private fun AnimatedFeedback(
@@ -701,6 +745,18 @@ private fun FeedbackThankYou(
     }
 }
 
+private fun String.copyToClipboard(
+    context: Context,
+    label: String,
+    hapticFeedback: HapticFeedback
+) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    val clip = ClipData.newPlainText(label, this)
+    clipboard.setPrimaryClip(clip)
+
+    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+}
+
 private fun analyticsEvents() = AnalyticsEvents(
     onPageView = { _, _, _ -> },
     onFunctionActionItemClicked = { _, _, _ -> },
@@ -709,7 +765,10 @@ private fun analyticsEvents() = AnalyticsEvents(
     onMarkdownLinkClicked = { _, _ -> },
     onSourcesExpanded = { },
     onExampleQuestionsViewed = { },
-    onExampleQuestionSelected = { _, _ -> }
+    onExampleQuestionSelected = { _, _ -> },
+    onQuestionCopied = { },
+    onAnswerCopied = { },
+    onPrivacyNoticeClicked = { _, _ -> }
 )
 
 private fun clickEvents() = UiEvents(

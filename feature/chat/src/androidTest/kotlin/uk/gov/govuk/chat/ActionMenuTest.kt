@@ -99,7 +99,10 @@ class ActionMenuTest {
                         onMarkdownLinkClicked = { _, _ -> },
                         onSourcesExpanded = { },
                         onExampleQuestionsViewed = { },
-                        onExampleQuestionSelected = { _, _ -> }
+                        onExampleQuestionSelected = { _, _ -> },
+                        onQuestionCopied = { },
+                        onAnswerCopied = { },
+                        onPrivacyNoticeClicked = { _, _ -> }
                     ),
                     launchBrowser = { _ -> },
                     hasConversation = hasConversation,

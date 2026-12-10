@@ -1,6 +1,7 @@
 package uk.gov.govuk.chat
 
 import androidx.annotation.StringRes
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHasClickAction
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
@@ -80,11 +82,7 @@ class ExampleQuestionsFocusOrderTest {
     @Test
     fun tapping_an_example_question_submits_that_question_and_no_other() {
         var submittedQuestion: String? = null
-        var submittedAsSuggestedPrompt: Boolean? = null
-        setupChatScreen(onSubmit = { question, isSuggestedPrompt ->
-            submittedQuestion = question
-            submittedAsSuggestedPrompt = isSuggestedPrompt
-        })
+        setupChatScreen(onExampleQuestionSelected = { question, _ -> submittedQuestion = question })
         waitForExampleQuestionsToAppear()
 
         val tappedQuestion = questions[1]
@@ -93,7 +91,52 @@ class ExampleQuestionsFocusOrderTest {
             .performClick()
 
         assertEquals(tappedQuestion, submittedQuestion)
-        assertEquals(true, submittedAsSuggestedPrompt)
+    }
+
+    @Test
+    fun the_privacy_notice_footer_is_shown_after_the_example_questions() {
+        setupChatScreen()
+        waitForExampleQuestionsToAppear()
+
+        val lastQuestionBottom = composeTestRule
+            .onNodeWithTag("exampleQuestion_${questions.lastIndex}", useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .boundsInRoot
+            .bottom
+        val footerTop = composeTestRule
+            .onNodeWithTag("privacyNoticeFooter")
+            .fetchSemanticsNode()
+            .boundsInRoot
+            .top
+
+        assertTrue(
+            "The privacy notice footer should be below the example questions",
+            footerTop >= lastQuestionBottom
+        )
+    }
+
+    @Test
+    fun tapping_the_privacy_notice_link_opens_the_privacy_notice_and_logs_analytics() {
+        var launchedUrl: String? = null
+        var analyticsText: String? = null
+        var analyticsUrl: String? = null
+        setupChatScreen(
+            launchBrowser = { url -> launchedUrl = url },
+            onPrivacyNoticeClicked = { text, url ->
+                analyticsText = text
+                analyticsUrl = url
+            }
+        )
+        waitForExampleQuestionsToAppear()
+
+        composeTestRule
+            .onNodeWithTag("privacyNoticeFooter")
+            .assertHasClickAction()
+            .performSemanticsAction(SemanticsActions.OnClick)
+
+        assertEquals(PRIVACY_NOTICE_URL, launchedUrl)
+        assertEquals(getString(R.string.privacy_notice_footer_link_text), analyticsText)
+        assertEquals(PRIVACY_NOTICE_URL, analyticsUrl)
     }
 
     private fun waitForExampleQuestionsToAppear() {
@@ -104,7 +147,9 @@ class ExampleQuestionsFocusOrderTest {
     }
 
     private fun setupChatScreen(
-        onSubmit: (String, Boolean) -> Unit = { _, _ -> }
+        onExampleQuestionSelected: (String, Int) -> Unit = { _, _ -> },
+        launchBrowser: (String) -> Unit = { _ -> },
+        onPrivacyNoticeClicked: (String, String) -> Unit = { _, _ -> }
     ) {
         composeTestRule.setContent {
             GovUkTheme {
@@ -118,16 +163,19 @@ class ExampleQuestionsFocusOrderTest {
                         onMarkdownLinkClicked = { _, _ -> },
                         onSourcesExpanded = { },
                         onExampleQuestionsViewed = { },
-                        onExampleQuestionSelected = { _, _ -> }
+                        onExampleQuestionSelected = onExampleQuestionSelected,
+                        onQuestionCopied = { },
+                        onAnswerCopied = { },
+                        onPrivacyNoticeClicked = onPrivacyNoticeClicked
                     ),
-                    launchBrowser = { _ -> },
+                    launchBrowser = launchBrowser,
                     hasConversation = false,
-                    chatUrls = ChatUrls("", "", ""),
+                    chatUrls = ChatUrls("", PRIVACY_NOTICE_URL, ""),
                     chatExampleQuestions = questions,
                     isImeVisible = false,
                     uiEvents = UiEvents(
                         onQuestionUpdated = { _ -> },
-                        onSubmit = onSubmit,
+                        onSubmit = { _, _ -> },
                         onClear = { },
                         onFeedbackClick = { _, _, _ -> },
                         onFeedbackGiven = { _, _, _ -> }
@@ -140,4 +188,8 @@ class ExampleQuestionsFocusOrderTest {
     private fun getString(
         @StringRes id: Int
     ): String = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
+
+    private companion object {
+        const val PRIVACY_NOTICE_URL = "https://www.gov.uk/chat-privacy-notice"
+    }
 }
