@@ -101,7 +101,8 @@ class ActionMenuTest {
                         onExampleQuestionsViewed = { },
                         onExampleQuestionSelected = { _, _ -> },
                         onQuestionCopied = { },
-                        onAnswerCopied = { }
+                        onAnswerCopied = { },
+                        onPrivacyNoticeClicked = { _, _ -> }
                     ),
                     launchBrowser = { _ -> },
                     hasConversation = hasConversation,

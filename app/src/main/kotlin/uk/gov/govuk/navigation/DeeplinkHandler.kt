@@ -68,6 +68,7 @@ internal class DeeplinkHandler @Inject constructor(
     var onDeeplinkNotFound: (() -> Unit)? = null
     var onNotificationRead: ((String) -> Unit)? = null
 
+    @Suppress("ReturnCount")
     fun handleDeeplink(
         navController: NavController
     ) {
@@ -120,6 +121,7 @@ internal class DeeplinkHandler @Inject constructor(
     }
 
     /** Intercepts /callback/{service}/auth routes */
+    @Suppress("ReturnCount")
     private fun interceptLinkedServiceCallback(
         uri: Uri,
         navController: NavController
@@ -206,28 +208,26 @@ internal class DeeplinkHandler @Inject constructor(
     ): Boolean {
         if (uri.path != "/notificationcentre/detail") return false
 
-        var handled = false
-        deepLinks[uri.path]?.let { routes ->
-            navController.navigate(HOME_GRAPH_ROUTE) {
-                popUpTo(0) { inclusive = true }
-            }
-
-            for (route in routes) {
-                var fullRoute = route
-                uri.getQueryParameter("id")?.apply {
-                    fullRoute = "$fullRoute/$this"
+        val id = uri.getQueryParameter("id")
+        if (id != null) {
+            deepLinks[uri.path]?.let { routes ->
+                navController.navigate(HOME_GRAPH_ROUTE) {
+                    popUpTo(0) { inclusive = true }
                 }
 
-                navController.navigate(fullRoute) {
-                    launchSingleTop = true
+                for (route in routes) {
+                    navController.navigate("$route/$id") {
+                        launchSingleTop = true
+                    }
+
+                    analyticsClient.deepLinkEvent(true, uri.toString())
+                    break
                 }
-
-                handled = true
-                analyticsClient.deepLinkEvent(true, uri.toString())
-
-                break
             }
+        } else {
+            analyticsClient.deepLinkEvent(false, uri.toString())
+            onDeeplinkNotFound?.invoke()
         }
-        return handled
+        return true
     }
 }

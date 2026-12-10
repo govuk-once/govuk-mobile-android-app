@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:RemoteTopicTest.kt$RemoteTopicTest$@Test fun `Given a remote topic, When mapping to topic ui, then return a topic ui`()</ID>
+    <ID>LongParameterList:AllViewModel.kt$AllViewModel$( analyticsClient: AnalyticsClient, viewModelScope: CoroutineScope, visited: Visited, section: String, text: String, url: String, selectedItemIndex: Int, itemCount: Int )</ID>
+    <ID>LongParameterList:TopicScreen.kt$( topic: TopicUi, onPageView: (String) -&gt; Unit, onBack: () -&gt; Unit, onExternalLink: (section: String, text: String, url: String, selectedItemIndex: Int, totalItemCount: Int) -&gt; Unit, onStepByStepSeeAll: (section: String, text: String) -&gt; Unit, onPopularPagesSeeAll: (section: String, text: String) -&gt; Unit, onSubtopic: (text: String, ref: String, selectedItemIndex: Int, totalItemCount: Int) -&gt; Unit, focusRequester: FocusRequester, modifier: Modifier = Modifier, headerContent: @Composable () -&gt; Unit = {} )</ID>
+    <ID>MagicNumber:TopicsWidgetViewModel.kt$TopicsWidgetViewModel$5000</ID>
+  </CurrentIssues>
+</SmellBaseline>

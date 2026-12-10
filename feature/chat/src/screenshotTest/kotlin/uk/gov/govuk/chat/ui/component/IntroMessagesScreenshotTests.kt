@@ -17,6 +17,13 @@ internal class IntroMessagesScreenshotTests {
     @PreviewTest
     @PreviewLightDark
     @Composable
+    fun WelcomeStateScreenshots() {
+        IntroMessagesPreview()
+    }
+
+    @PreviewTest
+    @PreviewLightDark
+    @Composable
     fun ExampleQuestionsScreenshots() {
         ExampleQuestionsPreview()
     }

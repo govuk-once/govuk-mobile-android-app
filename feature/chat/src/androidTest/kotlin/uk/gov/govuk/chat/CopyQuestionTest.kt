@@ -149,15 +149,16 @@ class CopyQuestionTest {
                         onExampleQuestionsViewed = { },
                         onExampleQuestionSelected = { _, _ -> },
                         onQuestionCopied = onQuestionCopied,
-                        onAnswerCopied = onAnswerCopied
+                        onAnswerCopied = onAnswerCopied,
+                        onPrivacyNoticeClicked = { _, _ -> }
                     ),
                     launchBrowser = { _ -> },
                     hasConversation = true,
-                    chatUrls = ChatUrls("", "", "", ""),
+                    chatUrls = ChatUrls("", "", ""),
                     chatExampleQuestions = emptyList(),
                     uiEvents = UiEvents(
                         onQuestionUpdated = { _ -> },
-                        onSubmit = { _ -> },
+                        onSubmit = { _, _ -> },
                         onClear = { },
                         onFeedbackClick = { _, _, _ -> },
                         onFeedbackGiven = { _, _, _ -> }

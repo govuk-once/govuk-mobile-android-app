@@ -6,15 +6,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,88 +18,90 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices.PHONE
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import kotlin.math.ceil
-import kotlin.math.floor
 import kotlinx.coroutines.delay
 import uk.gov.govuk.chat.R
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
+import uk.gov.govuk.design.ui.component.FootnoteRegularLabelTrailingLink
 import uk.gov.govuk.design.ui.component.GovUkOutlinedCard
 import uk.gov.govuk.design.ui.component.MediumVerticalSpacer
 import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
 import uk.gov.govuk.design.ui.extension.talkBackText
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 
+private const val ENTER_ANIMATION_DELAY = 1000L
+private const val ANIMATION_DURATION = 200
+
+/**
+ * The welcome state shown on a new chat: the welcome message, example questions and the
+ * data-use (privacy notice) footer. Cleared as soon as the user sends their first question.
+ *
+ * [isPromptVisible] hides just the example questions and footer, e.g. while the user is typing.
+ */
 @Composable
 internal fun IntroMessages(
-    hasConversation: Boolean,
-    question: String,
-    isImeVisible: Boolean,
-    isLoading: Boolean,
+    isWelcomeVisible: Boolean,
+    isPromptVisible: Boolean,
     onExampleQuestionsViewed: () -> Unit,
     onExampleQuestionClicked: (String, Int) -> Unit,
     chatExampleQuestions: List<String>?,
-    modifier: Modifier = Modifier
+    onPrivacyNoticeClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+    enterDelayMillis: Long = ENTER_ANIMATION_DELAY
 ) {
-    Column(
+    var hasEntered by remember { mutableStateOf(enterDelayMillis <= 0) }
+
+    LaunchedEffect(Unit) {
+        if (!hasEntered) {
+            delay(enterDelayMillis)
+            hasEntered = true
+        }
+    }
+
+    AnimatedVisibility(
+        visible = isWelcomeVisible && hasEntered,
+        enter = fadeIn(
+            animationSpec = tween(durationMillis = ANIMATION_DURATION),
+            initialAlpha = 0f
+        ) + slideInVertically(
+            animationSpec = tween(durationMillis = ANIMATION_DURATION),
+            initialOffsetY = { 16 }
+        ),
+        exit = fadeOut(animationSpec = tween(durationMillis = ANIMATION_DURATION)),
         modifier = modifier
     ) {
-        if (!hasConversation) {
-            var messageVisible by remember { mutableStateOf(false) }
+        Column {
+            Message()
 
-            val animationDelay = 1000L
-            val animationDuration = 200
-
-            LaunchedEffect(key1 = true) {
-                delay(animationDelay)
-                messageVisible = true
-            }
-
+            // The example questions and footer make way for the user's own question
             AnimatedVisibility(
-                visible = messageVisible,
-                enter =
-                fadeIn(
-                    animationSpec = tween(durationMillis = animationDuration),
-                    initialAlpha = 0f
-                ) +
-                    slideInVertically(
-                        animationSpec = tween(durationMillis = animationDuration),
-                        initialOffsetY = { 16 }
-                    )
+                visible = isPromptVisible,
+                enter = fadeIn(),
+                exit = fadeOut()
             ) {
                 Column {
-                    Message()
-                    MediumVerticalSpacer()
                     ExampleQuestions(
-                        hasConversation,
-                        question,
-                        isImeVisible,
-                        isLoading,
-                        onExampleQuestionsViewed,
-                        onExampleQuestionClicked,
-                        chatExampleQuestions
+                        isVisible = isPromptVisible,
+                        onViewed = onExampleQuestionsViewed,
+                        onClick = onExampleQuestionClicked,
+                        chatExampleQuestions = chatExampleQuestions
                     )
+                    MediumVerticalSpacer()
+                    PrivacyNoticeFooter(onClick = onPrivacyNoticeClicked)
                 }
             }
-        } else {
-            Message()
         }
     }
 }
@@ -113,104 +110,63 @@ internal fun IntroMessages(
 private fun Message(
     modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = GovUkTheme.colourScheme.surfaces.chatBotMessageBackground,
-            contentColor = GovUkTheme.colourScheme.textAndIcons.chatBotMessageText
-        ),
-        shape = RoundedCornerShape(18.dp)
-    ) {
-        val welcomeMessageEmoji = stringResource(R.string.bot_message_emoji)
-        val welcomeMessage = stringResource(id = R.string.bot_message, welcomeMessageEmoji)
+    val botName = stringResource(R.string.bot_header_text)
+    val welcomeMessage = stringResource(R.string.bot_message, botName)
 
-        Text(
-            text = welcomeMessage,
-            color = GovUkTheme.colourScheme.textAndIcons.primary,
-            style = GovUkTheme.typography.bodyRegular,
-            modifier = Modifier
-                .padding(top = GovUkTheme.spacing.medium)
-                .padding(horizontal = GovUkTheme.spacing.medium)
-                .talkBackText(welcomeMessage.replace(welcomeMessageEmoji, ""))
-        )
-
-        Text(
-            text = stringResource(R.string.bot_message_duration),
-            color = GovUkTheme.colourScheme.textAndIcons.secondary,
-            style = GovUkTheme.typography.footnoteRegular,
-            modifier = Modifier
-                .padding(GovUkTheme.spacing.medium)
-        )
-    }
+    BodyRegularLabel(
+        text = welcomeMessage,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = GovUkTheme.spacing.medium)
+    )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExampleQuestions(
-    hasConversation: Boolean,
-    question: String,
-    isImeVisible: Boolean,
-    isLoading: Boolean,
+    isVisible: Boolean,
     onViewed: () -> Unit,
     onClick: (String, Int) -> Unit,
     chatExampleQuestions: List<String>?,
     modifier: Modifier = Modifier
 ) {
-    if (!chatExampleQuestions.isNullOrEmpty() && !hasConversation) {
-        val isVisible = question.isEmpty() && !isImeVisible && !isLoading
+    if (chatExampleQuestions.isNullOrEmpty()) return
 
-        var hasBeenViewed by rememberSaveable { mutableStateOf(false) }
-        LaunchedEffect(isVisible) {
-            if (isVisible && !hasBeenViewed) {
-                onViewed()
-                hasBeenViewed = true
-            }
+    var hasBeenViewed by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(isVisible) {
+        if (isVisible && !hasBeenViewed) {
+            onViewed()
+            hasBeenViewed = true
         }
+    }
 
-        val prompt = stringResource(R.string.example_question_prompt)
+    val prompt = stringResource(R.string.example_question_prompt)
 
-        AnimatedVisibility(
-            visible = isVisible,
-            enter = fadeIn(),
-            exit = fadeOut()
+    Column(modifier = modifier.fillMaxWidth()) {
+        BodyRegularLabel(
+            text = prompt,
+            modifier = Modifier.clearAndSetSemantics {}
+        )
+
+        // Left aligned, with a gap on the right so the questions don't run to the edge
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(end = GovUkTheme.spacing.medium)
+                .semantics { isTraversalGroup = true }
         ) {
-            Column(modifier = modifier) {
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .clearAndSetSemantics {},
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    BodyRegularLabel(
-                        text = prompt,
-                        color = GovUkTheme.colourScheme.textAndIcons.secondary,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.padding(end = GovUkTheme.spacing.medium)
-                    )
-                }
-
-                Column(
+            chatExampleQuestions.forEachIndexed { index, exampleQuestion ->
+                SmallVerticalSpacer()
+                ExampleQuestion(
+                    text = exampleQuestion,
+                    prompt = prompt,
+                    onClick = { onClick(exampleQuestion, index) },
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 60.dp)
-                        .semantics { isTraversalGroup = true },
-                    horizontalAlignment = Alignment.End
-
-                ) {
-                    chatExampleQuestions.forEachIndexed { index, exampleQuestion ->
-                        SmallVerticalSpacer()
-                        ExampleQuestion(
-                            exampleQuestion,
-                            prompt,
-                            onClick = { onClick(exampleQuestion, index) },
-                            modifier = Modifier
-                                .testTag("exampleQuestion_$index")
-                                .semantics {
-                                    isTraversalGroup = true
-                                    traversalIndex = index.toFloat()
-                                }
-                        )
-                    }
-                }
+                        .testTag("exampleQuestion_$index")
+                        .semantics {
+                            isTraversalGroup = true
+                            traversalIndex = index.toFloat()
+                        }
+                )
             }
         }
     }
@@ -229,11 +185,13 @@ private fun ExampleQuestion(
         borderColour = GovUkTheme.colourScheme.strokes.chatExampleQuestionCardBorder,
         shape = RoundedCornerShape(18.dp),
         padding = GovUkTheme.spacing.medium,
-        modifier = modifier
+        modifier = modifier.fillMaxWidth()
     ) {
         ExampleQuestionText(
             text = text,
-            modifier = Modifier.talkBackText("$prompt $text")
+            modifier = Modifier
+                .fillMaxWidth()
+                .talkBackText("$prompt $text")
         )
     }
 }
@@ -244,43 +202,65 @@ private fun ExampleQuestionText(
     modifier: Modifier = Modifier
 ) {
     // don't hyphenate words and use paragraph line breaking so questions are easier to read
-    val style = GovUkTheme.typography.bodyRegular.copy(
-        hyphens = Hyphens.None,
-        lineBreak = LineBreak.Paragraph
-    )
-    val textMeasurer = rememberTextMeasurer()
-
     Text(
         text = text,
         color = GovUkTheme.colourScheme.textAndIcons.chatExampleQuestionText,
-        style = style,
-        modifier = modifier.layout { measurable, constraints ->
-            // wrapped text fills the max width, so shrink to the widest line
-            // to remove the trailing white space from the chip
-            val placeable = measurable.measure(constraints)
-            val textLayout = textMeasurer.measure(
-                text = text,
-                style = style,
-                constraints = Constraints(maxWidth = constraints.maxWidth)
-            )
-            val lines = 0 until textLayout.lineCount
-            val lineLeft = lines.minOf { textLayout.getLineLeft(it) }
-            val lineRight = lines.maxOf { textLayout.getLineRight(it) }
-            val width = ceil(lineRight - lineLeft).toInt()
-                .coerceIn(constraints.minWidth, placeable.width)
-
-            layout(width, placeable.height) {
-                placeable.place(-floor(lineLeft).toInt(), 0)
-            }
-        }
+        style = GovUkTheme.typography.bodyRegular.copy(
+            hyphens = Hyphens.None,
+            lineBreak = LineBreak.Paragraph
+        ),
+        modifier = modifier
     )
+}
+
+@Composable
+private fun PrivacyNoticeFooter(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val text = stringResource(R.string.privacy_notice_footer_text)
+    val linkText = stringResource(R.string.privacy_notice_footer_link_text)
+    val altText = "$text $linkText. ${stringResource(R.string.sources_open_in_text)}"
+
+    FootnoteRegularLabelTrailingLink(
+        text = text,
+        linkText = linkText,
+        outroText = ".",
+        onClick = onClick,
+        altText = altText,
+        isLinkUnderlined = true,
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("privacyNoticeFooter")
+    )
+}
+
+@PreviewLightDark
+@Composable
+internal fun IntroMessagesPreview() {
+    GovUkTheme {
+        IntroMessages(
+            modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.chatBackground),
+            isWelcomeVisible = true,
+            isPromptVisible = true,
+            onExampleQuestionsViewed = {},
+            onExampleQuestionClicked = { _, _ -> },
+            chatExampleQuestions = listOf(
+                "How do I renew my driving licence?",
+                "What support can I get as a carer for my partner?",
+                "What can GOV.UK Chat help me with?"
+            ),
+            onPrivacyNoticeClicked = {},
+            enterDelayMillis = 0
+        )
+    }
 }
 
 @PreviewLightDark
 @Composable
 internal fun MessagePreview() {
     GovUkTheme {
-        Message()
+        Message(modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.chatBackground))
     }
 }
 
@@ -295,14 +275,11 @@ private val previewExampleQuestions = listOf(
 private fun ExampleQuestionsPreviewContent() {
     GovUkTheme {
         ExampleQuestions(
-            hasConversation = false,
-            question = "",
-            isImeVisible = false,
-            isLoading = false,
+            isVisible = true,
             onViewed = {},
             onClick = { _, _ -> },
             chatExampleQuestions = previewExampleQuestions,
-            modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.background)
+            modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.chatBackground)
         )
     }
 }

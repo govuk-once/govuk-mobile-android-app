@@ -9,14 +9,12 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import uk.gov.govuk.analytics.AnalyticsClient
 import uk.gov.govuk.analytics.data.local.model.EcommerceEvent
 import uk.gov.govuk.chat.ChatUiState.Default
 import uk.gov.govuk.chat.ChatUiState.Error
-import uk.gov.govuk.chat.ChatUiState.Onboarding
 import uk.gov.govuk.chat.data.ChatRepo
 import uk.gov.govuk.chat.data.remote.ChatResult
 import uk.gov.govuk.chat.data.remote.ChatResult.AuthError
@@ -35,7 +33,6 @@ private const val CHAT_SUGGESTIONS_LIST_NAME = "chat suggestions"
 private const val CHAT_SUGGESTION_ITEM_CATEGORY = "chat_suggestion"
 
 internal sealed class ChatUiState {
-    data object Onboarding : ChatUiState()
     data class Error(
         val canRetry: Boolean
     ) : ChatUiState()
@@ -47,7 +44,8 @@ internal sealed class ChatUiState {
         val isPiiError: Boolean = false,
         val displayCharacterWarning: Boolean = false,
         val displayCharacterError: Boolean = false,
-        val charactersRemaining: Int = 0
+        val charactersRemaining: Int = 0,
+        val isWelcomeVisible: Boolean = true
     ) : ChatUiState()
 }
 
@@ -75,23 +73,13 @@ internal class ChatViewModel @Inject constructor(
     private var askQuestionJob: Job? = null
 
     init {
-        viewModelScope.launch {
-            if (chatRepo.isChatIntroSeen.first()) {
-                loadConversation()
-            } else {
-                _uiState.value = Onboarding
-            }
-        }
+        loadConversation()
     }
 
     fun onResume() {
         // In case the user changes their consent setting while away from Chat
         _isAnalyticsEnabled.value = analyticsClient.isAnalyticsEnabled()
-        viewModelScope.launch {
-            if (chatRepo.isChatIntroSeen.first()) {
-                loadConversation()
-            }
-        }
+        loadConversation()
     }
 
     fun onPause() {
@@ -99,7 +87,11 @@ internal class ChatViewModel @Inject constructor(
         askQuestionJob?.cancel()
         val currentState = _uiState.value
         if (currentState is Default) {
-            _uiState.value = currentState.copy(isLoading = false)
+            // A cancelled first question leaves no entries, so bring the welcome back
+            _uiState.value = currentState.copy(
+                isLoading = false,
+                isWelcomeVisible = currentState.chatEntries.isEmpty()
+            )
         }
     }
 
@@ -108,7 +100,8 @@ internal class ChatViewModel @Inject constructor(
 
         _uiState.value = when (val currentState = _uiState.value) {
             is Default -> currentState.copy(isLoading = true)
-            else -> Default(isLoading = true)
+            // Hide the welcome until we know whether there is an existing conversation
+            else -> Default(isLoading = true, isWelcomeVisible = false)
         }
 
         loadConversationJob = viewModelScope.launch {
@@ -133,7 +126,12 @@ internal class ChatViewModel @Inject constructor(
                                 )
                             }
                         }.toMap(LinkedHashMap())
-                    )
+                    ).let { state ->
+                        state.copy(
+                            isWelcomeVisible = state.chatEntries.isEmpty() &&
+                                conversation.pendingQuestion == null
+                        )
+                    }
 
                     conversation.pendingQuestion?.let { pendingQuestion ->
                         _uiState.updateDefault { it.copy(isLoading = true) }
@@ -165,13 +163,6 @@ internal class ChatViewModel @Inject constructor(
         }
     }
 
-    fun setChatIntroSeen() {
-        viewModelScope.launch {
-            chatRepo.saveChatIntroSeen()
-            _uiState.value = Default()
-        }
-    }
-
     fun onSubmit(
         question: String,
         isSuggestedPrompt: Boolean = false
@@ -183,7 +174,8 @@ internal class ChatViewModel @Inject constructor(
 
         if (!isPiiError) {
             askQuestionJob = viewModelScope.launch {
-                _uiState.updateDefault { it.copy(isLoading = true) }
+                // The welcome clears as soon as a question is sent
+                _uiState.updateDefault { it.copy(isLoading = true, isWelcomeVisible = false) }
 
                 // Show the question immediately so the user can see it's in flight.
                 // Held outside chatEntries so it never has an id that could be sent to the api
@@ -331,16 +323,6 @@ internal class ChatViewModel @Inject constructor(
         locationId = ""
     )
 
-    fun onButtonClicked(
-        text: String,
-        section: String
-    ) {
-        analyticsClient.buttonClick(
-            text = text,
-            section = section
-        )
-    }
-
     fun onMarkdownLinkClicked(
         text: String,
         url: String
@@ -373,13 +355,6 @@ internal class ChatViewModel @Inject constructor(
     }
 
     fun onPrivacyPolicyView(
-        text: String,
-        url: String
-    ) {
-        onExternalButtonClick(text, url)
-    }
-
-    fun onTermsView(
         text: String,
         url: String
     ) {
@@ -428,7 +403,11 @@ internal class ChatViewModel @Inject constructor(
         when (chatResult) {
             is Success -> onSuccess(chatResult.value)
             is ValidationError -> _uiState.updateDefault {
-                it.copy(isLoading = false, isPiiError = true)
+                it.copy(
+                    isLoading = false,
+                    isPiiError = true,
+                    isWelcomeVisible = it.chatEntries.isEmpty()
+                )
             }
             is NotFound -> _uiState.value = Error(canRetry = true)
             is AuthError -> {

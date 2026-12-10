@@ -163,6 +163,7 @@ class QualtricsAnalyticsClient @Inject constructor(
         firebaseIdentifiers.refresh()
     }
 
+    @Suppress("MagicNumber", "LongMethod")
     private fun qualtricsTheme(): QualtricsTheme {
         // In Qualtrics SDK v3, we should be able to do the following:
         //   - Remove XML color bridge and use .toArgb() directly

@@ -13,7 +13,6 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -57,7 +56,6 @@ class ChatViewModelTest {
         Dispatchers.setMain(dispatcher)
 
         // Default set up that works for most tests
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         coEvery { chatRepo.getConversation() } returns null
 
         viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
@@ -71,17 +69,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `Init emits onboarding if not seen`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(false)
-
-        viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
-
-        assertEquals(ChatUiState.Onboarding, viewModel.uiState.value)
-    }
-
-    @Test
     fun `Init does not emit conversation if there is no conversation`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         coEvery { chatRepo.getConversation() } returns null
 
         viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
@@ -98,8 +86,6 @@ class ChatViewModelTest {
 
     @Test
     fun `Load conversation emits conversation if there is a conversation`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
-
         val conversation = Conversation(
             id = "123",
             answeredQuestions =
@@ -157,7 +143,6 @@ class ChatViewModelTest {
 
     @Test
     fun `Load conversation emits error`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         coEvery { chatRepo.getConversation() } coAnswers {
             delay(100)
             ChatResult.Error()
@@ -176,7 +161,6 @@ class ChatViewModelTest {
 
     @Test
     fun `Load conversation emits retryable error`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         coEvery { chatRepo.getConversation() } coAnswers {
             delay(100)
             ChatResult.NotFound()
@@ -216,7 +200,6 @@ class ChatViewModelTest {
 
     @Test
     fun `Load conversation gets answer if there is a pending question`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         coEvery { chatRepo.getConversation() } coAnswers {
             delay(100)
             ChatResult.Success(conversation)
@@ -383,8 +366,6 @@ class ChatViewModelTest {
             delay(100)
             ChatResult.ValidationError()
         }
-
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
 
         val uiStates = mutableListOf<ChatUiState?>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
@@ -718,21 +699,6 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `setChatIntroSeen calls repo and updates uiState`() = runTest {
-        val uiStates = mutableListOf<ChatUiState?>()
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.uiState.toList(uiStates)
-        }
-
-        viewModel.setChatIntroSeen()
-        advanceUntilIdle()
-
-        coVerify(exactly = 1) { chatRepo.saveChatIntroSeen() }
-
-        assertEquals(ChatUiState.Default(), viewModel.uiState.value)
-    }
-
-    @Test
     fun `Given a page view, then log analytics`() {
         val screenClass = "screenClass"
         val screenName = "screenName"
@@ -801,7 +767,6 @@ class ChatViewModelTest {
 
     @Test
     fun `Given example questions are viewed, then log ecommerce analytics`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         val questions = listOf("Question one", "Question two", "Question three")
         every { configRepo.chatExampleQuestions } returns questions
         viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
@@ -828,7 +793,6 @@ class ChatViewModelTest {
 
     @Test
     fun `Given no example questions, when the viewed event fires, then do not log ecommerce analytics`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         every { configRepo.chatExampleQuestions } returns emptyList()
         viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
 
@@ -839,7 +803,6 @@ class ChatViewModelTest {
 
     @Test
     fun `When the user selects an example question, then log chat and select item analytics`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         val questions = listOf("Question one", "Question two", "Question three")
         every { configRepo.chatExampleQuestions } returns questions
         viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
@@ -867,25 +830,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `Given an onboarding screen button click, then log analytics`() {
-        val text = "text"
-        val section = "section"
-
-        viewModel.onButtonClicked(
-            text = text,
-            section = section
-        )
-
-        verify {
-            analyticsClient.buttonClick(
-                text = text,
-                section = section
-            )
-        }
-    }
-
-    @Test
-    fun `Given an onboarding screen markdown link click, then log analytics`() {
+    fun `Given a markdown link click, then log analytics`() {
         val text = "text"
         val url = "url"
 
@@ -942,7 +887,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `Given an onboarding screen privacy policy click, then log analytics`() {
+    fun `Given a privacy notice click, then log analytics`() {
         val text = "text"
         val url = "url"
 
@@ -961,27 +906,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `Given an onboarding screen terms click, then log analytics`() {
-        val text = "text"
-        val url = "url"
-
-        viewModel.onTermsView(
-            text = text,
-            url = url
-        )
-
-        verify {
-            analyticsClient.buttonClick(
-                text = text,
-                url = url,
-                external = true
-            )
-        }
-    }
-
-    @Test
-    fun `onResume loads conversation if chat intro seen`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
+    fun `onResume loads conversation`() = runTest {
         coEvery { chatRepo.getConversation() } returns null
 
         viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
@@ -994,22 +919,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `onResume does not load conversation if chat intro not seen`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(false)
-        coEvery { chatRepo.getConversation() } returns null
-
-        viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
-        advanceUntilIdle()
-
-        viewModel.onResume()
-        advanceUntilIdle()
-
-        coVerify(exactly = 0) { chatRepo.getConversation() }
-    }
-
-    @Test
     fun `onPause cancels loadJob`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         coEvery { chatRepo.getConversation() } coAnswers {
             delay(1000)
             ChatResult.Success(conversation)
@@ -1027,14 +937,12 @@ class ChatViewModelTest {
 
     @Test
     fun `onPause cancels askQuestionJob`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         coEvery { chatRepo.askQuestion(any()) } coAnswers {
             delay(1000)
             ChatResult.Success(question)
         }
 
         viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
-        viewModel.setChatIntroSeen()
         advanceUntilIdle()
 
         viewModel.onSubmit("Test Question", isSuggestedPrompt = false)
@@ -1048,7 +956,6 @@ class ChatViewModelTest {
 
     @Test
     fun `loadConversation does not run concurrently if already loading`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         coEvery { chatRepo.getConversation() } coAnswers {
             delay(1000)
             null
@@ -1078,7 +985,6 @@ class ChatViewModelTest {
 
     @Test
     fun `Init emits analytics enabled state`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         coEvery { chatRepo.getConversation() } returns null
         every { analyticsClient.isAnalyticsEnabled() } returns true
 
@@ -1089,7 +995,6 @@ class ChatViewModelTest {
 
     @Test
     fun `Init emits analytics disabled state`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         coEvery { chatRepo.getConversation() } returns null
         every { analyticsClient.isAnalyticsEnabled() } returns false
 
@@ -1100,7 +1005,6 @@ class ChatViewModelTest {
 
     @Test
     fun `onResume refreshes the analytics state`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         coEvery { chatRepo.getConversation() } returns null
         every { analyticsClient.isAnalyticsEnabled() } returns false
 
@@ -1267,7 +1171,6 @@ class ChatViewModelTest {
 
     @Test
     fun `Load conversation emits the feedback reaction returned with an answer`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         coEvery { chatRepo.getConversation() } returns ChatResult.Success(
             conversationWithAnswer(
                 feedback = Feedback(reaction = "negative", createdAt = "")
@@ -1283,7 +1186,6 @@ class ChatViewModelTest {
 
     @Test
     fun `Load conversation emits no feedback reaction if no feedback returned with an answer`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         coEvery { chatRepo.getConversation() } returns ChatResult.Success(
             conversationWithAnswer(feedback = null)
         )
@@ -1297,7 +1199,6 @@ class ChatViewModelTest {
 
     @Test
     fun `When feedback is given successfully, the reaction is set on the matching chat entry`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         coEvery { chatRepo.getConversation() } returns ChatResult.Success(
             conversationWithAnswer(feedback = null)
         )
@@ -1316,7 +1217,6 @@ class ChatViewModelTest {
 
     @Test
     fun `When feedback is not given successfully, the reaction is not set`() = runTest {
-        every { chatRepo.isChatIntroSeen } returns flowOf(true)
         coEvery { chatRepo.getConversation() } returns ChatResult.Success(
             conversationWithAnswer(feedback = null)
         )
@@ -1352,6 +1252,137 @@ class ChatViewModelTest {
                 conversationId = "conversationId",
                 createdAt = "",
                 message = "Question"
+            )
+        ),
+        createdAt = "",
+        pendingQuestion = null
+    )
+
+    @Test
+    fun `Init shows the welcome if there is no conversation`() = runTest {
+        coEvery { chatRepo.getConversation() } returns null
+
+        viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertTrue(uiState.isWelcomeVisible)
+    }
+
+    @Test
+    fun `Init hides the welcome while an existing conversation is loading`() = runTest {
+        coEvery { chatRepo.getConversation() } coAnswers {
+            delay(100)
+            null
+        }
+
+        viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertTrue(uiState.isLoading)
+        assertFalse(uiState.isWelcomeVisible)
+    }
+
+    @Test
+    fun `Load conversation hides the welcome if the conversation has entries`() = runTest {
+        coEvery { chatRepo.getConversation() } returns ChatResult.Success(conversationWithAnswer())
+
+        viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertFalse(uiState.isWelcomeVisible)
+    }
+
+    @Test
+    fun `Load conversation shows the welcome if the conversation has no entries`() = runTest {
+        coEvery { chatRepo.getConversation() } returns ChatResult.Success(
+            Conversation(id = "123", answeredQuestions = emptyList(), createdAt = "", pendingQuestion = null)
+        )
+
+        viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertTrue(uiState.isWelcomeVisible)
+    }
+
+    @Test
+    fun `Submit hides the welcome before the question is answered`() = runTest {
+        coEvery { chatRepo.askQuestion(any()) } coAnswers {
+            delay(100)
+            ChatResult.Success(question)
+        }
+
+        viewModel.onSubmit("First Question", isSuggestedPrompt = false)
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertTrue(uiState.chatEntries.isEmpty())
+        assertFalse(uiState.isWelcomeVisible)
+    }
+
+    @Test
+    fun `Submit with personal data keeps the welcome`() = runTest {
+        viewModel.onSubmit("test@email.com", isSuggestedPrompt = false)
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertTrue(uiState.isPiiError)
+        assertTrue(uiState.isWelcomeVisible)
+    }
+
+    @Test
+    fun `Submit validation error brings back the welcome if there are no entries`() = runTest {
+        coEvery { chatRepo.askQuestion(any()) } returns ChatResult.ValidationError()
+
+        viewModel.onSubmit("First Question", isSuggestedPrompt = false)
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertTrue(uiState.isPiiError)
+        assertTrue(uiState.isWelcomeVisible)
+    }
+
+    @Test
+    fun `onPause brings back the welcome if the first question is cancelled`() = runTest {
+        coEvery { chatRepo.askQuestion(any()) } coAnswers {
+            delay(1000)
+            ChatResult.Success(question)
+        }
+
+        viewModel.onSubmit("First Question", isSuggestedPrompt = false)
+        assertFalse((viewModel.uiState.value as ChatUiState.Default).isWelcomeVisible)
+
+        viewModel.onPause()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertFalse(uiState.isLoading)
+        assertTrue(uiState.isWelcomeVisible)
+    }
+
+    @Test
+    fun `Clear conversation shows the welcome`() = runTest {
+        coEvery { chatRepo.getConversation() } returns ChatResult.Success(conversationWithAnswer())
+        viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
+        advanceUntilIdle()
+        assertFalse((viewModel.uiState.value as ChatUiState.Default).isWelcomeVisible)
+
+        viewModel.clearConversation()
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value as ChatUiState.Default
+        assertTrue(uiState.chatEntries.isEmpty())
+        assertTrue(uiState.isWelcomeVisible)
+    }
+
+    private fun conversationWithAnswer() = Conversation(
+        id = "123",
+        answeredQuestions = listOf(
+            AnsweredQuestion(
+                "abc",
+                Answer("", "", null, null, "Answer 1", "", null),
+                "",
+                "",
+                "Question 1"
             )
         ),
         createdAt = "",

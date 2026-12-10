@@ -20,6 +20,7 @@ internal fun List<HomeWidget>?.contains(
     widget: HomeWidget
 ) = this?.contains(widget) == true
 
+@Suppress("LongMethod")
 internal fun homeWidgets(
     navController: NavHostController,
     homeWidgets: List<HomeWidget>?,

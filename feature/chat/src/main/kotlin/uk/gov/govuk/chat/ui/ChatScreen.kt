@@ -82,6 +82,7 @@ import uk.gov.govuk.design.ui.component.Title2BoldLabel
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.govkit.accessibility.isTalkBackEnabled
 
+@Suppress("LongParameterList") // A holder for the screen's analytics callbacks
 internal class AnalyticsEvents(
     val onPageView: (String, String, String) -> Unit,
     val onNavigationActionItemClicked: (String, String) -> Unit,
@@ -92,7 +93,8 @@ internal class AnalyticsEvents(
     val onExampleQuestionsViewed: () -> Unit,
     val onExampleQuestionSelected: (String, Int) -> Unit,
     val onQuestionCopied: () -> Unit,
-    val onAnswerCopied: () -> Unit
+    val onAnswerCopied: () -> Unit,
+    val onPrivacyNoticeClicked: (String, String) -> Unit
 )
 
 internal class UiEvents(
@@ -105,12 +107,17 @@ internal class UiEvents(
 
 @Composable
 internal fun ChatRoute(
-    onShowOnboarding: () -> Unit,
     launchBrowser: (url: String) -> Unit,
     onAuthError: () -> Unit,
+    onChatOpened: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val viewModel: ChatViewModel = hiltViewModel()
+
+    // Opening chat (from the tab bar or a deep link) hides the home chat banner
+    LaunchedEffect(Unit) {
+        onChatOpened()
+    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isAnalyticsEnabled by viewModel.isAnalyticsEnabled.collectAsStateWithLifecycle()
 
@@ -138,7 +145,6 @@ internal fun ChatRoute(
 
     uiState?.let {
         when (it) {
-            ChatUiState.Onboarding -> LaunchedEffect(Unit) { onShowOnboarding() }
             is ChatUiState.Error -> {
                 ErrorScreen(
                     canRetry = it.canRetry,
@@ -167,7 +173,10 @@ internal fun ChatRoute(
                             viewModel.onExampleQuestionSelected(question, index)
                         },
                         onQuestionCopied = { viewModel.onQuestionCopied() },
-                        onAnswerCopied = { viewModel.onAnswerCopied() }
+                        onAnswerCopied = { viewModel.onAnswerCopied() },
+                        onPrivacyNoticeClicked = { text, url ->
+                            viewModel.onPrivacyPolicyView(text = text, url = url)
+                        }
                     ),
                     launchBrowser = launchBrowser,
                     hasConversation = it.chatEntries.isNotEmpty() || it.pendingQuestion != null,
@@ -292,16 +301,22 @@ internal fun ChatScreen(
                 }
 
                 item {
+                    val privacyNoticeLinkText = stringResource(R.string.privacy_notice_footer_link_text)
                     IntroMessages(
-                        hasConversation = hasConversation,
-                        question = uiState.question,
-                        isImeVisible = isImeVisible,
-                        isLoading = uiState.isLoading,
+                        isWelcomeVisible = uiState.isWelcomeVisible && chatEntries.isEmpty(),
+                        isPromptVisible = uiState.question.isEmpty() && !isImeVisible && !uiState.isLoading,
                         onExampleQuestionsViewed = analyticsEvents.onExampleQuestionsViewed,
                         onExampleQuestionClicked = { question, index ->
                             analyticsEvents.onExampleQuestionSelected(question, index)
                         },
-                        chatExampleQuestions = chatExampleQuestions
+                        chatExampleQuestions = chatExampleQuestions,
+                        onPrivacyNoticeClicked = {
+                            launchBrowser(chatUrls.privacyNotice)
+                            analyticsEvents.onPrivacyNoticeClicked(
+                                privacyNoticeLinkText,
+                                chatUrls.privacyNotice
+                            )
+                        }
                     )
                 }
 
@@ -752,7 +767,8 @@ private fun analyticsEvents() = AnalyticsEvents(
     onExampleQuestionsViewed = { },
     onExampleQuestionSelected = { _, _ -> },
     onQuestionCopied = { },
-    onAnswerCopied = { }
+    onAnswerCopied = { },
+    onPrivacyNoticeClicked = { _, _ -> }
 )
 
 private fun clickEvents() = UiEvents(

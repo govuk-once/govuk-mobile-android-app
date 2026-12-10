@@ -152,6 +152,23 @@ class WidthAwareLazyListStateTest {
         }
     }
 
+    @Test
+    fun a_position_lost_when_the_list_shrinks_is_not_jumped_back_to_when_it_grows_again() {
+        scrollToHalfwayThroughItem(7)
+        rotateTo(PORTRAIT)
+        itemCount = 5
+        composeTestRule.waitForIdle()
+        resizeWindowTo(PORTRAIT_WITH_KEYBOARD)
+        val index = listState.firstVisibleItemIndex
+
+        itemCount = ITEM_COUNT
+        composeTestRule.waitForIdle()
+
+        composeTestRule.runOnIdle {
+            assertEquals(index, listState.firstVisibleItemIndex)
+        }
+    }
+
     @Composable
     private fun TestList(
         screen: DpSize
@@ -257,5 +274,6 @@ class WidthAwareLazyListStateTest {
 
         val LANDSCAPE = DpSize(360.dp, 180.dp)
         val PORTRAIT = DpSize(180.dp, 360.dp)
+        val PORTRAIT_WITH_KEYBOARD = DpSize(180.dp, 300.dp)
     }
 }

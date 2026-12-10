@@ -552,7 +552,8 @@ fun FootnoteRegularLabelTrailingLink(
     altText: String? = null,
     textColor: Color = GovUkTheme.colourScheme.textAndIcons.secondary,
     isLinkUnderlined: Boolean = false,
-    textAlign: TextAlign = TextAlign.Start
+    textAlign: TextAlign = TextAlign.Start,
+    outroText: String = ""
 ) {
     val linkColor = GovUkTheme.colourScheme.textAndIcons.linkSecondary
     val highlightColor = textColor.copy(alpha = 0.12f) // Material 3's standard ripple colour
@@ -576,6 +577,7 @@ fun FootnoteRegularLabelTrailingLink(
             linkInteractionListener = { _ -> onClick() }
         )
         withLink(link) { append(linkText) }
+        append(outroText)
     }
 
     FootnoteRegularLabel(
