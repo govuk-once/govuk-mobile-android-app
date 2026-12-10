@@ -9,6 +9,7 @@ import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.domain.LicenceDetails
 import uk.gov.govuk.dvla.domain.LicenceStatus
 import uk.gov.govuk.dvla.domain.LicenceType
+import uk.gov.govuk.dvla.domain.StatusQualifier
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState
 import uk.gov.govuk.dvla.ui.model.MenuAction
@@ -26,7 +27,6 @@ import uk.gov.govuk.dvla.util.resolveDaysUntil
 import uk.gov.govuk.dvla.util.resolveSummaryDescription
 import uk.gov.govuk.dvla.util.toSummaryDisplayFormat
 import uk.gov.govuk.govkit.browser.Urls
-import uk.gov.govuk.dvla.domain.StatusQualifier
 
 internal class LicenceSummaryMapper @Inject constructor(
     private val stringProvider: StringProvider
@@ -89,10 +89,9 @@ internal class LicenceSummaryMapper @Inject constructor(
         )
     }
 
-    private fun LicenceDetails.isDisqualifiedUntilTestPassedWithNoDate() =
-        licenceStatus == LicenceStatus.DISQUALIFIED &&
-                statusQualifier == StatusQualifier.UNTIL_TEST_PASSED &&
-                (disqualifiedUntil == null || disqualifiedUntil.isInThePast())
+    private fun LicenceDetails.isDisqualifiedUntilTestPassedWithNoDate() = licenceStatus == LicenceStatus.DISQUALIFIED &&
+        statusQualifier == StatusQualifier.UNTIL_TEST_PASSED &&
+        (disqualifiedUntil == null || disqualifiedUntil.isInThePast())
 
     internal fun notAvailableUrl(
         dvlaUrls: DvlaUrls?

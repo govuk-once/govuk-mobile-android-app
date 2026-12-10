@@ -21,7 +21,7 @@ data class DrivingLicence(
     @SerializedName("licenceStatus") val licenceStatus: LicenceStatus,
     @SerializedName("entitlements") val entitlements: List<Entitlement>?,
     @SerializedName("statusQualifier") val statusQualifier: StatusQualifier?,
-    @SerializedName("disqualifiedUntil") val disqualifiedUntil: String?,
+    @SerializedName("disqualifiedUntil") val disqualifiedUntil: String?
 )
 
 data class Entitlement(
