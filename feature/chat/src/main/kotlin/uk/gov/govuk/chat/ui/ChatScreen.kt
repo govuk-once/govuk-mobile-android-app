@@ -79,6 +79,7 @@ import uk.gov.govuk.design.ui.component.Title2BoldLabel
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.govkit.accessibility.isTalkBackEnabled
 
+@Suppress("LongParameterList")
 internal class AnalyticsEvents(
     val onPageView: (String, String, String) -> Unit,
     val onNavigationActionItemClicked: (String, String) -> Unit,
@@ -197,6 +198,7 @@ internal fun ChatRoute(
     }
 }
 
+@Suppress("MagicNumber")
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ChatScreen(
@@ -414,6 +416,7 @@ private enum class FeedbackSelection { Icons, Positive, Negative, ThankYou }
 private const val THANK_YOU_DELAY_MILLIS = 500L
 private const val ANIMATION_DURATION = 200
 
+@Suppress("CyclomaticComplexMethod")
 @Composable
 private fun AnimatedFeedback(
     chatEntry: ChatEntryModel,

@@ -204,6 +204,7 @@ private fun BlockQuoteItem(
     }
 }
 
+@Suppress("MagicNumber")
 @Composable
 private fun ListItemItem(
     listItem: MarkdownElement.ListItem,
