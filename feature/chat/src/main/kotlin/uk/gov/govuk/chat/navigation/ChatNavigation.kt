@@ -49,9 +49,7 @@ fun NavGraphBuilder.chatGraph(
                 onClick = {
                     navController.navigateToOnboardingPageTwo()
                 },
-                onCancel = {
-                    onCancelOnboarding()
-                },
+                onCancel = onCancelOnboarding,
                 modifier = modifier
                     .windowInsetsPadding(WindowInsets.statusBars)
             )
@@ -61,9 +59,7 @@ fun NavGraphBuilder.chatGraph(
                 onClick = {
                     navController.navigateToOnboardingPageThree()
                 },
-                onCancel = {
-                    onCancelOnboarding()
-                },
+                onCancel = onCancelOnboarding,
                 onBack = {
                     navController.navigateToOnboardingPageOne()
                 },
@@ -76,9 +72,7 @@ fun NavGraphBuilder.chatGraph(
                 onClick = {
                     navController.navigateToChat()
                 },
-                onCancel = {
-                    onCancelOnboarding()
-                },
+                onCancel = onCancelOnboarding,
                 onBack = {
                     navController.navigateToOnboardingPageTwo()
                 },
