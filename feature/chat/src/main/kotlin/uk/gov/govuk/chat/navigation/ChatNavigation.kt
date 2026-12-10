@@ -14,6 +14,7 @@ val chatDeepLinks = mapOf("/chat" to listOf(CHAT_ROUTE))
 fun NavGraphBuilder.chatGraph(
     launchBrowser: (url: String) -> Unit,
     onAuthError: () -> Unit,
+    onChatOpened: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     navigation(
@@ -24,6 +25,7 @@ fun NavGraphBuilder.chatGraph(
             ChatRoute(
                 launchBrowser = launchBrowser,
                 onAuthError = onAuthError,
+                onChatOpened = onChatOpened,
                 modifier = modifier
             )
         }

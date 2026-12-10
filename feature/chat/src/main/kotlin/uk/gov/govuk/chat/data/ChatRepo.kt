@@ -4,7 +4,6 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import uk.gov.govuk.chat.data.local.ChatDataStore
 import uk.gov.govuk.chat.data.remote.ChatApi
 import uk.gov.govuk.chat.data.remote.ChatResult
@@ -27,11 +26,7 @@ internal class ChatRepo @Inject constructor(
     private val authRepo: AuthRepo
 ) {
 
-    val isChatOpened: Flow<Boolean> = dataStore.isChatOpened
-
-    suspend fun saveChatOpened() {
-        dataStore.saveChatOpened()
-    }
+    suspend fun removeLegacyChatIntroSeen(): Boolean = dataStore.removeLegacyChatIntroSeen()
 
     suspend fun getConversation(): ChatResult<Conversation>? {
         val conversationId = dataStore.conversationId()

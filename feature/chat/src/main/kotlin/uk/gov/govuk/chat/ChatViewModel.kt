@@ -72,10 +72,6 @@ internal class ChatViewModel @Inject constructor(
     private var askQuestionJob: Job? = null
 
     init {
-        viewModelScope.launch {
-            // Opening chat (from the tab bar or a deep link) hides the home chat banner
-            chatRepo.saveChatOpened()
-        }
         loadConversation()
     }
 

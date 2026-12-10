@@ -8,10 +8,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Singleton
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.map
 
 @Singleton
 internal class ChatDataStore @Inject constructor(
@@ -19,20 +16,24 @@ internal class ChatDataStore @Inject constructor(
 ) {
 
     companion object {
-        // Keeps the key name from the removed onboarding flow, so users who completed
-        // onboarding are treated as having opened chat (the home chat banner stays hidden)
-        internal const val CHAT_OPENED_KEY = "chat_intro_seen"
+        // No longer used: kept only so the flag can be removed from devices
+        internal const val LEGACY_CHAT_INTRO_SEEN_KEY = "chat_intro_seen"
         internal const val CONVERSATION_ID_KEY = "conversation_id"
     }
 
-    internal val isChatOpened: Flow<Boolean> = dataStore.data
-        .map { it[booleanPreferencesKey(CHAT_OPENED_KEY)] == true }
-        .distinctUntilChanged()
-
-    internal suspend fun saveChatOpened() {
+    /**
+     * Removes the flag set by the removed chat onboarding flow, if it exists on the device.
+     *
+     * @return true if the flag was set, i.e. the user had completed the old onboarding
+     */
+    internal suspend fun removeLegacyChatIntroSeen(): Boolean {
+        var wasSet = false
         dataStore.edit { preferences ->
-            preferences[booleanPreferencesKey(CHAT_OPENED_KEY)] = true
+            val key = booleanPreferencesKey(LEGACY_CHAT_INTRO_SEEN_KEY)
+            wasSet = preferences[key] == true
+            preferences.remove(key)
         }
+        return wasSet
     }
 
     internal suspend fun conversationId(): String? = dataStore.data.firstOrNull()?.get(stringPreferencesKey(CONVERSATION_ID_KEY))

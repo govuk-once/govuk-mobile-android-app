@@ -104,9 +104,15 @@ internal class UiEvents(
 internal fun ChatRoute(
     launchBrowser: (url: String) -> Unit,
     onAuthError: () -> Unit,
+    onChatOpened: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val viewModel: ChatViewModel = hiltViewModel()
+
+    // Opening chat (from the tab bar or a deep link) hides the home chat banner
+    LaunchedEffect(Unit) {
+        onChatOpened()
+    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isAnalyticsEnabled by viewModel.isAnalyticsEnabled.collectAsStateWithLifecycle()
 

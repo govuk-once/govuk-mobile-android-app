@@ -183,11 +183,13 @@ class ChatRepoTest {
     }
 
     @Test
-    fun `Save chat opened delegates to the data store`() = runTest {
-        chatRepo.saveChatOpened()
+    fun `Remove legacy chat intro seen delegates to the data store`() = runTest {
+        coEvery { dataStore.removeLegacyChatIntroSeen() } returns true
+
+        assertTrue(chatRepo.removeLegacyChatIntroSeen())
 
         coVerify {
-            dataStore.saveChatOpened()
+            dataStore.removeLegacyChatIntroSeen()
         }
     }
 

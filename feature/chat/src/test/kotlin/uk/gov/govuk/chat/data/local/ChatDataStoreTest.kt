@@ -3,6 +3,8 @@ package uk.gov.govuk.chat.data.local
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
 import java.io.File
 import kotlin.io.path.createTempDirectory
 import kotlinx.coroutines.flow.first
@@ -59,27 +61,44 @@ class ChatDataStoreTest {
     }
 
     @Test
-    fun `isChatOpened flow emits false when data store is empty`() = runTest {
-        assertFalse(chatDataStore.isChatOpened.first())
+    fun `Remove legacy chat intro seen returns false if the flag is not on the device`() = runTest {
+        assertFalse(chatDataStore.removeLegacyChatIntroSeen())
     }
 
     @Test
-    fun `isChatOpened flow emits true after saveChatOpened`() = runTest {
-        chatDataStore.saveChatOpened()
-        assertTrue(chatDataStore.isChatOpened.first())
+    fun `Remove legacy chat intro seen removes the flag and returns true if it was set`() = runTest {
+        setLegacyChatIntroSeen()
+
+        assertTrue(chatDataStore.removeLegacyChatIntroSeen())
+        assertNull(dataStore.data.first()[legacyChatIntroSeenKey])
+        assertFalse(chatDataStore.removeLegacyChatIntroSeen())
+    }
+
+    @Test
+    fun `Remove legacy chat intro seen keeps the conversation id`() = runTest {
+        chatDataStore.saveConversationId("123")
+        setLegacyChatIntroSeen()
+
+        chatDataStore.removeLegacyChatIntroSeen()
+
+        assertEquals("123", chatDataStore.conversationId())
     }
 
     @Test
     fun `Clears everything`() = runTest {
         chatDataStore.saveConversationId("123")
-        chatDataStore.saveChatOpened()
-
-        assertEquals("123", chatDataStore.conversationId())
-        assertTrue(chatDataStore.isChatOpened.first())
+        setLegacyChatIntroSeen()
 
         chatDataStore.clear()
 
         assertNull(chatDataStore.conversationId())
-        assertFalse(chatDataStore.isChatOpened.first())
+        assertNull(dataStore.data.first()[legacyChatIntroSeenKey])
+    }
+
+    private val legacyChatIntroSeenKey =
+        booleanPreferencesKey(ChatDataStore.LEGACY_CHAT_INTRO_SEEN_KEY)
+
+    private suspend fun setLegacyChatIntroSeen() {
+        dataStore.edit { it[legacyChatIntroSeenKey] = true }
     }
 }

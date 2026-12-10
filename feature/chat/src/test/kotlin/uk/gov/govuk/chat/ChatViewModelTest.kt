@@ -1065,14 +1065,6 @@ class ChatViewModelTest {
     )
 
     @Test
-    fun `Init saves chat opened so the home chat banner is hidden`() = runTest {
-        viewModel = ChatViewModel(chatRepo, authRepo, analyticsClient, configRepo)
-        advanceUntilIdle()
-
-        coVerify(exactly = 1) { chatRepo.saveChatOpened() }
-    }
-
-    @Test
     fun `Init shows the welcome if there is no conversation`() = runTest {
         coEvery { chatRepo.getConversation() } returns null
 
