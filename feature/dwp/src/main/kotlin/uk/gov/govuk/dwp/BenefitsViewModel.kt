@@ -19,6 +19,7 @@ constructor(
 
     init {
         viewModelScope.launch {
+            @Suppress("MagicNumber")
             val bytes = ByteArray(32)
             SecureRandom().nextBytes(bytes)
             val guid = bytes.toHexString()

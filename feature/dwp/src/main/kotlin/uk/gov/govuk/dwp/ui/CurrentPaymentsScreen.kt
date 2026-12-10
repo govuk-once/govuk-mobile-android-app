@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package uk.gov.govuk.dwp.ui
 
 import androidx.compose.foundation.background
