@@ -9,7 +9,7 @@ internal class DefaultChatFeature @Inject constructor(
     private val chatRepo: ChatRepo
 ) : ChatFeature {
 
-    override val shouldDisplayChatBanner: Flow<Boolean> = chatRepo.isChatIntroSeen.map { !it }
+    override val shouldDisplayChatBanner: Flow<Boolean> = chatRepo.isChatOpened.map { !it }
 
     override suspend fun clear() {
         chatRepo.clear()

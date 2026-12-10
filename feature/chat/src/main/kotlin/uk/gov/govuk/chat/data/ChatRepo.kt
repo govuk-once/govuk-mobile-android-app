@@ -27,10 +27,10 @@ internal class ChatRepo @Inject constructor(
     private val authRepo: AuthRepo
 ) {
 
-    val isChatIntroSeen: Flow<Boolean> = dataStore.isChatIntroSeen
+    val isChatOpened: Flow<Boolean> = dataStore.isChatOpened
 
-    suspend fun saveChatIntroSeen() {
-        dataStore.saveChatIntroSeen()
+    suspend fun saveChatOpened() {
+        dataStore.saveChatOpened()
     }
 
     suspend fun getConversation(): ChatResult<Conversation>? {

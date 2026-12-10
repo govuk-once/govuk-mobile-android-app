@@ -183,11 +183,11 @@ class ChatRepoTest {
     }
 
     @Test
-    fun `Save chat intro seen delegates to the data store`() = runTest {
-        chatRepo.saveChatIntroSeen()
+    fun `Save chat opened delegates to the data store`() = runTest {
+        chatRepo.saveChatOpened()
 
         coVerify {
-            dataStore.saveChatIntroSeen()
+            dataStore.saveChatOpened()
         }
     }
 

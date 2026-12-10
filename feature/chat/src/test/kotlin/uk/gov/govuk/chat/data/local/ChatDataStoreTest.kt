@@ -59,27 +59,27 @@ class ChatDataStoreTest {
     }
 
     @Test
-    fun `isChatIntroSeen flow emits false when data store is empty`() = runTest {
-        assertFalse(chatDataStore.isChatIntroSeen.first())
+    fun `isChatOpened flow emits false when data store is empty`() = runTest {
+        assertFalse(chatDataStore.isChatOpened.first())
     }
 
     @Test
-    fun `isChatIntroSeen flow emits true after saveChatIntroSeen`() = runTest {
-        chatDataStore.saveChatIntroSeen()
-        assertTrue(chatDataStore.isChatIntroSeen.first())
+    fun `isChatOpened flow emits true after saveChatOpened`() = runTest {
+        chatDataStore.saveChatOpened()
+        assertTrue(chatDataStore.isChatOpened.first())
     }
 
     @Test
     fun `Clears everything`() = runTest {
         chatDataStore.saveConversationId("123")
-        chatDataStore.saveChatIntroSeen()
+        chatDataStore.saveChatOpened()
 
         assertEquals("123", chatDataStore.conversationId())
-        assertTrue(chatDataStore.isChatIntroSeen.first())
+        assertTrue(chatDataStore.isChatOpened.first())
 
         chatDataStore.clear()
 
         assertNull(chatDataStore.conversationId())
-        assertFalse(chatDataStore.isChatIntroSeen.first())
+        assertFalse(chatDataStore.isChatOpened.first())
     }
 }

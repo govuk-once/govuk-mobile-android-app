@@ -79,6 +79,7 @@ import uk.gov.govuk.design.ui.component.Title2BoldLabel
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.govkit.accessibility.isTalkBackEnabled
 
+@Suppress("LongParameterList") // A holder for the screen's analytics callbacks
 internal class AnalyticsEvents(
     val onPageView: (String, String, String) -> Unit,
     val onNavigationActionItemClicked: (String, String) -> Unit,
@@ -87,7 +88,8 @@ internal class AnalyticsEvents(
     val onMarkdownLinkClicked: (String, String) -> Unit,
     val onSourcesExpanded: () -> Unit,
     val onExampleQuestionsViewed: () -> Unit,
-    val onExampleQuestionSelected: (String, Int) -> Unit
+    val onExampleQuestionSelected: (String, Int) -> Unit,
+    val onPrivacyNoticeClicked: (String, String) -> Unit
 )
 
 internal class UiEvents(
@@ -100,7 +102,6 @@ internal class UiEvents(
 
 @Composable
 internal fun ChatRoute(
-    onShowOnboarding: () -> Unit,
     launchBrowser: (url: String) -> Unit,
     onAuthError: () -> Unit,
     modifier: Modifier = Modifier
@@ -133,7 +134,6 @@ internal fun ChatRoute(
 
     uiState?.let {
         when (it) {
-            ChatUiState.Onboarding -> LaunchedEffect(Unit) { onShowOnboarding() }
             is ChatUiState.Error -> {
                 ErrorScreen(
                     canRetry = it.canRetry,
@@ -160,6 +160,9 @@ internal fun ChatRoute(
                         onExampleQuestionsViewed = { viewModel.onExampleQuestionsViewed() },
                         onExampleQuestionSelected = { question, index ->
                             viewModel.onExampleQuestionSelected(question, index)
+                        },
+                        onPrivacyNoticeClicked = { text, url ->
+                            viewModel.onPrivacyPolicyView(text = text, url = url)
                         }
                     ),
                     launchBrowser = launchBrowser,
@@ -266,17 +269,23 @@ internal fun ChatScreen(
                 }
 
                 item {
+                    val privacyNoticeLinkText = stringResource(R.string.privacy_notice_footer_link_text)
                     IntroMessages(
-                        hasConversation = hasConversation,
-                        question = uiState.question,
-                        isImeVisible = isImeVisible,
-                        isLoading = uiState.isLoading,
+                        isWelcomeVisible = uiState.isWelcomeVisible && chatEntries.isEmpty(),
+                        isPromptVisible = uiState.question.isEmpty() && !isImeVisible && !uiState.isLoading,
                         onExampleQuestionsViewed = analyticsEvents.onExampleQuestionsViewed,
                         onExampleQuestionClicked = { question, index ->
                             uiEvents.onSubmit(question, true)
                             analyticsEvents.onExampleQuestionSelected(question, index)
                         },
-                        chatExampleQuestions = chatExampleQuestions
+                        chatExampleQuestions = chatExampleQuestions,
+                        onPrivacyNoticeClicked = {
+                            launchBrowser(chatUrls.privacyNotice)
+                            analyticsEvents.onPrivacyNoticeClicked(
+                                privacyNoticeLinkText,
+                                chatUrls.privacyNotice
+                            )
+                        }
                     )
                 }
 
@@ -709,7 +718,8 @@ private fun analyticsEvents() = AnalyticsEvents(
     onMarkdownLinkClicked = { _, _ -> },
     onSourcesExpanded = { },
     onExampleQuestionsViewed = { },
-    onExampleQuestionSelected = { _, _ -> }
+    onExampleQuestionSelected = { _, _ -> },
+    onPrivacyNoticeClicked = { _, _ -> }
 )
 
 private fun clickEvents() = UiEvents(

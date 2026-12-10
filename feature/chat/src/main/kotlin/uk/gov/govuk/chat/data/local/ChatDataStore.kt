@@ -19,17 +19,19 @@ internal class ChatDataStore @Inject constructor(
 ) {
 
     companion object {
-        internal const val CHAT_INTRO_SEEN_KEY = "chat_intro_seen"
+        // Keeps the key name from the removed onboarding flow, so users who completed
+        // onboarding are treated as having opened chat (the home chat banner stays hidden)
+        internal const val CHAT_OPENED_KEY = "chat_intro_seen"
         internal const val CONVERSATION_ID_KEY = "conversation_id"
     }
 
-    internal val isChatIntroSeen: Flow<Boolean> = dataStore.data
-        .map { it[booleanPreferencesKey(CHAT_INTRO_SEEN_KEY)] == true }
+    internal val isChatOpened: Flow<Boolean> = dataStore.data
+        .map { it[booleanPreferencesKey(CHAT_OPENED_KEY)] == true }
         .distinctUntilChanged()
 
-    internal suspend fun saveChatIntroSeen() {
+    internal suspend fun saveChatOpened() {
         dataStore.edit { preferences ->
-            preferences[booleanPreferencesKey(CHAT_INTRO_SEEN_KEY)] = true
+            preferences[booleanPreferencesKey(CHAT_OPENED_KEY)] = true
         }
     }
 
