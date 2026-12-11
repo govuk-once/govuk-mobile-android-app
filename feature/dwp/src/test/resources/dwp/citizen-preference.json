@@ -1,0 +1,10 @@
+{
+  "data": {
+    "mobileNumbers": [],
+    "landlinesNumber": ["TEST-LANDLINE"],
+    "emailAddresses": ["sample@example.invalid"],
+    "correspondenceIsResidential": false,
+    "correspondenceAddresses": ["Example House"],
+    "reasonableAdjustments": []
+  }
+}

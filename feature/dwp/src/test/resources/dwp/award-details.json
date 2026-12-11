@@ -1,0 +1,58 @@
+{
+  "data": {
+    "ame_last_issued": {
+      "status": "success",
+      "statusCode": "200",
+      "data": [{
+        "status": "ISS",
+        "statusCode": 1,
+        "statusDescription": "Issued",
+        "amountsPerBenefitCode": [{
+          "benefitShortName": "AA",
+          "benefitName": "Attendance Allowance",
+          "amount": 125.5,
+          "benefitCode": 100
+        }],
+        "issueDate": "2025-01-01",
+        "dueDate": "2025-01-02",
+        "netAmount": 125.5,
+        "deductionValue": 0,
+        "amount": 125.5,
+        "benefitCodes": [100],
+        "translatedDueDate": "2 January 2025"
+      }]
+    },
+    "ame_upcoming": { "status": "success", "statusCode": "200", "data": [] },
+    "sas_award_details": {
+      "status": "success",
+      "statusCode": "200",
+      "data": [{
+        "AA": {
+          "status": "success",
+          "statusCode": 200,
+          "data": {
+            "award_name": "Attendance Allowance",
+            "award_start_date": "2025-01-01",
+            "payment_frequency": 4,
+            "award_amount_breakdown": [{
+              "name": "care",
+              "amount": 125.5,
+              "rate": "high",
+              "startDate": "2025-01-01"
+            }]
+          }
+        },
+        "ESA": { "status": "failure", "statusCode": 404, "message": "No award found" },
+        "DLA": { "status": "failure", "statusCode": 404, "message": "No award found" },
+        "PIP": { "status": "failure", "statusCode": 404, "message": "No award found" },
+        "SP": { "status": "failure", "statusCode": 404, "message": "No award found" },
+        "IS": { "status": "failure", "statusCode": 404, "message": "No award found" },
+        "JSA": { "status": "failure", "statusCode": 404, "message": "No award found" },
+        "PC": { "status": "failure", "statusCode": 404, "message": "No award found" },
+        "IB": { "status": "failure", "statusCode": 404, "message": "No award found" },
+        "SDA": { "status": "failure", "statusCode": 404, "message": "No award found" },
+        "CA": { "status": "failure", "statusCode": 404, "message": "No award found" }
+      }]
+    }
+  }
+}

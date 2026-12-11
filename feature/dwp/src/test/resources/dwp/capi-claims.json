@@ -1,0 +1,27 @@
+{
+  "data": [{
+    "claim_start_date": "2025-01-01",
+    "claim_end_date": "2025-12-31",
+    "entitlementStartDate": "2025-01-02",
+    "periodicity": "Monthly",
+    "benefitType": "Example Benefit",
+    "claim_status": "Active",
+    "awards": [{
+      "award_start_date": "2025-01-02",
+      "award_end_date": "2025-12-31",
+      "award_status": "Active",
+      "award_amount": 125.5,
+      "is_joint_claim": true,
+      "award_Type": "Standard",
+      "award_totalEntitlementAmount": 125.5,
+      "awardComponents": [{
+        "type": "Base",
+        "componentRate": "Standard",
+        "componentRateType": "Monthly",
+        "componentAwardAmount": 125.5,
+        "componentBenefitType": "Example Benefit",
+        "jointClaimant": { "id": "TEST-CLAIMANT", "type": "Partner" }
+      }]
+    }]
+  }]
+}

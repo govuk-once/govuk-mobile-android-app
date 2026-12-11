@@ -35,7 +35,7 @@ class BenefitsViewModelTest {
         advanceUntilIdle()
 
         coVerify(exactly = 1) {
-            benefitsRepo.getCoreBio(any())
+            benefitsRepo.getCoreBio()
         }
     }
 
@@ -45,7 +45,7 @@ class BenefitsViewModelTest {
         advanceUntilIdle()
 
         coVerify(exactly = 1) {
-            benefitsRepo.getAwardDetails(any())
+            benefitsRepo.getAwardDetails()
         }
     }
 
@@ -55,7 +55,7 @@ class BenefitsViewModelTest {
         advanceUntilIdle()
 
         coVerify(exactly = 1) {
-            benefitsRepo.getPaymentsQuery(any())
+            benefitsRepo.getPaymentsQuery()
         }
     }
 }

@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import java.time.LocalDate
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
 import uk.gov.govuk.design.ui.component.ListDivider
@@ -53,6 +54,7 @@ import uk.gov.govuk.design.ui.component.Title1BoldLabel
 import uk.gov.govuk.design.ui.component.Title3BoldLabel
 import uk.gov.govuk.design.ui.component.Title3RegularLabel
 import uk.gov.govuk.design.ui.theme.GovUkTheme
+import uk.gov.govuk.dwp.BenefitsViewModel
 import uk.gov.govuk.dwp.R
 import uk.gov.govuk.dwp.util.benefitFrequencyContentItem
 import uk.gov.govuk.dwp.util.convert
@@ -72,6 +74,8 @@ internal fun CurrentPaymentsRoute(
 internal fun CurrentPaymentsScreen(
     modifier: Modifier = Modifier
 ) {
+
+
     Box(
         modifier.fillMaxSize()
             .background(GovUkTheme.colourScheme.surfaces.chatBackground)
@@ -94,6 +98,7 @@ internal fun CurrentPaymentsScreen(
                         onTabSelected = { selectedTab = it }
                     )
                 }
+
 
                 val latestUpcomingPayments = latestUpcomingPayments().data.upcoming
                 val benefitFrequency = benefitFrequencyContentItem()

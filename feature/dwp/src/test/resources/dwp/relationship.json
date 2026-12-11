@@ -1,0 +1,15 @@
+{
+  "data": {
+    "pab": [],
+    "partner": [{
+      "firstName": "Sample",
+      "middleName": "",
+      "lastName": "Person",
+      "dob": "2000-01-01",
+      "relationshipType": "PARTNER",
+      "relationshipTypeName": "Partner",
+      "guid": "TEST-RELATION"
+    }],
+    "care": []
+  }
+}

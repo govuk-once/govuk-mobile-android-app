@@ -19,8 +19,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
 
-        buildConfigField("String", "PAYMENTS_BASE_URL", "\"http://payment.localhost:8080/\"")
-        buildConfigField("String", "PERSONAL_BASE_URL", "\"http://personal.localhost:8080/\"")
+        buildConfigField("String", "PAYMENTS_BASE_URL", "\"https://staging.bl.once.service.gov.uk/app/dwp/v1/payment-data-aggregator/\"")
+        buildConfigField("String", "PERSONAL_BASE_URL", "\"https://staging.bl.once.service.gov.uk/app/dwp/v1/personal-data-aggregator/\"")
         buildConfigField("String", "DWP_AUTH_URL", "\"http://dwp-auth.localhost\"")
     }
 
@@ -77,6 +77,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
+    testImplementation(libs.mockwebserver)
     testImplementation(libs.coroutine.test)
 
     androidTestImplementation(libs.androidx.junit)

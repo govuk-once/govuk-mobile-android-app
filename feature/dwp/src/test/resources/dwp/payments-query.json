@@ -1,0 +1,11 @@
+{
+  "data": [{
+    "benefitShortName": "AA",
+    "benefitName": "Attendance Allowance",
+    "awardAmount": "12550",
+    "deductionAmount": "100",
+    "amount": "12450",
+    "status": "Issued",
+    "dueDate": "2025-01-02"
+  }]
+}

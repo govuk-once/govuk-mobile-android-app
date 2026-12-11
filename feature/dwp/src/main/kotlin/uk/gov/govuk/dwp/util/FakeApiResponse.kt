@@ -250,123 +250,129 @@ fun latestUpcomingPayments(): AwardDetailsResponse {
                     ]
                 },
                 "sas_award_details": {
-                    "AA": {
-                        "statusCode": 200,
-                        "status": "success",
-                        "data": {
-                            "award_name": "attendance_allowance",
-                            "award_start_date": "1995-01-09",
-                            "payment_frequency": null,
-                            "award_amount_breakdown": [
-                                {
-                                    "name": "care",
-                                    "amount": 250,
-                                    "rate": "high",
-                                    "startDate": "2018-01-01"
+                    "status": "success",
+                    "statusCode": "200",
+                    "data": [
+                        {
+                            "AA": {
+                                "statusCode": 200,
+                                "status": "success",
+                                "data": {
+                                    "award_name": "attendance_allowance",
+                                    "award_start_date": "1995-01-09",
+                                    "payment_frequency": null,
+                                    "award_amount_breakdown": [
+                                        {
+                                            "name": "care",
+                                            "amount": 250,
+                                            "rate": "high",
+                                            "startDate": "2018-01-01"
+                                        }
+                                    ],
+                                    "deduction_amount_breakdown": null
                                 }
-                            ],
-                            "deduction_amount_breakdown": null
-                        }
-                    },
-                    "DLA": {
-                        "statusCode": 200,
-                        "status": "success",
-                        "data": {
-                            "award_name": "disability_living_allowance",
-                            "award_start_date": "2000-09-28",
-                            "award_end_date": null,
-                            "award_type": null,
-                            "payment_frequency": null,
-                            "award_amount": null,
-                            "deduction_amount": null,
-                            "award_amount_breakdown": [
-                                {
-                                    "name": "mobility",
-                                    "amount": 990,
-                                    "rate": "high",
-                                    "startDate": "2000-09-28",
-                                    "endDate": null
-                                },
-                                {
-                                    "name": "care",
-                                    "amount": 990,
-                                    "rate": "medium",
-                                    "startDate": "2000-09-28",
-                                    "endDate": "2026-09-01"
+                            },
+                            "DLA": {
+                                "statusCode": 200,
+                                "status": "success",
+                                "data": {
+                                    "award_name": "disability_living_allowance",
+                                    "award_start_date": "2000-09-28",
+                                    "award_end_date": null,
+                                    "award_type": null,
+                                    "payment_frequency": null,
+                                    "award_amount": null,
+                                    "deduction_amount": null,
+                                    "award_amount_breakdown": [
+                                        {
+                                            "name": "mobility",
+                                            "amount": 990,
+                                            "rate": "high",
+                                            "startDate": "2000-09-28",
+                                            "endDate": null
+                                        },
+                                        {
+                                            "name": "care",
+                                            "amount": 990,
+                                            "rate": "medium",
+                                            "startDate": "2000-09-28",
+                                            "endDate": "2026-09-01"
+                                        }
+                                    ],
+                                    "deduction_amount_breakdown": null
                                 }
-                            ],
-                            "deduction_amount_breakdown": null
-                        }
-                    },
-                    "ESA": {
-                        "statusCode": 404,
-                        "status": "failure",
-                        "message": "Request failed with status code 404"
-                    },
-                    "PIP": {
-                        "statusCode": 200,
-                        "status": "success",
-                        "data": {
-                            "award_name": "personal_independence_payment",
-                            "award_start_date": "0000-00-00 [yyyy-mm-dd].",
-                            "award_end_date": "0000-00-00 [yyyy-mm-dd].",
-                            "award_type": "other",
-                            "payment_frequency": null,
-                            "award_amount": 2000,
-                            "deduction_amount": 0.5,
-                            "award_amount_breakdown": [
-                                {
-                                    "name": "mobility",
-                                    "amount": 1999.5,
-                                    "rate": "standard",
-                                    "startDate": "2020-05-02",
-                                    "endDate": "2029-12-02"
-                                },
-                                {
-                                    "name": "daily_living",
-                                    "amount": 1999.5,
-                                    "rate": "enhanced",
-                                    "startDate": "2019-06-06"
+                            },
+                            "ESA": {
+                                "statusCode": 404,
+                                "status": "failure",
+                                "message": "Request failed with status code 404"
+                            },
+                            "PIP": {
+                                "statusCode": 200,
+                                "status": "success",
+                                "data": {
+                                    "award_name": "personal_independence_payment",
+                                    "award_start_date": "0000-00-00 [yyyy-mm-dd].",
+                                    "award_end_date": "0000-00-00 [yyyy-mm-dd].",
+                                    "award_type": "other",
+                                    "payment_frequency": null,
+                                    "award_amount": 2000,
+                                    "deduction_amount": 0.5,
+                                    "award_amount_breakdown": [
+                                        {
+                                            "name": "mobility",
+                                            "amount": 1999.5,
+                                            "rate": "standard",
+                                            "startDate": "2020-05-02",
+                                            "endDate": "2029-12-02"
+                                        },
+                                        {
+                                            "name": "daily_living",
+                                            "amount": 1999.5,
+                                            "rate": "enhanced",
+                                            "startDate": "2019-06-06"
+                                        }
+                                    ],
+                                    "deduction_amount_breakdown": null
                                 }
-                            ],
-                            "deduction_amount_breakdown": null
+                            },
+                            "SP": {
+                                "statusCode": 500,
+                                "status": "failure",
+                                "message": "Invalid URL"
+                            },
+                            "IS": {
+                                "statusCode": 500,
+                                "status": "failure",
+                                "message": "Invalid URL"
+                            },
+                            "JSA": {
+                                "statusCode": 404,
+                                "status": "failure",
+                                "message": "Request failed with status code 404"
+                            },
+                            "PC": {
+                                "statusCode": 500,
+                                "status": "failure",
+                                "message": "Invalid URL"
+                            },
+                            "IB": {
+                                "statusCode": 500,
+                                "status": "failure",
+                                "message": "Invalid URL"
+                            },
+                            "SDA": {
+                                "statusCode": 500,
+                                "status": "failure",
+                                "message": "Invalid URL"
+                            },
+                            "CA": {
+                                "statusCode": 500,
+                                "status": "failure",
+                                "message": "Invalid URL"
+                            }
                         }
-                    },
-                    "SP": {
-                        "statusCode": 500,
-                        "status": "failure",
-                        "message": "Invalid URL"
-                    },
-                    "IS": {
-                        "statusCode": 500,
-                        "status": "failure",
-                        "message": "Invalid URL"
-                    },
-                    "JSA": {
-                        "statusCode": 404,
-                        "status": "failure",
-                        "message": "Request failed with status code 404"
-                    },
-                    "PC": {
-                        "statusCode": 500,
-                        "status": "failure",
-                        "message": "Invalid URL"
-                    },
-                    "IB": {
-                        "statusCode": 500,
-                        "status": "failure",
-                        "message": "Invalid URL"
-                    },
-                    "SDA": {
-                        "statusCode": 500,
-                        "status": "failure",
-                        "message": "Invalid URL"
-                    },
-                    "CA": {
-                        "statusCode": 500,
-                        "status": "failure",
-                        "message": "Invalid URL"
-                    }
+                    ]
                 }
             }
         }        

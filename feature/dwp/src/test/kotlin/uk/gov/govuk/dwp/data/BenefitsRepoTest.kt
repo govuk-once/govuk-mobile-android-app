@@ -28,10 +28,10 @@ class BenefitsRepoTest {
         SecureRandom().nextBytes(bytes)
         val guid = bytes.toHexString()
 
-        benefitsRepo.getCoreBio(guid)
+        benefitsRepo.getCoreBio()
 
         coVerify(exactly = 1) {
-            personalApi.getCoreBio(guid)
+            personalApi.getCoreBio()
         }
     }
 
@@ -42,10 +42,10 @@ class BenefitsRepoTest {
         SecureRandom().nextBytes(bytes)
         val guid = bytes.toHexString()
 
-        benefitsRepo.getAwardDetails(guid)
+        benefitsRepo.getAwardDetails()
 
         coVerify(exactly = 1) {
-            paymentsApi.getAwardDetails(guid)
+            paymentsApi.getAwardDetails()
         }
     }
 
@@ -56,10 +56,10 @@ class BenefitsRepoTest {
         SecureRandom().nextBytes(bytes)
         val guid = bytes.toHexString()
 
-        benefitsRepo.getPaymentsQuery(guid)
+        benefitsRepo.getPaymentsQuery()
 
         coVerify(exactly = 1) {
-            paymentsApi.getPaymentsQuery(guid)
+            paymentsApi.getPaymentsQuery()
         }
     }
 }
