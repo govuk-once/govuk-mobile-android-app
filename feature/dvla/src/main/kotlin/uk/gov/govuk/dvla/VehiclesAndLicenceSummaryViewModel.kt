@@ -185,7 +185,7 @@ internal class VehiclesAndLicenceSummaryViewModel @Inject constructor(
                     LicenceSummaryUiState.Error(fallbackUrl)
                 }
 
-                is LicenceDetailsResult.NotAvailable ->
+                is LicenceDetailsResult.CustomerNotFound ->
                     NotAvailable(licenceMapper.notAvailableUrl(dvlaUrls))
             }
 

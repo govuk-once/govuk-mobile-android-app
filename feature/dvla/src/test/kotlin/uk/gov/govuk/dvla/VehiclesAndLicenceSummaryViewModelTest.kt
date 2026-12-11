@@ -401,11 +401,11 @@ class VehiclesAndLicenceSummaryViewModelTest {
         }
 
     @Test
-    fun `Given getLicenceDetails returns NotAvailable, when viewModel initialised, then licence state becomes NotAvailable`() =
+    fun `Given getLicenceDetails returns CustomerNotFound, when viewModel initialised, then licence state becomes NotAvailable`() =
         runTest(dispatcher) {
             val notAvailableUrl = UrlModel("https://driver-and-vehicles-account.service.gov.uk/driver_details")
             every { dvlaRepo.linkState } returns MutableStateFlow(ServiceLinkStatus.LINKED)
-            coEvery { dvlaRepo.getLicenceDetails() } returns LicenceDetailsResult.NotAvailable
+            coEvery { dvlaRepo.getLicenceDetails() } returns LicenceDetailsResult.CustomerNotFound
             coEvery { dvlaRepo.getCustomerVehicles() } returns Result.Error()
             every { licenceMapper.notAvailableUrl(any()) } returns notAvailableUrl
 

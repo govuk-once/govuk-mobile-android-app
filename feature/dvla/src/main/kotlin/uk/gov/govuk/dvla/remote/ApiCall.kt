@@ -36,7 +36,7 @@ internal suspend fun safeLicenceApiCall(
         }
 
         code == 404 -> when (parseDvlaErrorCode(response)) {
-            ERROR_CODE_CUSTOMER_NOT_FOUND -> LicenceDetailsResult.NotAvailable
+            ERROR_CODE_CUSTOMER_NOT_FOUND -> LicenceDetailsResult.CustomerNotFound
             ERROR_CODE_LICENCE_NOT_FOUND -> LicenceDetailsResult.NotFound
             ERROR_CODE_LICENCE_NOT_AVAILABLE_FOR_ENQUIRY -> LicenceDetailsResult.NotAvailableForEnquiry
             else -> LicenceDetailsResult.Failure(Result.ServiceNotResponding(code))

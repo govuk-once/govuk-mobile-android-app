@@ -14,7 +14,7 @@ import retrofit2.Response
 import uk.gov.govuk.data.auth.AuthRepo
 import uk.gov.govuk.data.model.Result
 import uk.gov.govuk.dvla.domain.LicenceDetailsResult.Failure
-import uk.gov.govuk.dvla.domain.LicenceDetailsResult.NotAvailable
+import uk.gov.govuk.dvla.domain.LicenceDetailsResult.CustomerNotFound
 import uk.gov.govuk.dvla.domain.LicenceDetailsResult.NotAvailableForEnquiry
 import uk.gov.govuk.dvla.domain.LicenceDetailsResult.NotFound
 import uk.gov.govuk.dvla.domain.LicenceDetailsResult.Success
@@ -90,7 +90,7 @@ class ApiCallKtTest {
 
         val result = safeLicenceApiCall(apiCall, authRepo)
 
-        assertEquals(NotAvailable, result)
+        assertEquals(CustomerNotFound, result)
     }
 
     @Test
