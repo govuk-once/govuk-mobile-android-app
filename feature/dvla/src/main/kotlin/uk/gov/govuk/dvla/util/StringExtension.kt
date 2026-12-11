@@ -32,7 +32,9 @@ internal fun String.insertRegistration(
 /**
  * Returns the string with the first occurrence of [substring] in bold.
  */
-internal fun String.boldifySubstring(substring: String): AnnotatedString {
+internal fun String.boldifySubstring(
+    substring: String
+): AnnotatedString {
     val start = indexOf(substring)
     return buildAnnotatedString {
         append(this@boldifySubstring)
