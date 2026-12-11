@@ -12,6 +12,7 @@ import uk.gov.govuk.dvla.domain.toDomainModel
 import uk.gov.govuk.dvla.remote.model.DvlaErrorResponse
 import uk.gov.govuk.dvla.remote.model.LicenceResponse
 
+private const val ERROR_CODE_CUSTOMER_NOT_FOUND = "GUK-404-02"
 private const val ERROR_CODE_LICENCE_NOT_FOUND = "GUK-404-04"
 private const val ERROR_CODE_LICENCE_NOT_AVAILABLE_FOR_ENQUIRY = "GUK-404-05"
 
@@ -35,6 +36,7 @@ internal suspend fun safeLicenceApiCall(
         }
 
         code == 404 -> when (parseDvlaErrorCode(response)) {
+            ERROR_CODE_CUSTOMER_NOT_FOUND -> LicenceDetailsResult.NotAvailable
             ERROR_CODE_LICENCE_NOT_FOUND -> LicenceDetailsResult.NotFound
             ERROR_CODE_LICENCE_NOT_AVAILABLE_FOR_ENQUIRY -> LicenceDetailsResult.NotAvailableForEnquiry
             else -> LicenceDetailsResult.Failure(Result.ServiceNotResponding(code))

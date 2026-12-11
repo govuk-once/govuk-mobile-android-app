@@ -9,6 +9,7 @@ import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.domain.LicenceDetails
 import uk.gov.govuk.dvla.domain.LicenceStatus
 import uk.gov.govuk.dvla.domain.LicenceType
+import uk.gov.govuk.dvla.domain.StatusQualifier
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState
 import uk.gov.govuk.dvla.ui.model.MenuAction
@@ -45,6 +46,11 @@ internal class LicenceSummaryMapper @Inject constructor(
         details: LicenceDetails,
         dvlaUrls: DvlaUrls?
     ): LicenceSummaryUiState {
+        if (details.statusQualifier == StatusQualifier.PHOTO_LICENCE_INVITATION_SENT ||
+            details.statusQualifier == StatusQualifier.FOR_RE_ASSESSMENT_ONLY) {
+            return LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
+        }
+
         if (details.licenceStatus in NO_LICENCE_STATUSES) {
             return LicenceSummaryUiState.NoLicence
         }
