@@ -276,6 +276,7 @@ internal fun LicenceViewContent(
         )
 
         is LicenceSummaryUiState.Disqualified -> LicenceDisqualifiedCard(
+            description = licenceState.description,
             onClick = { text -> launchBrowser(text, licenceState.url) },
             modifier = modifier
         )

@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
@@ -23,6 +24,27 @@ import uk.gov.govuk.design.ui.theme.GovUkTheme
 internal fun LicenceStatusCard(
     title: String,
     description: String,
+    modifier: Modifier = Modifier,
+    titleBackground: Color = GovUkTheme.colourScheme.surfaces.cardDefault,
+    titleTextColor: Color = GovUkTheme.colourScheme.textAndIcons.primary,
+    titleDrawDivider: Boolean = true,
+    linkText: String? = null,
+    onLinkClick: (text: String) -> Unit = {}
+) = LicenceStatusCard(
+    title = title,
+    description = AnnotatedString(description),
+    modifier = modifier,
+    titleBackground = titleBackground,
+    titleTextColor = titleTextColor,
+    titleDrawDivider = titleDrawDivider,
+    linkText = linkText,
+    onLinkClick = onLinkClick
+)
+
+@Composable
+internal fun LicenceStatusCard(
+    title: String,
+    description: AnnotatedString,
     modifier: Modifier = Modifier,
     titleBackground: Color = GovUkTheme.colourScheme.surfaces.cardDefault,
     titleTextColor: Color = GovUkTheme.colourScheme.textAndIcons.primary,
