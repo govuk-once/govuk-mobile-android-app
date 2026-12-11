@@ -166,8 +166,7 @@ class FeedbackFocusTest {
                     onQuestionSubmit = { },
                     onMarkdownLinkClicked = { _, _ -> },
                     onSourcesExpanded = { },
-                    onExampleQuestionsViewed = { },
-                    onExampleQuestionSelected = { _, _ -> }
+                    onExampleQuestionsViewed = { }
                 ),
                 launchBrowser = { _ -> },
                 hasConversation = true,
@@ -180,7 +179,8 @@ class FeedbackFocusTest {
                     onSubmit = { _, _ -> },
                     onClear = { },
                     onFeedbackClick = { _, _, _ -> },
-                    onFeedbackGiven = { _, _, reaction -> feedbackReaction = reaction }
+                    onFeedbackGiven = { _, _, reaction -> feedbackReaction = reaction },
+                    onExampleQuestionSelected = { _, _ -> }
                 )
             )
         }

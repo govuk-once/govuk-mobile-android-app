@@ -124,8 +124,7 @@ class ExampleQuestionsFocusOrderTest {
                         onQuestionSubmit = { },
                         onMarkdownLinkClicked = { _, _ -> },
                         onSourcesExpanded = { },
-                        onExampleQuestionsViewed = { },
-                        onExampleQuestionSelected = onExampleQuestionSelected
+                        onExampleQuestionsViewed = { }
                     ),
                     launchBrowser = { _ -> },
                     hasConversation = false,
@@ -137,7 +136,8 @@ class ExampleQuestionsFocusOrderTest {
                         onSubmit = onSubmit,
                         onClear = { },
                         onFeedbackClick = { _, _, _ -> },
-                        onFeedbackGiven = { _, _, _ -> }
+                        onFeedbackGiven = { _, _, _ -> },
+                        onExampleQuestionSelected = onExampleQuestionSelected
                     )
                 )
             }

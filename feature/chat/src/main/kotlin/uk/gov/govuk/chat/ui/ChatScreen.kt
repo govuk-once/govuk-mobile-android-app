@@ -87,8 +87,7 @@ internal class AnalyticsEvents(
     val onQuestionSubmit: () -> Unit,
     val onMarkdownLinkClicked: (String, String) -> Unit,
     val onSourcesExpanded: () -> Unit,
-    val onExampleQuestionsViewed: () -> Unit,
-    val onExampleQuestionSelected: (String, Int) -> Unit
+    val onExampleQuestionsViewed: () -> Unit
 )
 
 internal class UiEvents(
@@ -96,7 +95,8 @@ internal class UiEvents(
     val onSubmit: (question: String, isSuggestedPrompt: Boolean) -> Unit,
     val onClear: () -> Unit,
     val onFeedbackGiven: (String, String, String) -> Unit,
-    val onFeedbackClick: (String, String, String) -> Unit
+    val onFeedbackClick: (String, String, String) -> Unit,
+    val onExampleQuestionSelected: (String, Int) -> Unit
 )
 
 @Composable
@@ -158,10 +158,7 @@ internal fun ChatRoute(
                         onQuestionSubmit = { viewModel.onQuestionSubmit() },
                         onMarkdownLinkClicked = { text, url -> viewModel.onMarkdownLinkClicked(text, url) },
                         onSourcesExpanded = { viewModel.onSourcesExpanded() },
-                        onExampleQuestionsViewed = { viewModel.onExampleQuestionsViewed() },
-                        onExampleQuestionSelected = { question, index ->
-                            viewModel.onExampleQuestionSelected(question, index)
-                        }
+                        onExampleQuestionsViewed = { viewModel.onExampleQuestionsViewed() }
                     ),
                     launchBrowser = launchBrowser,
                     hasConversation = it.chatEntries.isNotEmpty(),
@@ -180,6 +177,9 @@ internal fun ChatRoute(
                         },
                         onFeedbackClick = { text, action, questionId ->
                             viewModel.onFeedbackClick(text, action, questionId)
+                        },
+                        onExampleQuestionSelected = { question, index ->
+                            viewModel.onExampleQuestionSelected(question, index)
                         }
                     ),
                     chatUrls = viewModel.chatUrls,
@@ -274,9 +274,7 @@ internal fun ChatScreen(
                         isImeVisible = isImeVisible,
                         isLoading = uiState.isLoading,
                         onExampleQuestionsViewed = analyticsEvents.onExampleQuestionsViewed,
-                        onExampleQuestionClicked = { question, index ->
-                            analyticsEvents.onExampleQuestionSelected(question, index)
-                        },
+                        onExampleQuestionClicked = uiEvents.onExampleQuestionSelected,
                         chatExampleQuestions = chatExampleQuestions
                     )
                 }
@@ -710,8 +708,7 @@ private fun analyticsEvents() = AnalyticsEvents(
     onQuestionSubmit = { },
     onMarkdownLinkClicked = { _, _ -> },
     onSourcesExpanded = { },
-    onExampleQuestionsViewed = { },
-    onExampleQuestionSelected = { _, _ -> }
+    onExampleQuestionsViewed = { }
 )
 
 private fun clickEvents() = UiEvents(
@@ -719,7 +716,8 @@ private fun clickEvents() = UiEvents(
     onSubmit = { _, _ -> },
     onClear = { },
     onFeedbackGiven = { _, _, _ -> },
-    onFeedbackClick = { _, _, _ -> }
+    onFeedbackClick = { _, _, _ -> },
+    onExampleQuestionSelected = { _, _ -> }
 )
 
 @PreviewLightDark

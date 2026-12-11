@@ -80,8 +80,7 @@ class FeedbackSurveyLinkTest {
                         onQuestionSubmit = { },
                         onMarkdownLinkClicked = { _, _ -> },
                         onSourcesExpanded = { },
-                        onExampleQuestionsViewed = { },
-                        onExampleQuestionSelected = { _, _ -> }
+                        onExampleQuestionsViewed = { }
                     ),
                     launchBrowser = { _ -> },
                     hasConversation = true,
@@ -94,7 +93,8 @@ class FeedbackSurveyLinkTest {
                         onSubmit = { _, _ -> },
                         onClear = { },
                         onFeedbackClick = { _, _, _ -> },
-                        onFeedbackGiven = { _, _, _ -> }
+                        onFeedbackGiven = { _, _, _ -> },
+                        onExampleQuestionSelected = { _, _ -> }
                     )
                 )
             }
