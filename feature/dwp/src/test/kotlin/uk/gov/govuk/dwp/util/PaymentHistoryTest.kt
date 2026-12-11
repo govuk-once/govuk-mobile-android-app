@@ -28,6 +28,30 @@ class PaymentHistoryTest {
         assertTrue(paginatePaymentHistory("DLA", history).isEmpty())
     }
 
+    @Test
+    fun prefersBenefitNameFromUpcomingPayments() {
+        val history = listOf(payment("DLA", "2026-10-01").copy(benefitName = "Previous name"))
+
+        assertEquals(
+            "Disability Living Allowance",
+            resolveBenefitName("DLA", latestUpcomingPayments().data.upcoming.data, history)
+        )
+    }
+
+    @Test
+    fun fallsBackToBenefitNameFromPaymentHistory() {
+        val history = listOf(payment("IB", "2026-10-01").copy(benefitName = "Incapacity Benefit"))
+
+        assertEquals("Incapacity Benefit", resolveBenefitName("IB", emptyList(), history))
+    }
+
+    @Test
+    fun returnsEmptyNameWhenBenefitIsMissing() {
+        val history = listOf(payment("DLA", "2026-10-01"))
+
+        assertEquals("", resolveBenefitName("IB", emptyList(), history))
+    }
+
     private fun payment(
         benefitCode: String,
         dueDate: String

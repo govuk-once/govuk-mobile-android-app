@@ -55,6 +55,7 @@ import uk.gov.govuk.dwp.util.getBenefitLink
 import uk.gov.govuk.dwp.util.historicalPayments
 import uk.gov.govuk.dwp.util.latestUpcomingPayments
 import uk.gov.govuk.dwp.util.paginatePaymentHistory
+import uk.gov.govuk.dwp.util.resolveBenefitName
 
 @Composable
 internal fun HistoricalPaymentsRoute(
@@ -65,12 +66,7 @@ internal fun HistoricalPaymentsRoute(
 ) {
     val paymentHistory = remember { historicalPayments().data }
     val benefitName = remember(benefitCode, paymentHistory) {
-        val upcomingBenefit = latestUpcomingPayments().data.upcoming.data
-            .asSequence()
-            .flatMap { it.amountsPerBenefitCode }
-            .firstOrNull { it.benefitShortName == benefitCode }
-        upcomingBenefit?.benefitName
-            ?: paymentHistory.firstOrNull { it.benefitShortName == benefitCode }?.benefitName.orEmpty()
+        resolveBenefitName(benefitCode, latestUpcomingPayments().data.upcoming.data, paymentHistory)
     }
     val frequency = remember(benefitName) { benefitFrequencyContentItem()[benefitName].orEmpty() }
     val benefitUrl = getBenefitLink(benefitCode)

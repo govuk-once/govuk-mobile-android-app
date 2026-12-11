@@ -1,6 +1,5 @@
 package uk.gov.govuk.dwp.ui.component
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,12 +29,13 @@ internal fun BenefitLinkCard(
 ) {
     val colours = GovUkTheme.colourScheme.textAndIcons
     Card(
+        onClick = onUrlClick,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(GovUkTheme.numbers.cornerAndroidList),
         colors = CardDefaults.cardColors(containerColor = containerColor)
     ) {
         Column(
-            modifier = Modifier.padding(GovUkTheme.spacing.medium).clickable(onClick = onUrlClick)
+            modifier = Modifier.padding(GovUkTheme.spacing.medium)
         ) {
             Row(verticalAlignment = Alignment.Top) {
                 BodyRegularLabel(
