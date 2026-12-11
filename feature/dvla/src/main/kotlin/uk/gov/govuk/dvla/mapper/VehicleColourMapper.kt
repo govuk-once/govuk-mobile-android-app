@@ -23,7 +23,6 @@ internal fun VehicleDetails.getVehicleColour(
     }
 }
 
-@Suppress("CyclomaticComplexMethod")
 fun VehicleColour.getResource() = when (this) {
     VehicleColour.BROWN -> R.string.brown
     VehicleColour.BRONZE -> R.string.bronze
