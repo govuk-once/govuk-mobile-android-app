@@ -78,13 +78,17 @@ class ExampleQuestionsFocusOrderTest {
     }
 
     @Test
-    fun tapping_an_example_question_submits_that_question_and_no_other() {
-        var submittedQuestion: String? = null
-        var submittedAsSuggestedPrompt: Boolean? = null
-        setupChatScreen(onSubmit = { question, isSuggestedPrompt ->
-            submittedQuestion = question
-            submittedAsSuggestedPrompt = isSuggestedPrompt
-        })
+    fun tapping_an_example_question_selects_that_question_without_submitting_directly() {
+        var selectedQuestion: String? = null
+        var selectedIndex: Int? = null
+        var directSubmitCount = 0
+        setupChatScreen(
+            onExampleQuestionSelected = { question, index ->
+                selectedQuestion = question
+                selectedIndex = index
+            },
+            onSubmit = { _, _ -> directSubmitCount++ }
+        )
         waitForExampleQuestionsToAppear()
 
         val tappedQuestion = questions[1]
@@ -92,8 +96,10 @@ class ExampleQuestionsFocusOrderTest {
             .onNodeWithContentDescription("$prompt $tappedQuestion")
             .performClick()
 
-        assertEquals(tappedQuestion, submittedQuestion)
-        assertEquals(true, submittedAsSuggestedPrompt)
+        assertEquals(tappedQuestion, selectedQuestion)
+        assertEquals(1, selectedIndex)
+        // Submission is handled by the ViewModel, so the screen must not also submit
+        assertEquals(0, directSubmitCount)
     }
 
     private fun waitForExampleQuestionsToAppear() {
@@ -104,6 +110,7 @@ class ExampleQuestionsFocusOrderTest {
     }
 
     private fun setupChatScreen(
+        onExampleQuestionSelected: (String, Int) -> Unit = { _, _ -> },
         onSubmit: (String, Boolean) -> Unit = { _, _ -> }
     ) {
         composeTestRule.setContent {
@@ -117,8 +124,7 @@ class ExampleQuestionsFocusOrderTest {
                         onQuestionSubmit = { },
                         onMarkdownLinkClicked = { _, _ -> },
                         onSourcesExpanded = { },
-                        onExampleQuestionsViewed = { },
-                        onExampleQuestionSelected = { _, _ -> }
+                        onExampleQuestionsViewed = { }
                     ),
                     launchBrowser = { _ -> },
                     hasConversation = false,
@@ -130,7 +136,8 @@ class ExampleQuestionsFocusOrderTest {
                         onSubmit = onSubmit,
                         onClear = { },
                         onFeedbackClick = { _, _, _ -> },
-                        onFeedbackGiven = { _, _, _ -> }
+                        onFeedbackGiven = { _, _, _ -> },
+                        onExampleQuestionSelected = onExampleQuestionSelected
                     )
                 )
             }
