@@ -14,6 +14,7 @@ import retrofit2.Response
 import uk.gov.govuk.data.auth.AuthRepo
 import uk.gov.govuk.data.model.Result
 import uk.gov.govuk.dvla.domain.LicenceDetailsResult.Failure
+import uk.gov.govuk.dvla.domain.LicenceDetailsResult.NotAvailable
 import uk.gov.govuk.dvla.domain.LicenceDetailsResult.NotAvailableForEnquiry
 import uk.gov.govuk.dvla.domain.LicenceDetailsResult.NotFound
 import uk.gov.govuk.dvla.domain.LicenceDetailsResult.Success
@@ -75,6 +76,21 @@ class ApiCallKtTest {
         val result = safeLicenceApiCall(apiCall, authRepo)
 
         assertTrue(result is Success)
+    }
+
+    @Test
+    fun `Returns NotAvailable for 404 with code GUK-404-02`() = runTest {
+        coEvery { apiCall.invoke() } returns response
+        every { response.isSuccessful } returns false
+        every { response.body() } returns null
+        every { response.code() } returns 404
+        every { response.errorBody() } returns errorBodyOf(
+            """{"error":{"code":"GUK-404-02","message":"Customer not found"}}"""
+        )
+
+        val result = safeLicenceApiCall(apiCall, authRepo)
+
+        assertEquals(NotAvailable, result)
     }
 
     @Test

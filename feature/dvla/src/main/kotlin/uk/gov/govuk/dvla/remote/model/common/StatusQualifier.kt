@@ -4,7 +4,7 @@ import com.google.gson.annotations.SerializedName
 
 enum class StatusQualifier {
     @SerializedName("For re-assessment only")
-    FOR_RE_ASSESSMENT_ONLY,
+    FOR_REASSESSMENT_ONLY,
 
     @SerializedName("Photo licence invitation sent")
     PHOTO_LICENCE_INVITATION_SENT,

@@ -3,7 +3,7 @@ package uk.gov.govuk.dvla.domain
 import uk.gov.govuk.dvla.remote.model.common.StatusQualifier as RemoteStatusQualifier
 
 enum class StatusQualifier {
-    FOR_RE_ASSESSMENT_ONLY,
+    FOR_REASSESSMENT_ONLY,
     PHOTO_LICENCE_INVITATION_SENT,
     SHORT_PERIOD_DISQUALIFICATION,
     UNTIL_TEST_PASSED,
@@ -13,7 +13,7 @@ enum class StatusQualifier {
 }
 
 internal fun RemoteStatusQualifier?.toDomain(): StatusQualifier? = when (this) {
-    RemoteStatusQualifier.FOR_RE_ASSESSMENT_ONLY -> StatusQualifier.FOR_RE_ASSESSMENT_ONLY
+    RemoteStatusQualifier.FOR_REASSESSMENT_ONLY -> StatusQualifier.FOR_REASSESSMENT_ONLY
     RemoteStatusQualifier.PHOTO_LICENCE_INVITATION_SENT -> StatusQualifier.PHOTO_LICENCE_INVITATION_SENT
     RemoteStatusQualifier.SHORT_PERIOD_DISQUALIFICATION -> StatusQualifier.SHORT_PERIOD_DISQUALIFICATION
     RemoteStatusQualifier.UNTIL_TEST_PASSED -> StatusQualifier.UNTIL_TEST_PASSED
