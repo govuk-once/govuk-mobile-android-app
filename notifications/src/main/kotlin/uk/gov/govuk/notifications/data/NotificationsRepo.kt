@@ -13,11 +13,13 @@ import uk.gov.govuk.notifications.NotificationsProvider
 import uk.gov.govuk.notifications.data.local.NotificationsDataStore
 import uk.gov.govuk.notifications.di.NotificationsScope
 
+@Suppress("TooManyFunctions")
 @Singleton
 class NotificationsRepo @Inject constructor(
     private val notificationsDataStore: NotificationsDataStore,
     private val notificationsProvider: NotificationsProvider,
     private val userRepo: UserRepo,
+    @Suppress("UnusedPrivateProperty")
     private val analyticsClient: AnalyticsClient,
     private val flagRepo: FlagRepo,
     @param:NotificationsScope private val scope: CoroutineScope
@@ -34,6 +36,7 @@ class NotificationsRepo @Inject constructor(
         }
     }
 
+    @Suppress("UnusedPrivateMember")
     private suspend fun sendExistingConsentWhenPreferenceUnknown(
         consentPreference: ConsentStatus
     ) {
