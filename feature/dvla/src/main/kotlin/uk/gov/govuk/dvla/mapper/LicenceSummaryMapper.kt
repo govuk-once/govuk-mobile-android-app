@@ -97,6 +97,8 @@ internal class LicenceSummaryMapper @Inject constructor(
     ): LicenceSummaryUiState = when (details.statusQualifier) {
         StatusQualifier.UNTIL_TEST_PASSED ->
             getDisqualifiedUntilTestPassed(details.disqualifiedUntil, dvlaUrls)
+        StatusQualifier.UNTIL_EXTENDED_TEST_PASSED ->
+            getDisqualifiedUntilExtendedTestPassed(details.disqualifiedUntil, dvlaUrls)
         else -> LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
     }
 
@@ -113,6 +115,22 @@ internal class LicenceSummaryMapper @Inject constructor(
                 .boldifySubstring(date)
         }
     )
+
+    private fun getDisqualifiedUntilExtendedTestPassed(
+        banEndDate: LocalDate?,
+        dvlaUrls: DvlaUrls?
+    ): LicenceSummaryUiState {
+        if (banEndDate == null || banEndDate.isInThePast()) {
+            return LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
+        }
+        val date = banEndDate.toSummaryDisplayFormat()
+        return LicenceSummaryUiState.Disqualified(
+            url = disqualifiedUntilTestPassedUrl(dvlaUrls),
+            description = stringProvider
+                .getString(R.string.licence_disqualified_uetp_with_date_description, date)
+                .boldifySubstring(date)
+        )
+    }
 
     internal fun notAvailableUrl(
         dvlaUrls: DvlaUrls?
