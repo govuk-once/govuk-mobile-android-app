@@ -220,7 +220,10 @@ private fun PrivacyNoticeFooter(
 internal fun IntroMessagesPreview() {
     GovUkTheme {
         IntroMessages(
-            modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.chatBackground),
+            // Same side padding as the chat screen, so the preview matches the app
+            modifier = Modifier
+                .background(GovUkTheme.colourScheme.surfaces.chatBackground)
+                .padding(horizontal = GovUkTheme.spacing.medium),
             isWelcomeVisible = true,
             isPromptVisible = true,
             onExampleQuestionsViewed = {},
@@ -240,6 +243,10 @@ internal fun IntroMessagesPreview() {
 @Composable
 internal fun MessagePreview() {
     GovUkTheme {
-        Message(modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.chatBackground))
+        Message(
+            modifier = Modifier
+                .background(GovUkTheme.colourScheme.surfaces.chatBackground)
+                .padding(horizontal = GovUkTheme.spacing.medium)
+        )
     }
 }
