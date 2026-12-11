@@ -52,7 +52,11 @@ internal fun LicenceCategoriesScreen(
         onPageView(title)
     }
 
-    Column(modifier = modifier.safeDrawingPadding().fillMaxWidth()) {
+    Column(
+        modifier = modifier
+            .safeDrawingPadding()
+            .fillMaxWidth()
+    ) {
         FullScreenHeader(dismissStyle = HeaderDismissStyle.Back(onBack))
 
         Column(
@@ -75,13 +79,19 @@ internal fun LicenceCategoriesScreen(
             CategorySection(
                 title = stringResource(R.string.licence_categories_can_drive_header),
                 groups = categories.canDrive,
-                onInfoClick = { code -> onCategoryInfoClick(code, EntitlementType.FULL) }
+                onInfoClick = onCategoryInfoClick
             )
 
             CategorySection(
                 title = stringResource(R.string.licence_categories_provisionally_drive_header),
                 groups = categories.provisionallyDrive,
-                onInfoClick = { code -> onCategoryInfoClick(code, EntitlementType.PROVISIONAL) }
+                onInfoClick = onCategoryInfoClick
+            )
+
+            CategorySection(
+                title = stringResource(R.string.licence_categories_expired_header),
+                groups = categories.expired,
+                onInfoClick = onCategoryInfoClick
             )
 
             Guidance(
@@ -98,7 +108,7 @@ internal fun LicenceCategoriesScreen(
 private fun CategorySection(
     title: String,
     groups: List<LicenceCategoryGroupUiModel>,
-    onInfoClick: (code: String) -> Unit
+    onInfoClick: (code: String, type: EntitlementType) -> Unit
 ) {
     if (groups.isEmpty()) return
 
@@ -116,7 +126,7 @@ private fun CategorySection(
 @Composable
 private fun CategoryGroup(
     group: LicenceCategoryGroupUiModel,
-    onInfoClick: (code: String) -> Unit
+    onInfoClick: (code: String, type: EntitlementType) -> Unit
 ) {
     BodyBoldLabel(text = group.title, modifier = Modifier.semantics { heading() })
 
@@ -125,7 +135,7 @@ private fun CategoryGroup(
     group.categories.forEachIndexed { index, category ->
         CategoryListItem(
             category = category,
-            onInfoClick = { onInfoClick(category.code) },
+            onInfoClick = { category.type?.let { type -> onInfoClick(category.code, type) } },
             showDivider = index != group.categories.lastIndex
         )
     }
@@ -182,6 +192,22 @@ internal fun LicenceCategoriesScreenPreview() {
                         LicenceCategoryGroupUiModel(
                             "Motorcycles",
                             listOf(LicenceCategoryUiModel("A", R.drawable.ic_licence_cat_a))
+                        )
+                    ),
+                    expired = listOf(
+                        LicenceCategoryGroupUiModel(
+                            "Medium-sized vehicles",
+                            listOf(
+                                LicenceCategoryUiModel("C1", R.drawable.ic_licence_cat_c1),
+                                LicenceCategoryUiModel("C1E", R.drawable.ic_licence_cat_c1e)
+                            )
+                        ),
+                        LicenceCategoryGroupUiModel(
+                            "Minibuses",
+                            listOf(
+                                LicenceCategoryUiModel("D1", R.drawable.ic_licence_cat_d1),
+                                LicenceCategoryUiModel("D1E", R.drawable.ic_licence_cat_d1e)
+                            )
                         )
                     ),
                     guidanceLinks = listOf(

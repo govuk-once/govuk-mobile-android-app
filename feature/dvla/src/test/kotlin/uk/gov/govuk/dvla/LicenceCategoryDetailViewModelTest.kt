@@ -10,6 +10,7 @@ import org.junit.Test
 import uk.gov.govuk.analytics.AnalyticsClient
 import uk.gov.govuk.dvla.data.DvlaRepo
 import uk.gov.govuk.dvla.domain.Entitlement
+import uk.gov.govuk.dvla.domain.EntitlementStatus
 import uk.gov.govuk.dvla.domain.EntitlementType
 import uk.gov.govuk.dvla.domain.LicenceDetails
 import uk.gov.govuk.dvla.mapper.LicenceCategoriesMapper
@@ -22,9 +23,9 @@ class LicenceCategoryDetailViewModelTest {
     private val analyticsClient = mockk<AnalyticsClient>(relaxed = true)
     private val categoriesMapper = mockk<LicenceCategoriesMapper>()
     private val dvlaRepo = mockk<DvlaRepo>()
-    private val catAFull = Entitlement("A", EntitlementType.FULL)
-    private val catAProvisional = Entitlement("A", EntitlementType.PROVISIONAL)
-    private val catFFull = Entitlement("F", EntitlementType.FULL)
+    private val catAFull = Entitlement("A", EntitlementType.FULL, EntitlementStatus.VALID)
+    private val catAProvisional = Entitlement("A", EntitlementType.PROVISIONAL, EntitlementStatus.VALID)
+    private val catFFull = Entitlement("F", EntitlementType.FULL, EntitlementStatus.VALID)
     private val licence = mockk<LicenceDetails>()
     private val licenceCategoryDetail = mockk<LicenceCategoryDetailUiModel>()
     private lateinit var viewModel: LicenceCategoryDetailViewModel

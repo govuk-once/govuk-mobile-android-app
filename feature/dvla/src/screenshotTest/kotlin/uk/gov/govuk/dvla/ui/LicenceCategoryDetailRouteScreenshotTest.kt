@@ -23,6 +23,13 @@ internal class LicenceCategoryDetailRouteScreenshotTest {
     @PreviewTest
     @PreviewLightDark
     @Composable
+    fun LicenceCategoryDetailExpiredScreenScreenshots() {
+        LicenceCategoryDetailScreenExpiredPreview()
+    }
+
+    @PreviewTest
+    @PreviewLightDark
+    @Composable
     fun LicenceCategoryDetailNoIconScreenScreenshots() {
         LicenceCategoryDetailScreenNoIconPreview()
     }

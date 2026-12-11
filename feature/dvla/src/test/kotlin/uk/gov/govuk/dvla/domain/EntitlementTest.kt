@@ -8,6 +8,7 @@ import org.junit.Test
 import uk.gov.govuk.dvla.remote.model.Entitlement as RemoteEntitlement
 import uk.gov.govuk.dvla.remote.model.LicenceResponse
 import uk.gov.govuk.dvla.remote.model.Restriction as RemoteRestriction
+import uk.gov.govuk.dvla.remote.model.common.EntitlementStatus as RemoteEntitlementStatus
 import uk.gov.govuk.dvla.remote.model.common.EntitlementType as RemoteEntitlementType
 
 class EntitlementTest {
@@ -19,7 +20,7 @@ class EntitlementTest {
             createEntitlement(categoryCode = "B")
         ).toDomainModel()
 
-        assertEquals(listOf(Entitlement("B", EntitlementType.FULL)), domainModel.entitlements)
+        assertEquals(listOf(Entitlement("B", EntitlementType.FULL, EntitlementStatus.VALID)), domainModel.entitlements)
     }
 
     @Test
@@ -31,8 +32,8 @@ class EntitlementTest {
 
         assertEquals(
             listOf(
-                Entitlement("B", EntitlementType.FULL),
-                Entitlement("A", EntitlementType.PROVISIONAL)
+                Entitlement("B", EntitlementType.FULL, EntitlementStatus.VALID),
+                Entitlement("A", EntitlementType.PROVISIONAL, EntitlementStatus.VALID)
             ),
             domainModel.entitlements
         )
@@ -42,7 +43,7 @@ class EntitlementTest {
     fun `Given an entitlement with a missing or unrecognised type, when mapped, then its type is UNKNOWN`() {
         val domainModel = createResponse(createEntitlement(categoryType = null)).toDomainModel()
 
-        assertEquals(listOf(Entitlement("B", EntitlementType.UNKNOWN)), domainModel.entitlements)
+        assertEquals(listOf(Entitlement("B", EntitlementType.UNKNOWN, EntitlementStatus.VALID)), domainModel.entitlements)
     }
 
     @Test
@@ -94,6 +95,47 @@ class EntitlementTest {
         assertEquals(emptyList<Restriction>(), entitlement.restrictions)
     }
 
+    @Test
+    fun `Given an entitlement with a missing status, when mapped, then its status is UNKNOWN`() {
+        val domainModel = createResponse(createEntitlement(categoryStatus = null)).toDomainModel()
+
+        assertEquals(
+            listOf(Entitlement("B", EntitlementType.FULL, EntitlementStatus.UNKNOWN)),
+            domainModel.entitlements
+        )
+    }
+
+    @Test
+    fun `Given each remote entitlement status, when mapped, then it maps to the matching domain status`() {
+        val expected = mapOf(
+            RemoteEntitlementStatus.VALID to EntitlementStatus.VALID,
+            RemoteEntitlementStatus.REVOKED to EntitlementStatus.REVOKED,
+            RemoteEntitlementStatus.REVOKED_UNTIL_TEST_PASS to EntitlementStatus.REVOKED_UNTIL_TEST_PASS,
+            RemoteEntitlementStatus.REVOKED_FOR_MEDICAL_REASONS to EntitlementStatus.REVOKED_FOR_MEDICAL_REASONS,
+            RemoteEntitlementStatus.EXPIRED to EntitlementStatus.EXPIRED,
+            RemoteEntitlementStatus.SURRENDERED to EntitlementStatus.SURRENDERED,
+            RemoteEntitlementStatus.DISQUALIFIED to EntitlementStatus.DISQUALIFIED,
+            RemoteEntitlementStatus.DISQUALIFIED_UNTIL_TEST_PASS to EntitlementStatus.DISQUALIFIED_UNTIL_TEST_PASS,
+            RemoteEntitlementStatus.DISQUALIFIED_UNTIL_EXTENDED_TEST_PASS to
+                EntitlementStatus.DISQUALIFIED_UNTIL_EXTENDED_TEST_PASS,
+            RemoteEntitlementStatus.SUSPENDED to EntitlementStatus.SUSPENDED,
+            RemoteEntitlementStatus.LAPSED to EntitlementStatus.LAPSED,
+            RemoteEntitlementStatus.REFUSED to EntitlementStatus.REFUSED,
+            RemoteEntitlementStatus.REFUSED_FOR_MEDICAL_REASONS to EntitlementStatus.REFUSED_FOR_MEDICAL_REASONS
+        )
+
+        assertEquals(RemoteEntitlementStatus.entries.toSet(), expected.keys)
+
+        expected.forEach { (remote, domain) ->
+            val actual = createResponse(createEntitlement(categoryStatus = remote))
+                .toDomainModel()
+                .entitlements
+                .single()
+                .categoryStatus
+            assertEquals(remote.name, domain, actual)
+        }
+    }
+
     private fun createResponse(
         vararg entitlements: RemoteEntitlement
     ) = mockk<LicenceResponse>(relaxed = true) {
@@ -103,6 +145,7 @@ class EntitlementTest {
     private fun createEntitlement(
         categoryCode: String? = "B",
         categoryType: RemoteEntitlementType? = RemoteEntitlementType.FULL,
+        categoryStatus: RemoteEntitlementStatus? = RemoteEntitlementStatus.VALID,
         fromDate: String? = null,
         expiryDate: String? = null,
         restrictions: List<RemoteRestriction>? = null,
@@ -110,6 +153,7 @@ class EntitlementTest {
     ) = RemoteEntitlement(
         categoryCode = categoryCode,
         categoryType = categoryType,
+        categoryStatus = categoryStatus,
         fromDate = fromDate,
         expiryDate = expiryDate,
         restrictions = restrictions,

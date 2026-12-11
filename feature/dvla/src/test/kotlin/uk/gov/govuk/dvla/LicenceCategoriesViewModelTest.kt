@@ -11,6 +11,7 @@ import uk.gov.govuk.config.data.ConfigRepo
 import uk.gov.govuk.config.data.remote.model.DvlaUrls
 import uk.gov.govuk.dvla.data.DvlaRepo
 import uk.gov.govuk.dvla.domain.Entitlement
+import uk.gov.govuk.dvla.domain.EntitlementStatus
 import uk.gov.govuk.dvla.domain.EntitlementType
 import uk.gov.govuk.dvla.domain.LicenceDetails
 import uk.gov.govuk.dvla.mapper.LicenceCategoriesMapper
@@ -23,7 +24,7 @@ class LicenceCategoriesViewModelTest {
     private val dvlaRepo = mockk<DvlaRepo>()
     private val configRepo = mockk<ConfigRepo>()
     private val dvlaUrls = mockk<DvlaUrls>()
-    private val entitlements = listOf(Entitlement("B", EntitlementType.FULL))
+    private val entitlements = listOf(Entitlement("B", EntitlementType.FULL, EntitlementStatus.VALID))
     private val licence = mockk<LicenceDetails>()
     private val categories = mockk<LicenceCategoriesUiModel>()
     private lateinit var viewModel: LicenceCategoriesViewModel
