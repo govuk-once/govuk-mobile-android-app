@@ -31,7 +31,6 @@ import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -41,35 +40,47 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
+import uk.gov.govuk.design.ui.component.CardListItem
+import uk.gov.govuk.design.ui.component.ConnectedButton
+import uk.gov.govuk.design.ui.component.ConnectedButtonGroup
 import uk.gov.govuk.design.ui.component.ListDivider
-import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
 import uk.gov.govuk.design.ui.component.Title1BoldLabel
 import uk.gov.govuk.design.ui.component.Title3BoldLabel
 import uk.gov.govuk.design.ui.component.Title3RegularLabel
+import uk.gov.govuk.design.ui.model.ButtonColours
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dwp.R
+import uk.gov.govuk.dwp.ui.component.UniversalCreditCard
 import uk.gov.govuk.dwp.util.benefitFrequencyContentItem
 import uk.gov.govuk.dwp.util.convert
+import uk.gov.govuk.dwp.util.getBenefitLink
 import uk.gov.govuk.dwp.util.latestUpcomingPayments
 import uk.gov.govuk.dwp.util.toDistanceInWordsFormat
 
 @Composable
 internal fun CurrentPaymentsRoute(
+    onPaymentHistoryClick: (String) -> Unit,
+    launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val benefitUrl = getBenefitLink("UC")
+
     CurrentPaymentsScreen(
+        onPaymentHistoryClick = onPaymentHistoryClick,
+        onUrlClick = benefitUrl?.let { url -> { launchBrowser(url) } },
         modifier = modifier
     )
 }
 
 @Composable
 internal fun CurrentPaymentsScreen(
+    onPaymentHistoryClick: (String) -> Unit,
+    onUrlClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -88,7 +99,7 @@ internal fun CurrentPaymentsScreen(
                     .padding(horizontal = GovUkTheme.spacing.medium)
             ) {
                 item {
-                    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+                    var selectedTab by rememberSaveable { mutableStateOf(BenefitsTab.YOUR_BENEFITS) }
                     BenefitsToggleSwitch(
                         selectedTab = selectedTab,
                         onTabSelected = { selectedTab = it }
@@ -105,11 +116,12 @@ internal fun CurrentPaymentsScreen(
                             val frequency = benefitFrequency[benefitName] ?: ""
 
                             PaymentCard(
-                                heading = benefitName,
+                                benefitName = benefitName,
                                 frequency = frequency,
                                 amount = payment.amount,
                                 dueDate = LocalDate.parse(payment.dueDate), // Format: YYYY-MM-DD
-                                benefitCode = payment.amountsPerBenefitCode.first().benefitShortName
+                                benefitCode = payment.amountsPerBenefitCode.first().benefitShortName,
+                                onPaymentHistoryClick = onPaymentHistoryClick
                             )
                         }
                     }
@@ -118,100 +130,67 @@ internal fun CurrentPaymentsScreen(
                     }
                 }
 
-                item {
-                    UniversalCreditCard()
-                }
-
-                item {
-                    Spacer(Modifier.height(24.dp))
+                if (onUrlClick != null) {
+                    item {
+                        UniversalCreditCard(onUrlClick = onUrlClick)
+                        Spacer(Modifier.height(24.dp))
+                    }
                 }
             }
         }
     }
 }
 
+internal enum class BenefitsTab {
+    YOUR_BENEFITS,
+    OTHER_BENEFITS
+}
+
 @Composable
 internal fun BenefitsToggleSwitch(
-    selectedTab: Int,
-    onTabSelected: (Int) -> Unit,
+    selectedTab: BenefitsTab,
+    onTabSelected: (BenefitsTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(45.dp)
-
-    Row(
+    CardListItem(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = GovUkTheme.spacing.medium)
-            .background(Color(0xFFDDDDDD), shape)
-            .padding(2.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(vertical = GovUkTheme.spacing.medium),
+        drawDivider = false
     ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .then(
-                    if (selectedTab == 0) {
-                        Modifier.background(Color(0xFFFFFFFF), RoundedCornerShape(43.dp))
-                    } else {
-                        Modifier
+        ConnectedButtonGroup(
+            firstText = stringResource(R.string.dwp_payments_your_benefits),
+            secondText = stringResource(R.string.dwp_payments_other_benefits),
+            activeButton = when (selectedTab) {
+                BenefitsTab.YOUR_BENEFITS -> ConnectedButton.FIRST
+                BenefitsTab.OTHER_BENEFITS -> ConnectedButton.SECOND
+            },
+            onActiveStateChange = { button ->
+                onTabSelected(
+                    when (button) {
+                        ConnectedButton.FIRST -> BenefitsTab.YOUR_BENEFITS
+                        ConnectedButton.SECOND -> BenefitsTab.OTHER_BENEFITS
                     }
                 )
-                .clip(RoundedCornerShape(43.dp))
-                .clickable { onTabSelected(0) }
-                .padding(vertical = 6.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.dwp_payments_your_benefits),
-                style = if (selectedTab == 0) GovUkTheme.typography.captionBold else GovUkTheme.typography.captionRegular,
-                color = if (selectedTab ==
-                    0
-                ) {
-                    GovUkTheme.colourScheme.textAndIcons.primary
-                } else {
-                    GovUkTheme.colourScheme.textAndIcons.secondary
-                },
-                textAlign = TextAlign.Center
+            },
+            modifier = Modifier.padding(GovUkTheme.spacing.medium),
+            colours = ButtonColours(
+                containerActive = GovUkTheme.colourScheme.surfaces.connectedButtonGroupActive,
+                containerInactive = GovUkTheme.colourScheme.surfaces.connectedButtonGroupInactive,
+                containerFocused = GovUkTheme.colourScheme.surfaces.focused
             )
-        }
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .then(
-                    if (selectedTab == 1) {
-                        Modifier.background(Color(0xFFFFFFFF), RoundedCornerShape(43.dp))
-                    } else {
-                        Modifier
-                    }
-                )
-                .clip(RoundedCornerShape(43.dp))
-                .clickable { onTabSelected(1) }
-                .padding(vertical = 6.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.dwp_payments_other_benefits),
-                style = if (selectedTab == 1) GovUkTheme.typography.captionBold else GovUkTheme.typography.captionRegular,
-                color = if (selectedTab ==
-                    1
-                ) {
-                    GovUkTheme.colourScheme.textAndIcons.primary
-                } else {
-                    GovUkTheme.colourScheme.textAndIcons.secondary
-                },
-                textAlign = TextAlign.Center
-            )
-        }
+        )
     }
 }
 
 @Composable
 internal fun PaymentCard(
-    heading: String,
+    benefitName: String,
     frequency: String,
     amount: Double,
     dueDate: LocalDate,
     benefitCode: String,
+    onPaymentHistoryClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -220,11 +199,11 @@ internal fun PaymentCard(
             containerColor = GovUkTheme.colourScheme.surfaces.cardDefault
         )
     ) {
-        PaymentHeader(text = heading)
+        PaymentHeader(text = benefitName)
         PaymentFrequency(text = frequency)
         PaymentAmount(amount = amount)
         PaymentDate(dueDate = dueDate)
-        PaymentHistory(benefitCode = benefitCode)
+        PaymentHistory(onClick = { onPaymentHistoryClick(benefitCode) })
     }
 }
 
@@ -271,7 +250,7 @@ private fun PaymentHeader(
                     .width(36.dp)
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.outline_more_horiz_24),
+                    painter = painterResource(R.drawable.outline_more_vert_24),
                     contentDescription = "",
                     modifier = Modifier.padding(all = GovUkTheme.spacing.small)
                 )
@@ -366,29 +345,29 @@ private fun PaymentDate(
 ) {
     BodyRegularLabel(
         text = LocalDate.now().toDistanceInWordsFormat(dueDate),
-        color = GovUkTheme.colourScheme.textAndIcons.secondary,
+        color = GovUkTheme.colourScheme.textAndIcons.primary,
         modifier = modifier.padding(start = GovUkTheme.spacing.medium, end = GovUkTheme.spacing.medium, bottom = 12.dp)
     )
 }
 
 @Composable
 private fun PaymentHistory(
-    @Suppress("UnusedParameter") benefitCode: String,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // TODO: Add onclick to filtered query based on benefit code - see GOVUKAPP-4281
-
     ListDivider(
         modifier = modifier.fillMaxWidth().padding(horizontal = GovUkTheme.spacing.medium)
     )
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(
-            start = GovUkTheme.spacing.medium,
-            end = GovUkTheme.spacing.medium,
-            top = 12.dp,
-            bottom = 12.dp
-        ),
+        modifier = Modifier.fillMaxWidth()
+            .padding(
+                start = GovUkTheme.spacing.medium,
+                end = GovUkTheme.spacing.medium,
+                top = 12.dp,
+                bottom = 12.dp
+            )
+            .clickable(onClick = onClick),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -410,56 +389,13 @@ private fun PaymentHistory(
     }
 }
 
-@Composable
-internal fun UniversalCreditCard(
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(GovUkTheme.numbers.cornerAndroidList),
-        colors = CardDefaults.cardColors(
-            containerColor = GovUkTheme.colourScheme.surfaces.cardDefault
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(GovUkTheme.spacing.medium)
-        ) {
-            Row(
-                verticalAlignment = Alignment.Top
-            ) {
-                BodyRegularLabel(
-                    text = stringResource(R.string.dwp_payments_universal_credit_sign_in),
-                    modifier = Modifier.weight(1f),
-                    color = GovUkTheme.colourScheme.textAndIcons.link
-                )
-
-                Icon(
-                    painter = painterResource(
-                        uk.gov.govuk.design.R.drawable.ic_external_link
-                    ),
-                    contentDescription = stringResource(
-                        uk.gov.govuk.design.R.string.opens_in_web_browser
-                    ),
-                    tint = GovUkTheme.colourScheme.textAndIcons.link,
-                    modifier = Modifier.padding(start = GovUkTheme.spacing.large)
-                )
-            }
-
-            SmallVerticalSpacer()
-
-            BodyRegularLabel(
-                text = stringResource(R.string.dwp_payments_universal_credit_info),
-                color = GovUkTheme.colourScheme.textAndIcons.secondary
-            )
-        }
-    }
-}
-
 @PreviewLightDark
 @Composable
 internal fun CurrentPaymentsScreenPreview() {
     GovUkTheme {
         CurrentPaymentsScreen(
+            onPaymentHistoryClick = {},
+            onUrlClick = { },
             modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.background)
         )
     }
