@@ -1,5 +1,7 @@
 package uk.gov.govuk.dvla.ui.model
 
+import androidx.compose.ui.text.AnnotatedString
+
 internal sealed interface UiState {
     data object Hidden : UiState
     data class Error(
@@ -40,6 +42,7 @@ internal sealed interface LicenceSummaryUiState {
         val url: UrlModel
     ) : LicenceSummaryUiState
     data class Disqualified(
+        val description: AnnotatedString,
         val url: UrlModel
     ) : LicenceSummaryUiState
     data class Error(

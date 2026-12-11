@@ -90,8 +90,9 @@
     <string name="licence_revoked_medical_description">Your licence has been cancelled by DVLA.\n\nCheck the website for more information on whether you can apply for a new licence.</string>
     <string name="licence_revoked_medical_link_text">Check if you can reapply</string>
     <string name="licence_disqualified_title">Disqualified</string>
-    <string name="licence_disqualified_description">You cannot drive until you get a new provisional licence. You must then pass a driving test to get a full licence.</string>
+    <string name="licence_disqualified_utp_description">You cannot drive until you get a new provisional licence. You must then pass a driving test to get a full licence.</string>
     <string name="licence_disqualified_link_text">Driving disqualifications</string>
+    <string name="licence_disqualified_utp_with_date_description">Until %1$s\n\nYou cannot drive until your ban ends. When it does, you must get a new provisional licence then pass a driving test to get a full licence.\n\nYou can apply for a provisional licence 8 weeks or less before your ban ends.</string>
 
     <string name="menu_register_to_you">Register to you</string>
     <string name="menu_register_to_you_alt_text">Register vehicle to you</string>
