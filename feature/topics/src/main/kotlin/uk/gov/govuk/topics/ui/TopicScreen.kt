@@ -166,6 +166,7 @@ internal fun TopicRoute(
     }
 }
 
+@Suppress("LongParameterList")
 @Composable
 private fun TopicScreen(
     topic: TopicUi,
