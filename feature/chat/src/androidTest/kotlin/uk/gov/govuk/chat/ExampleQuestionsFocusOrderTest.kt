@@ -190,6 +190,7 @@ class ExampleQuestionsFocusOrderTest {
     ): String = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
     private companion object {
-        const val PRIVACY_NOTICE_URL = "https://www.gov.uk/chat-privacy-notice"
+        // Stands in for chatUrls.privacyNotice, which the app gets from the mobile remote config
+        const val PRIVACY_NOTICE_URL = "https://privacy-notice.url"
     }
 }
