@@ -82,6 +82,7 @@ import uk.gov.govuk.design.ui.component.Title2BoldLabel
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.govkit.accessibility.isTalkBackEnabled
 
+@Suppress("LongParameterList")
 internal class AnalyticsEvents(
     val onPageView: (String, String, String) -> Unit,
     val onNavigationActionItemClicked: (String, String) -> Unit,
@@ -89,10 +90,10 @@ internal class AnalyticsEvents(
     val onQuestionSubmit: () -> Unit,
     val onMarkdownLinkClicked: (String, String) -> Unit,
     val onSourcesExpanded: () -> Unit,
-    val onExampleQuestionsViewed: () -> Unit = {},
+    val onExampleQuestionsViewed: () -> Unit,
     val onExampleQuestionSelected: (String, Int) -> Unit,
-    val onQuestionCopied: () -> Unit = {},
-    val onAnswerCopied: () -> Unit = {}
+    val onQuestionCopied: () -> Unit,
+    val onAnswerCopied: () -> Unit
 )
 
 internal class UiEvents(
