@@ -208,6 +208,51 @@ class CountryListViewModelTest {
         verify(exactly = 0) { analyticsClient.search(any(), any(), any()) }
     }
 
+    @Test
+    fun `Given search submitted with only spaces, then search analytics event is not fired`() = runTest {
+        coEvery { travelAlertsRepo.getCountries() } returns Result.Success(TravelAlertsFixtures.mockCountries)
+        viewModel.onPageView()
+        viewModel.onSearchQueryChange("   ")
+
+        viewModel.onSearchSubmitted()
+
+        verify(exactly = 0) { analyticsClient.search(any(), any(), any()) }
+    }
+
+    @Test
+    fun `Given search submitted with surrounding spaces, then trimmed query is tracked`() = runTest {
+        coEvery { travelAlertsRepo.getCountries() } returns Result.Success(TravelAlertsFixtures.mockCountries)
+        viewModel.onPageView()
+        viewModel.onSearchQueryChange(" fra ")
+
+        viewModel.onSearchSubmitted()
+
+        verify(exactly = 1) { analyticsClient.search("fra", section = "country_search") }
+    }
+
+    @Test
+    fun `Given country selected with only spaces in search, then search analytics event is not fired`() = runTest {
+        coEvery { travelAlertsRepo.getCountries() } returns Result.Success(TravelAlertsFixtures.mockCountries)
+        viewModel.onPageView()
+        viewModel.onSearchQueryChange("   ")
+
+        viewModel.onCountrySelected(TravelAlertsFixtures.mockCountries.first())
+
+        verify(exactly = 0) { analyticsClient.search(any(), any(), any()) }
+        verify { analyticsClient.toggleFunction(text = "France", section = "Travel Abroad Notifications", action = "Add") }
+    }
+
+    @Test
+    fun `Given country selected with surrounding spaces in search, then trimmed query is tracked`() = runTest {
+        coEvery { travelAlertsRepo.getCountries() } returns Result.Success(TravelAlertsFixtures.mockCountries)
+        viewModel.onPageView()
+        viewModel.onSearchQueryChange(" fra ")
+
+        viewModel.onCountrySelected(TravelAlertsFixtures.mockCountries.first())
+
+        verify(exactly = 1) { analyticsClient.search("fra", section = "country_search") }
+    }
+
     // onCountrySelected — state
 
     @Test
@@ -534,6 +579,22 @@ class CountryListViewModelTest {
                 external = false,
                 section = "Travel Abroad Notifications"
             )
+        }
+    }
+
+    @Test
+    fun `Given no results query, when closed before it settles, then search event is not fired`() = runTest {
+        coEvery { travelAlertsRepo.getCountries() } returns Result.Success(TravelAlertsFixtures.mockCountries)
+        viewModel.onPageView()
+        viewModel.onSearchQueryChange("zzz")
+        advanceTimeBy(CountryListViewModel.NO_RESULTS_SEARCH_DEBOUNCE_MS - 1)
+
+        viewModel.onCloseClick("Close")
+        advanceUntilIdle()
+
+        verify(exactly = 0) { analyticsClient.search(any(), any(), any()) }
+        verify(exactly = 1) {
+            analyticsClient.buttonClick(text = "Close", external = false, section = "Travel Abroad Notifications")
         }
     }
 

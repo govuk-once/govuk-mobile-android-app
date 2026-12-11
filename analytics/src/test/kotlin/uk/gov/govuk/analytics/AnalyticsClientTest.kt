@@ -1352,24 +1352,24 @@ class AnalyticsClientTest {
 
     @Test
     fun `Given notifications rationale settings continue tapped, then log event`() {
-        analyticsClient.notificationsRationaleSettingsContinue("EDIT")
+        analyticsClient.notificationsRationaleSettings(action = "continue", origin = "EDIT")
 
         verify {
             analyticsCoordinator.logEvent(
-                "notifications_rationale_settings_continue",
-                mapOf("origin" to "EDIT")
+                "notifications_rationale_settings",
+                mapOf("action" to "continue", "origin" to "EDIT")
             )
         }
     }
 
     @Test
-    fun `Given notifications rationale settings cancel tapped, then log event`() {
-        analyticsClient.notificationsRationaleSettingsCancel("FOLLOW")
+    fun `Given notifications rationale settings cancelled, then log event`() {
+        analyticsClient.notificationsRationaleSettings(action = "cancel", origin = "FOLLOW")
 
         verify {
             analyticsCoordinator.logEvent(
-                "notifications_rationale_settings_cancel",
-                mapOf("origin" to "FOLLOW")
+                "notifications_rationale_settings",
+                mapOf("action" to "cancel", "origin" to "FOLLOW")
             )
         }
     }

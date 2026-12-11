@@ -39,6 +39,7 @@ class FirebaseAnalyticsClient @Inject constructor(
         updatedParameters.putAll(parameters)
         updatedParameters.putAll(identifierParameters())
 
+        AnalyticsUtils.checkFirebaseLimits(name, updatedParameters)
         firebaseAnalytics.logEvent(name, mapToBundle(updatedParameters))
         firebaseIdentifiers.refresh()
     }

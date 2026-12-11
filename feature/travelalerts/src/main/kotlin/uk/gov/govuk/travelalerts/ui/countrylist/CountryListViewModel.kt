@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -72,13 +73,17 @@ class CountryListViewModel @Inject constructor(
 
     private val searchQueryChanges = MutableStateFlow("")
 
+    // Cancelled when the user closes the screen, so a pending no-results search isn't sent
+    // after the Close event.
+    private var noResultsSearchJob: Job? = null
+
     init {
         trackSearchesWithNoResults()
     }
 
     @OptIn(FlowPreview::class)
     private fun trackSearchesWithNoResults() {
-        viewModelScope.launch {
+        noResultsSearchJob = viewModelScope.launch {
             searchQueryChanges
                 .debounce(NO_RESULTS_SEARCH_DEBOUNCE_MS.milliseconds)
                 .map { it.trim() }
@@ -139,9 +144,9 @@ class CountryListViewModel @Inject constructor(
         country: Country
     ) {
         analyticsClient.toggleFunction(text = country.name, section = SECTION, action = "Add")
-        val currentState = _uiState.value
-        if (currentState is State.Loaded && currentState.searchQuery.isNotEmpty()) {
-            analyticsClient.search(currentState.searchQuery, section = SEARCH_SECTION)
+        val query = trimmedSearchQuery()
+        if (query.isNotEmpty()) {
+            analyticsClient.search(query, section = SEARCH_SECTION)
         }
         updateLoaded { copy(selectedCountry = country) }
     }
@@ -161,6 +166,7 @@ class CountryListViewModel @Inject constructor(
     fun onCloseClick(
         text: String
     ) {
+        noResultsSearchJob?.cancel()
         analyticsClient.buttonClick(text = text, external = false, section = SECTION)
     }
 
@@ -213,11 +219,13 @@ class CountryListViewModel @Inject constructor(
     }
 
     fun onSearchSubmitted() {
-        val currentState = _uiState.value
-        if (currentState is State.Loaded && currentState.searchQuery.isNotEmpty()) {
-            analyticsClient.search(currentState.searchQuery, section = SEARCH_SECTION)
-        }
+        val query = trimmedSearchQuery()
+        if (query.isEmpty()) return
+        analyticsClient.search(query, section = SEARCH_SECTION)
     }
+
+    // The list filter and the no-results search already ignore surrounding spaces.
+    private fun trimmedSearchQuery(): String = (_uiState.value as? State.Loaded)?.searchQuery?.trim().orEmpty()
 
     fun onHelpAndFeedbackClick(
         text: String
