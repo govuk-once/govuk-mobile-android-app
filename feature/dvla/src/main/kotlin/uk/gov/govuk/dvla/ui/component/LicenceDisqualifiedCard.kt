@@ -3,18 +3,21 @@ package uk.gov.govuk.dvla.ui.component
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dvla.R
+import uk.gov.govuk.dvla.util.boldifySubstring
 
 @Composable
 internal fun LicenceDisqualifiedCard(
+    description: AnnotatedString,
     onClick: (text: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LicenceStatusCard(
         title = stringResource(R.string.licence_disqualified_title),
-        description = stringResource(R.string.licence_disqualified_description),
+        description = description,
         linkText = stringResource(R.string.licence_disqualified_link_text),
         titleBackground = GovUkTheme.colourScheme.textAndIcons.primary,
         titleTextColor = GovUkTheme.colourScheme.surfaces.cardDefault,
@@ -26,8 +29,24 @@ internal fun LicenceDisqualifiedCard(
 
 @PreviewLightDark
 @Composable
-internal fun LicenceDisqualifiedCardCardPreview() {
+internal fun LicenceDisqualifiedCardPreview() {
     GovUkTheme {
-        LicenceDisqualifiedCard(onClick = {})
+        LicenceDisqualifiedCard(
+            description = AnnotatedString(stringResource(R.string.licence_disqualified_utp_description)),
+            onClick = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+internal fun LicenceDisqualifiedCardWithDatePreview() {
+    val date = "24 April 2026"
+    GovUkTheme {
+        LicenceDisqualifiedCard(
+            description = stringResource(R.string.licence_disqualified_utp_with_date_description, date)
+                .boldifySubstring(date),
+            onClick = {}
+        )
     }
 }
