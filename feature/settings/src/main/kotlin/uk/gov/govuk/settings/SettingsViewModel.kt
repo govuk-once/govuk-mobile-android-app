@@ -45,7 +45,6 @@ internal sealed class MessageRowState {
     ) : MessageRowState()
 }
 
-@Suppress("TooManyFunctions")
 @HiltViewModel
 internal class SettingsViewModel @Inject constructor(
     authRepo: AuthRepo,

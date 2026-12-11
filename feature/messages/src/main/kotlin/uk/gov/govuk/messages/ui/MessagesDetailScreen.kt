@@ -176,7 +176,6 @@ private fun MessagesDetailScreen(
     }
 }
 
-@Suppress("MagicNumber")
 @Composable
 private fun Header(
     actionColour: Color = GovUkTheme.colourScheme.textAndIcons.iconSecondary,
