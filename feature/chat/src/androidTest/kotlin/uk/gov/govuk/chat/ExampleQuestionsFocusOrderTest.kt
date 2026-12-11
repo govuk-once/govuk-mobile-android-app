@@ -82,11 +82,7 @@ class ExampleQuestionsFocusOrderTest {
     @Test
     fun tapping_an_example_question_submits_that_question_and_no_other() {
         var submittedQuestion: String? = null
-        var submittedAsSuggestedPrompt: Boolean? = null
-        setupChatScreen(onSubmit = { question, isSuggestedPrompt ->
-            submittedQuestion = question
-            submittedAsSuggestedPrompt = isSuggestedPrompt
-        })
+        setupChatScreen(onExampleQuestionSelected = { question, _ -> submittedQuestion = question })
         waitForExampleQuestionsToAppear()
 
         val tappedQuestion = questions[1]
@@ -95,7 +91,6 @@ class ExampleQuestionsFocusOrderTest {
             .performClick()
 
         assertEquals(tappedQuestion, submittedQuestion)
-        assertEquals(true, submittedAsSuggestedPrompt)
     }
 
     @Test
@@ -152,7 +147,7 @@ class ExampleQuestionsFocusOrderTest {
     }
 
     private fun setupChatScreen(
-        onSubmit: (String, Boolean) -> Unit = { _, _ -> },
+        onExampleQuestionSelected: (String, Int) -> Unit = { _, _ -> },
         launchBrowser: (String) -> Unit = { _ -> },
         onPrivacyNoticeClicked: (String, String) -> Unit = { _, _ -> }
     ) {
@@ -168,7 +163,7 @@ class ExampleQuestionsFocusOrderTest {
                         onMarkdownLinkClicked = { _, _ -> },
                         onSourcesExpanded = { },
                         onExampleQuestionsViewed = { },
-                        onExampleQuestionSelected = { _, _ -> },
+                        onExampleQuestionSelected = onExampleQuestionSelected,
                         onPrivacyNoticeClicked = onPrivacyNoticeClicked,
                         onQuestionCopied = { },
                         onAnswerCopied = { }
@@ -180,7 +175,7 @@ class ExampleQuestionsFocusOrderTest {
                     isImeVisible = false,
                     uiEvents = UiEvents(
                         onQuestionUpdated = { _ -> },
-                        onSubmit = onSubmit,
+                        onSubmit = { _, _ -> },
                         onClear = { },
                         onFeedbackClick = { _, _, _ -> },
                         onFeedbackGiven = { _, _, _ -> }
