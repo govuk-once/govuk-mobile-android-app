@@ -35,6 +35,7 @@ internal class LicenceCategoriesMapper @Inject constructor(
         guidanceLinks = dvlaUrls?.toGuidanceLinks().orEmpty()
     )
 
+    @Suppress("ReturnCount")
     fun toDetailUiModel(
         entitlement: Entitlement
     ): LicenceCategoryDetailUiModel? {
