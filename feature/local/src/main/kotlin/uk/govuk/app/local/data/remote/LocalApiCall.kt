@@ -17,7 +17,6 @@ import uk.govuk.app.local.data.remote.model.LocalAuthorityResult.LocalAuthority
 import uk.govuk.app.local.data.remote.model.LocalAuthorityResult.PostcodeEmptyOrNull
 import uk.govuk.app.local.data.remote.model.LocalAuthorityResult.PostcodeNotFound
 
-@Suppress("MagicNumber", "TooGenericExceptionCaught", "CyclomaticComplexMethod")
 internal suspend fun safeLocalApiCall(
     apiCall: suspend () -> Response<LocalAuthorityResponse>
 ): Result<LocalAuthorityResult> = try {
