@@ -175,7 +175,6 @@ class ExampleQuestionsFocusOrderTest {
                         onMarkdownLinkClicked = { _, _ -> },
                         onSourcesExpanded = { },
                         onExampleQuestionsViewed = { },
-                        onExampleQuestionSelected = onExampleQuestionSelected,
                         onPrivacyNoticeClicked = onPrivacyNoticeClicked,
                         onQuestionCopied = { },
                         onAnswerCopied = { }
@@ -190,7 +189,8 @@ class ExampleQuestionsFocusOrderTest {
                         onSubmit = onSubmit,
                         onClear = { },
                         onFeedbackClick = { _, _, _ -> },
-                        onFeedbackGiven = { _, _, _ -> }
+                        onFeedbackGiven = { _, _, _ -> },
+                        onExampleQuestionSelected = onExampleQuestionSelected
                     )
                 )
             }

@@ -99,7 +99,6 @@ class ActionMenuTest {
                         onMarkdownLinkClicked = { _, _ -> },
                         onSourcesExpanded = { },
                         onExampleQuestionsViewed = { },
-                        onExampleQuestionSelected = { _, _ -> },
                         onPrivacyNoticeClicked = { _, _ -> },
                         onQuestionCopied = { },
                         onAnswerCopied = { }
@@ -113,7 +112,8 @@ class ActionMenuTest {
                         onSubmit = { _, _ -> },
                         onClear = { },
                         onFeedbackClick = { _, _, _ -> },
-                        onFeedbackGiven = { _, _, _ -> }
+                        onFeedbackGiven = { _, _, _ -> },
+                        onExampleQuestionSelected = { _, _ -> }
                     ),
                     isTalkBackActive = isTalkBackActive
                 )

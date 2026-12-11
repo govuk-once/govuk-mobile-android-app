@@ -187,7 +187,6 @@ class ChatScrollPositionTest {
                     onMarkdownLinkClicked = { _, _ -> },
                     onSourcesExpanded = { },
                     onExampleQuestionsViewed = { },
-                    onExampleQuestionSelected = { _, _ -> },
                     onPrivacyNoticeClicked = { _, _ -> },
                     onQuestionCopied = { },
                     onAnswerCopied = { }
@@ -202,7 +201,8 @@ class ChatScrollPositionTest {
                     onSubmit = { _, _ -> },
                     onClear = { },
                     onFeedbackClick = { _, _, _ -> },
-                    onFeedbackGiven = { _, _, _ -> }
+                    onFeedbackGiven = { _, _, _ -> },
+                    onExampleQuestionSelected = { _, _ -> }
                 )
             )
         }
