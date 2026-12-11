@@ -42,6 +42,7 @@ internal sealed class ChatUiState {
     data class Default(
         val question: String = "",
         val chatEntries: LinkedHashMap<String, ChatEntry> = linkedMapOf(),
+        val pendingQuestion: String? = null,
         val isLoading: Boolean = false,
         val isPiiError: Boolean = false,
         val displayCharacterWarning: Boolean = false,
@@ -175,35 +176,48 @@ internal class ChatViewModel @Inject constructor(
     fun onSubmit(
         question: String,
         isSuggestedPrompt: Boolean
-    ) {
-        if (askQuestionJob?.isActive == true) return
+    ): Boolean {
+        if (askQuestionJob?.isActive == true) return false
 
         val isPiiError = StringCleaner.includesPII(question)
         _uiState.updateDefault { it.copy(isPiiError = isPiiError) }
 
         if (!isPiiError) {
             askQuestionJob = viewModelScope.launch {
-                _uiState.updateDefault { it.copy(isLoading = true) }
+                // Show the question immediately so the user can see it's in flight.
+                // Held outside chatEntries so it never has an id that could be sent to the api
+                _uiState.updateDefault {
+                    it.copy(
+                        isLoading = true,
+                        pendingQuestion = question.trim()
+                    )
+                }
 
-                val result = chatRepo.askQuestion(
-                    question = question.trim(),
-                    isSuggestedPrompt = isSuggestedPrompt
-                )
-                handleChatResult(result) { answeredQuestion ->
-                    addChatEntry(
-                        questionId = answeredQuestion.id,
-                        question = answeredQuestion.message,
-                        conversationId = answeredQuestion.conversationId,
-                        answerId = ""
+                try {
+                    val result = chatRepo.askQuestion(
+                        question = question.trim(),
+                        isSuggestedPrompt = isSuggestedPrompt
                     )
-                    onQuestionUpdated("")
-                    getAnswer(
-                        conversationId = answeredQuestion.conversationId,
-                        questionId = answeredQuestion.id
-                    )
+                    handleChatResult(result) { answeredQuestion ->
+                        addChatEntry(
+                            questionId = answeredQuestion.id,
+                            question = answeredQuestion.message,
+                            conversationId = answeredQuestion.conversationId,
+                            answerId = ""
+                        )
+                        onQuestionUpdated("")
+                        getAnswer(
+                            conversationId = answeredQuestion.conversationId,
+                            questionId = answeredQuestion.id
+                        )
+                    }
+                } finally {
+                    _uiState.updateDefault { it.copy(pendingQuestion = null) }
                 }
             }
         }
+
+        return !isPiiError
     }
 
     fun onQuestionUpdated(
@@ -296,6 +310,9 @@ internal class ChatViewModel @Inject constructor(
         question: String,
         index: Int
     ) {
+        // Ignore repeated or rapid taps whilst a question is already being submitted
+        if (!onSubmit(question, isSuggestedPrompt = true)) return
+
         analyticsClient.chat(type = "suggestion", section = "chat")
 
         analyticsClient.selectItemEvent(
@@ -433,6 +450,8 @@ internal class ChatViewModel @Inject constructor(
     ) {
         _uiState.updateDefault {
             it.copy(
+                // Clear in the same update so the chat is never briefly empty
+                pendingQuestion = null,
                 chatEntries = LinkedHashMap(it.chatEntries).apply {
                     put(
                         questionId,
