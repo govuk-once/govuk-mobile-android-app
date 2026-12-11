@@ -31,5 +31,6 @@ platform :android do
         track: "internal",
         release_status: "draft"
     )
+    gradle(task: "collectArtifacts")
   end
 end
