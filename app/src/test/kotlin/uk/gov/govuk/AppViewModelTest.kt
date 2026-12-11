@@ -91,7 +91,7 @@ class AppViewModelTest {
         // Default setup state, overridden by individual tests if/when required
         coEvery { configRepo.initConfig() } returns Success(Unit)
         every { appRepo.suppressedHomeWidgets } returns flowOf(emptySet())
-        every { chatFeature.shouldDisplayChatBanner } returns flowOf(true)
+        coEvery { chatFeature.removeLegacyChatIntroSeen() } returns false
         every { flagRepo.isAppAvailable() } returns true
 
         coEvery { termsRepo.getTermsAcceptanceState() } returns TermsAcceptanceState.Accepted
@@ -665,22 +665,70 @@ class AppViewModelTest {
     }
 
     @Test
-    fun `Given the chat banner should not be displayed, When init, then home widgets do not contain a chat banner`() {
-        every { configRepo.chatBanner } returns ChatBanner("id", "", "", Link("", ""))
-        coEvery { flagRepo.isChatEnabled() } returns true
-        every { chatFeature.shouldDisplayChatBanner } returns flowOf(false)
+    fun `When init, then remove the legacy chat intro seen flag`() {
+        // Ignore calls made by the view model created in setup
+        clearMocks(chatFeature, appRepo, answers = false)
+        AppViewModel(
+            timeoutManager, appRepo, loginRepo, termsRepo, configRepo, flagRepo, authRepo, topicsFeature, localFeature,
+            searchFeature, visited, chatFeature, analyticsClient, notificationsRepo, dvlaRepo, identityRepo, messagesFeature,
+            context
+        )
 
-        val viewModel =
-            AppViewModel(
-                timeoutManager, appRepo, loginRepo, termsRepo, configRepo, flagRepo, authRepo, topicsFeature, localFeature,
-                searchFeature, visited, chatFeature, analyticsClient, notificationsRepo, dvlaRepo, identityRepo, messagesFeature,
-                context
-            )
+        coVerify(exactly = 1) { chatFeature.removeLegacyChatIntroSeen() }
+    }
 
-        runTest {
-            val homeWidgets = viewModel.homeWidgets.value!!
-            assertFalse(homeWidgets.any { it is HomeWidget.Chat })
-        }
+    @Test
+    fun `Given the user completed the old chat onboarding, When init, then suppress the chat banner`() {
+        // Ignore calls made by the view model created in setup
+        clearMocks(chatFeature, appRepo, answers = false)
+        every { configRepo.chatBanner } returns ChatBanner("chat_banner_id", "", "", Link("", ""))
+        coEvery { chatFeature.removeLegacyChatIntroSeen() } returns true
+
+        AppViewModel(
+            timeoutManager, appRepo, loginRepo, termsRepo, configRepo, flagRepo, authRepo, topicsFeature, localFeature,
+            searchFeature, visited, chatFeature, analyticsClient, notificationsRepo, dvlaRepo, identityRepo, messagesFeature,
+            context
+        )
+
+        coVerify(exactly = 1) { appRepo.suppressHomeWidget("chat_banner_id") }
+    }
+
+    @Test
+    fun `Given the user did not complete the old chat onboarding, When init, then do not suppress the chat banner`() {
+        // Ignore calls made by the view model created in setup
+        clearMocks(chatFeature, appRepo, answers = false)
+        every { configRepo.chatBanner } returns ChatBanner("chat_banner_id", "", "", Link("", ""))
+        coEvery { chatFeature.removeLegacyChatIntroSeen() } returns false
+
+        AppViewModel(
+            timeoutManager, appRepo, loginRepo, termsRepo, configRepo, flagRepo, authRepo, topicsFeature, localFeature,
+            searchFeature, visited, chatFeature, analyticsClient, notificationsRepo, dvlaRepo, identityRepo, messagesFeature,
+            context
+        )
+
+        coVerify(exactly = 0) { appRepo.suppressHomeWidget(any()) }
+    }
+
+    @Test
+    fun `Given a chat banner, When chat is opened, then suppress the chat banner`() {
+        // Ignore calls made by the view model created in setup
+        clearMocks(chatFeature, appRepo, answers = false)
+        every { configRepo.chatBanner } returns ChatBanner("chat_banner_id", "", "", Link("", ""))
+
+        viewModel.onChatOpened()
+
+        coVerify(exactly = 1) { appRepo.suppressHomeWidget("chat_banner_id") }
+    }
+
+    @Test
+    fun `Given no chat banner, When chat is opened, then do not suppress a widget`() {
+        // Ignore calls made by the view model created in setup
+        clearMocks(chatFeature, appRepo, answers = false)
+        every { configRepo.chatBanner } returns null
+
+        viewModel.onChatOpened()
+
+        coVerify(exactly = 0) { appRepo.suppressHomeWidget(any()) }
     }
 
     @Test

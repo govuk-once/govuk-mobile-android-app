@@ -148,6 +148,7 @@ class CopyQuestionTest {
                         onSourcesExpanded = { },
                         onExampleQuestionsViewed = { },
                         onExampleQuestionSelected = { _, _ -> },
+                        onPrivacyNoticeClicked = { _, _ -> },
                         onQuestionCopied = onQuestionCopied,
                         onAnswerCopied = onAnswerCopied
                     ),

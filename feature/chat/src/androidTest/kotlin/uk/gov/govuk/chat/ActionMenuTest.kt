@@ -100,6 +100,7 @@ class ActionMenuTest {
                         onSourcesExpanded = { },
                         onExampleQuestionsViewed = { },
                         onExampleQuestionSelected = { _, _ -> },
+                        onPrivacyNoticeClicked = { _, _ -> },
                         onQuestionCopied = { },
                         onAnswerCopied = { }
                     ),

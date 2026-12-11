@@ -168,6 +168,7 @@ class FeedbackFocusTest {
                     onSourcesExpanded = { },
                     onExampleQuestionsViewed = { },
                     onExampleQuestionSelected = { _, _ -> },
+                    onPrivacyNoticeClicked = { _, _ -> },
                     onQuestionCopied = { },
                     onAnswerCopied = { }
                 ),
