@@ -9,6 +9,7 @@ import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.domain.LicenceDetails
 import uk.gov.govuk.dvla.domain.LicenceStatus
 import uk.gov.govuk.dvla.domain.LicenceType
+import uk.gov.govuk.dvla.domain.StatusQualifier
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState
 import uk.gov.govuk.dvla.ui.model.MenuAction
@@ -53,6 +54,10 @@ internal class LicenceSummaryMapper @Inject constructor(
             return LicenceSummaryUiState.LicenceRevokedForMedicalReasons(reapplyUrl(dvlaUrls))
         }
 
+        if (details.isDisqualifiedUntilTestPassedWithNoDate()) {
+            return LicenceSummaryUiState.Disqualified(disqualifiedUntilTestPassedUrl(dvlaUrls))
+        }
+
         if (details.licenceStatus != LicenceStatus.VALID && details.licenceStatus != LicenceStatus.EXPIRED) {
             return LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
         }
@@ -83,6 +88,10 @@ internal class LicenceSummaryMapper @Inject constructor(
             )
         )
     }
+
+    private fun LicenceDetails.isDisqualifiedUntilTestPassedWithNoDate() = licenceStatus == LicenceStatus.DISQUALIFIED &&
+        statusQualifier == StatusQualifier.UNTIL_TEST_PASSED &&
+        (disqualifiedUntil == null || disqualifiedUntil.isInThePast())
 
     internal fun notAvailableUrl(
         dvlaUrls: DvlaUrls?
@@ -201,6 +210,10 @@ internal class LicenceSummaryMapper @Inject constructor(
             )
         )
     }
+
+    private fun disqualifiedUntilTestPassedUrl(
+        dvlaUrls: DvlaUrls?
+    ) = UrlModel(dvlaUrls?.disqualificationUntilTest?.takeIf { it.isNotBlank() } ?: Urls.GOV_UK_HOME)
 
     private fun getLicenceExpiringStyle(
         dvlaUrls: DvlaUrls?
