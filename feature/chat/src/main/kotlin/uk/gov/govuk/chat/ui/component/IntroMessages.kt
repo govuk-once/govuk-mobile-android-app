@@ -142,11 +142,12 @@ private fun ExampleQuestions(
             modifier = Modifier.clearAndSetSemantics {}
         )
 
-        // Left aligned, with a gap on the right so the questions don't run to the edge
+        // Left aligned, with a gap on the right so the questions don't run to the edge.
+        // The 0.5dp start padding stops the card borders being clipped at the left edge (as on iOS)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(end = GovUkTheme.spacing.medium)
+                .padding(start = 0.5.dp, end = GovUkTheme.spacing.medium)
                 .semantics { isTraversalGroup = true }
         ) {
             chatExampleQuestions.forEachIndexed { index, exampleQuestion ->
