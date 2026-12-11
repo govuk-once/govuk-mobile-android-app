@@ -213,7 +213,6 @@ class NotificationsRationaleViewModel @Inject constructor(
         )
     }
 
-    @Suppress("UnusedParameter")
     fun onResume(
         countrySlug: String
     ) {

@@ -32,7 +32,6 @@ internal class TravelAlertsRepoImpl @Inject constructor(
         val value: T,
         val lastUpdated: Instant = Instant.now()
     ) {
-        @Suppress("MagicNumber")
         fun hasExpired(
             now: Instant
         ): Boolean = now.isAfter(lastUpdated.plus(300, ChronoUnit.SECONDS))

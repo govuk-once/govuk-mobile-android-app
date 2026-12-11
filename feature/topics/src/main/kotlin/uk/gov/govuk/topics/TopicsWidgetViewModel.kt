@@ -26,7 +26,6 @@ internal enum class TopicsCategory {
     ALL
 }
 
-@Suppress("MagicNumber")
 @HiltViewModel
 internal class TopicsWidgetViewModel @Inject constructor(
     private val topicsRepo: TopicsRepo,

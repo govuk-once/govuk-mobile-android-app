@@ -22,7 +22,6 @@ import uk.gov.govuk.notifications.data.NotificationsRepo
 import uk.gov.govuk.travelalerts.data.TravelAlertsRepo
 import uk.gov.govuk.travelalerts.data.model.Country
 
-@Suppress("TooManyFunctions")
 @HiltViewModel
 class CountryListViewModel @Inject constructor(
     private val travelAlertsRepo: TravelAlertsRepo,
