@@ -184,11 +184,14 @@ internal class ChatViewModel @Inject constructor(
 
         if (!isPiiError) {
             askQuestionJob = viewModelScope.launch {
-                _uiState.updateDefault { it.copy(isLoading = true) }
-
                 // Show the question immediately so the user can see it's in flight.
                 // Held outside chatEntries so it never has an id that could be sent to the api
-                _uiState.updateDefault { it.copy(pendingQuestion = question.trim()) }
+                _uiState.updateDefault {
+                    it.copy(
+                        isLoading = true,
+                        pendingQuestion = question.trim()
+                    )
+                }
 
                 try {
                     val result = chatRepo.askQuestion(
@@ -200,8 +203,7 @@ internal class ChatViewModel @Inject constructor(
                             questionId = answeredQuestion.id,
                             question = answeredQuestion.message,
                             conversationId = answeredQuestion.conversationId,
-                            answerId = "",
-                            clearPendingQuestion = true
+                            answerId = ""
                         )
                         onQuestionUpdated("")
                         getAnswer(
@@ -444,13 +446,12 @@ internal class ChatViewModel @Inject constructor(
         questionId: String,
         question: String,
         conversationId: String,
-        answerId: String,
-        clearPendingQuestion: Boolean = false
+        answerId: String
     ) {
         _uiState.updateDefault {
             it.copy(
                 // Clear in the same update so the chat is never briefly empty
-                pendingQuestion = if (clearPendingQuestion) null else it.pendingQuestion,
+                pendingQuestion = null,
                 chatEntries = LinkedHashMap(it.chatEntries).apply {
                     put(
                         questionId,
