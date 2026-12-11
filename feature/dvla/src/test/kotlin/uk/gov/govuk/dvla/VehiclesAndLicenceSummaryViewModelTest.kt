@@ -401,6 +401,29 @@ class VehiclesAndLicenceSummaryViewModelTest {
         }
 
     @Test
+    fun `Given getLicenceDetails returns CustomerNotFound, when viewModel initialised, then licence state becomes NotAvailable`() =
+        runTest(dispatcher) {
+            val notAvailableUrl = UrlModel("https://driver-and-vehicles-account.service.gov.uk/driver_details")
+            every { dvlaRepo.linkState } returns MutableStateFlow(ServiceLinkStatus.LINKED)
+            coEvery { dvlaRepo.getLicenceDetails() } returns LicenceDetailsResult.CustomerNotFound
+            coEvery { dvlaRepo.getCustomerVehicles() } returns Result.Error()
+            every { licenceMapper.notAvailableUrl(any()) } returns notAvailableUrl
+
+            val viewModel = VehiclesAndLicenceSummaryViewModel(
+                dvlaRepo,
+                vehicleMapper,
+                licenceMapper,
+                analyticsClient,
+                configRepo
+            )
+
+            advanceUntilIdle()
+
+            val currentState = viewModel.uiState.value as UiState.Default
+            assertEquals(LicenceSummaryUiState.NotAvailable(notAvailableUrl), currentState.licenceState)
+        }
+
+    @Test
     fun `When onButtonClicked is called, then analytics event is fired with correct parameters`() = runTest(dispatcher) {
         every { dvlaRepo.linkState } returns MutableStateFlow(ServiceLinkStatus.LINKED)
 

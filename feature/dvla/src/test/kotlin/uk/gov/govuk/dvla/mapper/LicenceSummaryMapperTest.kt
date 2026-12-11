@@ -12,6 +12,7 @@ import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.domain.LicenceDetails
 import uk.gov.govuk.dvla.domain.LicenceStatus
 import uk.gov.govuk.dvla.domain.LicenceType
+import uk.gov.govuk.dvla.domain.StatusQualifier
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState
 import uk.gov.govuk.dvla.ui.model.dvlaUrls
 import uk.gov.govuk.dvla.util.StringProvider
@@ -32,7 +33,8 @@ class LicenceSummaryMapperTest {
     private fun makeLicenceDetails(
         status: LicenceStatus,
         expiryDate: LocalDate? = LocalDate.now().plusYears(1),
-        type: LicenceType = LicenceType.FULL
+        type: LicenceType = LicenceType.FULL,
+        statusQualifier: StatusQualifier? = null
     ) = LicenceDetails(
         licenceType = type,
         drivingLicenceNumber = "ARENO803236AA170",
@@ -41,7 +43,8 @@ class LicenceSummaryMapperTest {
         driverLastName = "Areno",
         driverFullAddress = "29 Orchard Drive\nMilton Keynes\nPA98 J83",
         tokenValidToDate = expiryDate,
-        licenceStatus = status
+        licenceStatus = status,
+        statusQualifier = statusQualifier
     )
 
     private fun successLicence(
@@ -193,5 +196,23 @@ class LicenceSummaryMapperTest {
             Urls.GOV_UK_HOME,
             (result as LicenceSummaryUiState.LicenceRevokedForMedicalReasons).url.originalUrl
         )
+    }
+
+    @Test
+    fun `Given statusQualifier is PHOTO_LICENCE_INVITATION_SENT, then result is NotAvailable`() {
+        val result = mapper.toUiModel(
+            makeLicenceDetails(status = LicenceStatus.VALID, statusQualifier = StatusQualifier.PHOTO_LICENCE_INVITATION_SENT),
+            dvlaUrls
+        )
+        assertTrue(result is LicenceSummaryUiState.NotAvailable)
+    }
+
+    @Test
+    fun `Given statusQualifier is FOR_REASSESSMENT_ONLY, then result is NotAvailable`() {
+        val result = mapper.toUiModel(
+            makeLicenceDetails(status = LicenceStatus.VALID, statusQualifier = StatusQualifier.FOR_REASSESSMENT_ONLY),
+            dvlaUrls
+        )
+        assertTrue(result is LicenceSummaryUiState.NotAvailable)
     }
 }

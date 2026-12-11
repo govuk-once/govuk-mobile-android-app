@@ -18,6 +18,8 @@ import uk.gov.govuk.dvla.mapper.LicenceSummaryMapper
 import uk.gov.govuk.dvla.mapper.VehicleSummaryMapper
 import uk.gov.govuk.dvla.ui.model.DrivingView
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState
+import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState.NoLicence
+import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState.NotAvailable
 import uk.gov.govuk.dvla.ui.model.UiState
 import uk.gov.govuk.dvla.ui.model.UrlModel
 import uk.gov.govuk.dvla.ui.model.VehiclesSummaryUiState
@@ -174,14 +176,17 @@ internal class VehiclesAndLicenceSummaryViewModel @Inject constructor(
             val newState = when (val result = dvlaRepo.getLicenceDetails()) {
                 is LicenceDetailsResult.Success -> licenceMapper.toUiModel(result.details, dvlaUrls)
 
-                is LicenceDetailsResult.NotFound -> LicenceSummaryUiState.NoLicence
+                is LicenceDetailsResult.NotFound -> NoLicence
                 is LicenceDetailsResult.NotAvailableForEnquiry ->
-                    LicenceSummaryUiState.NotAvailable(licenceMapper.notAvailableUrl(dvlaUrls))
+                    NotAvailable(licenceMapper.notAvailableUrl(dvlaUrls))
 
                 is LicenceDetailsResult.Failure -> {
                     val fallbackUrl = UrlModel(dvlaUrls?.driverDetails ?: Urls.GOV_UK_HOME)
                     LicenceSummaryUiState.Error(fallbackUrl)
                 }
+
+                is LicenceDetailsResult.CustomerNotFound ->
+                    NotAvailable(licenceMapper.notAvailableUrl(dvlaUrls))
             }
 
             updateLicenceState(newState)
