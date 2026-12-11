@@ -45,7 +45,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -89,7 +92,9 @@ internal class AnalyticsEvents(
     val onSourcesExpanded: () -> Unit,
     val onExampleQuestionsViewed: () -> Unit,
     val onExampleQuestionSelected: (String, Int) -> Unit,
-    val onPrivacyNoticeClicked: (String, String) -> Unit
+    val onPrivacyNoticeClicked: (String, String) -> Unit,
+    val onQuestionCopied: () -> Unit,
+    val onAnswerCopied: () -> Unit
 )
 
 internal class UiEvents(
@@ -169,7 +174,9 @@ internal fun ChatRoute(
                         },
                         onPrivacyNoticeClicked = { text, url ->
                             viewModel.onPrivacyPolicyView(text = text, url = url)
-                        }
+                        },
+                        onQuestionCopied = { viewModel.onQuestionCopied() },
+                        onAnswerCopied = { viewModel.onAnswerCopied() }
                     ),
                     launchBrowser = launchBrowser,
                     hasConversation = it.chatEntries.isNotEmpty(),
@@ -206,6 +213,7 @@ internal fun ChatRoute(
     }
 }
 
+@Suppress("MagicNumber")
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ChatScreen(
@@ -227,6 +235,9 @@ internal fun ChatScreen(
     val coroutineScope = rememberCoroutineScope()
     var showPiiErrorDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val hapticFeedback = LocalHapticFeedback.current
+    val questionClipLabel = stringResource(R.string.clipboard_label_question)
+    val answerClipLabel = stringResource(R.string.clipboard_label_answer)
     val headerFocusRequester = remember { FocusRequester() }
 
     LaunchedEffect(uiState.isPiiError) {
@@ -313,10 +324,13 @@ internal fun ChatScreen(
                                 listState.animateScrollBy(128f)
                             }
                         },
-                        onCopyText = { text ->
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            val clip = ClipData.newPlainText("Markdown content", text)
-                            clipboard.setPrimaryClip(clip)
+                        onCopyQuestion = { text ->
+                            text.copyToClipboard(context, questionClipLabel, hapticFeedback)
+                            analyticsEvents.onQuestionCopied()
+                        },
+                        onCopyAnswer = { text ->
+                            text.copyToClipboard(context, answerClipLabel, hapticFeedback)
+                            analyticsEvents.onAnswerCopied()
                         }
                     )
 
@@ -429,6 +443,7 @@ private enum class FeedbackSelection { Icons, Positive, Negative, ThankYou }
 private const val THANK_YOU_DELAY_MILLIS = 500L
 private const val ANIMATION_DURATION = 200
 
+@Suppress("CyclomaticComplexMethod")
 @Composable
 private fun AnimatedFeedback(
     chatEntry: ChatEntryModel,
@@ -716,6 +731,18 @@ private fun FeedbackThankYou(
     }
 }
 
+private fun String.copyToClipboard(
+    context: Context,
+    label: String,
+    hapticFeedback: HapticFeedback
+) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    val clip = ClipData.newPlainText(label, this)
+    clipboard.setPrimaryClip(clip)
+
+    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+}
+
 private fun analyticsEvents() = AnalyticsEvents(
     onPageView = { _, _, _ -> },
     onFunctionActionItemClicked = { _, _, _ -> },
@@ -725,7 +752,9 @@ private fun analyticsEvents() = AnalyticsEvents(
     onSourcesExpanded = { },
     onExampleQuestionsViewed = { },
     onExampleQuestionSelected = { _, _ -> },
-    onPrivacyNoticeClicked = { _, _ -> }
+    onPrivacyNoticeClicked = { _, _ -> },
+    onQuestionCopied = { },
+    onAnswerCopied = { }
 )
 
 private fun clickEvents() = UiEvents(

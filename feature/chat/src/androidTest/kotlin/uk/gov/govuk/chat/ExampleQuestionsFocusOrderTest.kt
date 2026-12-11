@@ -169,7 +169,9 @@ class ExampleQuestionsFocusOrderTest {
                         onSourcesExpanded = { },
                         onExampleQuestionsViewed = { },
                         onExampleQuestionSelected = { _, _ -> },
-                        onPrivacyNoticeClicked = onPrivacyNoticeClicked
+                        onPrivacyNoticeClicked = onPrivacyNoticeClicked,
+                        onQuestionCopied = { },
+                        onAnswerCopied = { }
                     ),
                     launchBrowser = launchBrowser,
                     hasConversation = false,

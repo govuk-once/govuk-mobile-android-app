@@ -48,6 +48,7 @@ internal sealed class ChatUiState {
     ) : ChatUiState()
 }
 
+@Suppress("TooManyFunctions")
 @HiltViewModel
 internal class ChatViewModel @Inject constructor(
     private val chatRepo: ChatRepo,
@@ -320,6 +321,22 @@ internal class ChatViewModel @Inject constructor(
             text = Analytics.RESPONSE_SOURCE_LINKS_OPENED,
             section = Analytics.RESPONSE,
             action = Analytics.RESPONSE_SOURCE_LINKS_OPENED
+        )
+    }
+
+    fun onQuestionCopied() {
+        analyticsClient.menuItemFunction(
+            text = Analytics.COPY_TO_CLIPBOARD,
+            section = Analytics.QUESTION,
+            action = Analytics.COPY
+        )
+    }
+
+    fun onAnswerCopied() {
+        analyticsClient.menuItemFunction(
+            text = Analytics.COPY_TO_CLIPBOARD,
+            section = Analytics.RESPONSE,
+            action = Analytics.COPY
         )
     }
 
