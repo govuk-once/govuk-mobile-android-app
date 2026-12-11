@@ -44,49 +44,58 @@ fun NavGraphBuilder.chatGraph(
                 modifier = modifier
             )
         }
-        composable(CHAT_ONBOARDING_PAGE_1_ROUTE) {
-            OnboardingPageOneRoute(
-                onClick = {
-                    navController.navigateToOnboardingPageTwo()
-                },
-                onCancel = {
-                    onCancelOnboarding()
-                },
-                modifier = modifier
-                    .windowInsetsPadding(WindowInsets.statusBars)
-            )
-        }
-        composable(CHAT_ONBOARDING_PAGE_2_ROUTE) {
-            OnboardingPageTwoRoute(
-                onClick = {
-                    navController.navigateToOnboardingPageThree()
-                },
-                onCancel = {
-                    onCancelOnboarding()
-                },
-                onBack = {
-                    navController.navigateToOnboardingPageOne()
-                },
-                modifier = modifier
-                    .windowInsetsPadding(WindowInsets.statusBars)
-            )
-        }
-        composable(CHAT_ONBOARDING_PAGE_3_ROUTE) {
-            OnboardingPageThreeRoute(
-                onClick = {
-                    navController.navigateToChat()
-                },
-                onCancel = {
-                    onCancelOnboarding()
-                },
-                onBack = {
-                    navController.navigateToOnboardingPageTwo()
-                },
-                launchBrowser = launchBrowser,
-                modifier = modifier
-                    .windowInsetsPadding(WindowInsets.statusBars)
-            )
-        }
+        chatOnboardingGraph(navController, launchBrowser, onCancelOnboarding, modifier)
+    }
+}
+
+private fun NavGraphBuilder.chatOnboardingGraph(
+    navController: NavHostController,
+    launchBrowser: (url: String) -> Unit,
+    onCancelOnboarding: () -> Unit,
+    modifier: Modifier
+) {
+    composable(CHAT_ONBOARDING_PAGE_1_ROUTE) {
+        OnboardingPageOneRoute(
+            onClick = {
+                navController.navigateToOnboardingPageTwo()
+            },
+            onCancel = {
+                onCancelOnboarding()
+            },
+            modifier = modifier
+                .windowInsetsPadding(WindowInsets.statusBars)
+        )
+    }
+    composable(CHAT_ONBOARDING_PAGE_2_ROUTE) {
+        OnboardingPageTwoRoute(
+            onClick = {
+                navController.navigateToOnboardingPageThree()
+            },
+            onCancel = {
+                onCancelOnboarding()
+            },
+            onBack = {
+                navController.navigateToOnboardingPageOne()
+            },
+            modifier = modifier
+                .windowInsetsPadding(WindowInsets.statusBars)
+        )
+    }
+    composable(CHAT_ONBOARDING_PAGE_3_ROUTE) {
+        OnboardingPageThreeRoute(
+            onClick = {
+                navController.navigateToChat()
+            },
+            onCancel = {
+                onCancelOnboarding()
+            },
+            onBack = {
+                navController.navigateToOnboardingPageTwo()
+            },
+            launchBrowser = launchBrowser,
+            modifier = modifier
+                .windowInsetsPadding(WindowInsets.statusBars)
+        )
     }
 }
 
