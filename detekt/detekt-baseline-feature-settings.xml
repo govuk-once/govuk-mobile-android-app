@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongParameterList:SettingsScreen.kt$SettingsActions$( val onPageView: () -&gt; Unit, val onAccountClick: () -&gt; Unit, val onYourAccountsClick: (String) -&gt; Unit, val onMessagesClick: () -&gt; Unit, val onSignOutClick: () -&gt; Unit, val onNotificationsClick: () -&gt; Unit, val onBiometricsClick: (String) -&gt; Unit, val onAnalyticsConsentChange: (Boolean) -&gt; Unit, val onPrivacyPolicyClick: () -&gt; Unit, val onHelpClick: () -&gt; Unit, val onAccessibilityStatementClick: () -&gt; Unit, val onLicenseClick: () -&gt; Unit, val onTermsAndConditionsClick: () -&gt; Unit )</ID>
+    <ID>LongParameterList:SettingsScreen.kt$SettingsRouteActions$( val onAccountClick: () -&gt; Unit, val onSignOutClick: () -&gt; Unit, val onYourAccountsClick: () -&gt; Unit, val onMessagesClick: () -&gt; Unit, val onNotificationsClick: () -&gt; Unit, val onBiometricsClick: () -&gt; Unit, val onPrivacyPolicyClick: () -&gt; Unit, val onHelpClick: () -&gt; Unit, val onAccessibilityStatementClick: () -&gt; Unit, val onOpenSourceLicenseClick: () -&gt; Unit, val onTermsAndConditionsClick: () -&gt; Unit )</ID>
+    <ID>MagicNumber:YourAccountsViewModel.kt$YourAccountsViewModel$5000</ID>
+    <ID>MatchingDeclarationName:SettingsScreen.kt$SettingsRouteActions</ID>
+    <ID>TooManyFunctions:SettingsViewModel.kt$SettingsViewModel : ViewModel</ID>
+  </CurrentIssues>
+</SmellBaseline>

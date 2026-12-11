@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:LocalApiCall.kt$internal suspend fun safeLocalApiCall( apiCall: suspend () -&gt; Response&lt;LocalAuthorityResponse&gt; ): Result&lt;LocalAuthorityResult&gt;</ID>
+    <ID>InvalidPackageDeclaration:DefaultLocalFeatureTest.kt$package uk.govuk.app.loca</ID>
+    <ID>MagicNumber:LocalApiCall.kt$400</ID>
+    <ID>MagicNumber:LocalApiCall.kt$404</ID>
+    <ID>MagicNumber:LocalApiCall.kt$418</ID>
+    <ID>MagicNumber:LocalApiCall.kt$429</ID>
+    <ID>TooGenericExceptionCaught:LocalApiCall.kt$e: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>
