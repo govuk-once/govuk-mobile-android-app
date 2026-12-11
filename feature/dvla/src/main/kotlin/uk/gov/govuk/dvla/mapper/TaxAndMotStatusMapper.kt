@@ -26,7 +26,6 @@ import uk.gov.govuk.dvla.util.resolveDaysUntil
 import uk.gov.govuk.dvla.util.resolveSummaryDescription
 import uk.gov.govuk.dvla.util.toSummaryDisplayFormat
 
-@Suppress("TooManyFunctions")
 internal class TaxAndMotStatusMapper @Inject constructor(
     private val stringProvider: StringProvider
 ) {

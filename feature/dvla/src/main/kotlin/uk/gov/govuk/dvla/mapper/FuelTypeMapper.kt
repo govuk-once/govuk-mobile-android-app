@@ -3,7 +3,6 @@ package uk.gov.govuk.dvla.mapper
 import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.domain.FuelType
 
-@Suppress("LongMethod")
 internal fun FuelType.getResources() = when (this) {
     FuelType.PETROL -> Triple(
         R.drawable.ic_petrol_diesel,

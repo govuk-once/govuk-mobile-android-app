@@ -32,7 +32,6 @@ const val ARG_REG_NUMBER = "registration_number"
 const val ARG_CATEGORY_CODE = "category_code"
 const val ARG_ENTITLEMENT_TYPE = "entitlement_type"
 
-@Suppress("LongMethod", "LongParameterList")
 fun NavGraphBuilder.dvlaGraph(
     onBack: () -> Unit,
     onIntroClose: () -> Unit,
