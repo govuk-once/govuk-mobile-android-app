@@ -3,7 +3,6 @@ package uk.gov.govuk.dvla
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -18,11 +17,13 @@ import uk.gov.govuk.dvla.mapper.LicenceSummaryMapper
 import uk.gov.govuk.dvla.mapper.VehicleSummaryMapper
 import uk.gov.govuk.dvla.ui.model.DrivingView
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState
-import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState.*
+import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState.NoLicence
+import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState.NotAvailable
 import uk.gov.govuk.dvla.ui.model.UiState
 import uk.gov.govuk.dvla.ui.model.UrlModel
 import uk.gov.govuk.dvla.ui.model.VehiclesSummaryUiState
 import uk.gov.govuk.govkit.browser.Urls
+import javax.inject.Inject
 
 @HiltViewModel
 internal class VehiclesAndLicenceSummaryViewModel @Inject constructor(
@@ -175,17 +176,17 @@ internal class VehiclesAndLicenceSummaryViewModel @Inject constructor(
             val newState = when (val result = dvlaRepo.getLicenceDetails()) {
                 is LicenceDetailsResult.Success -> licenceMapper.toUiModel(result.details, dvlaUrls)
 
-                is LicenceDetailsResult.NotFound -> LicenceSummaryUiState.NoLicence
+                is LicenceDetailsResult.NotFound -> NoLicence
                 is LicenceDetailsResult.NotAvailableForEnquiry ->
                     NotAvailable(licenceMapper.notAvailableUrl(dvlaUrls))
 
                 is LicenceDetailsResult.Failure -> {
                     val fallbackUrl = UrlModel(dvlaUrls?.driverDetails ?: Urls.GOV_UK_HOME)
-                    Error(fallbackUrl)
+                    LicenceSummaryUiState.Error(fallbackUrl)
                 }
 
                 is LicenceDetailsResult.NotAvailable ->
-                    LicenceSummaryUiState.NotAvailable(licenceMapper.notAvailableUrl(dvlaUrls))
+                    NotAvailable(licenceMapper.notAvailableUrl(dvlaUrls))
             }
 
             updateLicenceState(newState)
