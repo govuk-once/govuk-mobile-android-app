@@ -3,6 +3,9 @@ package uk.gov.govuk.dvla.remote.model.common
 import com.google.gson.annotations.SerializedName
 
 enum class StatusQualifier {
+    @SerializedName("For re-assessment only")
+    FOR_REASSESSMENT_ONLY,
+
     @SerializedName("Photo licence invitation sent")
     PHOTO_LICENCE_INVITATION_SENT,
 
