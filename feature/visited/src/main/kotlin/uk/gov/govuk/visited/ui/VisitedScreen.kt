@@ -40,6 +40,7 @@ import uk.gov.govuk.visited.VisitedUiState
 import uk.gov.govuk.visited.VisitedViewModel
 import uk.gov.govuk.visited.ui.model.VisitedUi
 
+@Suppress("MagicNumber")
 @Composable
 internal fun VisitedRoute(
     onBack: () -> Unit,
