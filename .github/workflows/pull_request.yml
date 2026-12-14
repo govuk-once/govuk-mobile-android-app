@@ -50,6 +50,9 @@ jobs:
       - name: Lint
         run: ./gradlew lint
 
+      - name: Detekt
+        run: ./gradlew detekt
+
       - name: Unit Test with Code Coverage
         run: ./gradlew koverXmlReportDebug
 

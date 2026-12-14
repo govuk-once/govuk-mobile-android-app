@@ -31,6 +31,7 @@ internal class TermsRepo @Inject constructor(
         termsDataStore.setTermsAcceptedDate(acceptedDate)
     }
 
+    @Suppress("ReturnCount", "TooGenericExceptionCaught")
     internal suspend fun getTermsAcceptanceState(): TermsAcceptanceState {
         val terms = configRepo.termsAndConditions ?: return TermsAcceptanceState.Error
         val termsAcceptedAt = getTermsAcceptedDate() ?: return TermsAcceptanceState.NewUser(terms.url)

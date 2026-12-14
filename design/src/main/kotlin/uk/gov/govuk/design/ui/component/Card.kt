@@ -628,6 +628,7 @@ private fun resolveDrillInCardColours(
     )
 }
 
+@Suppress("MagicNumber")
 @Composable
 fun AccountConnectionCard(
     title: String,

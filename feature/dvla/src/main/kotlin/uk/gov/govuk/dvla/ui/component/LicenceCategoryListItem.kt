@@ -1,7 +1,10 @@
 package uk.gov.govuk.dvla.ui.component
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,8 +17,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -27,7 +33,9 @@ import uk.gov.govuk.design.ui.component.LargeTitleBoldLabel
 import uk.gov.govuk.design.ui.component.ListDivider
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dvla.R
+import uk.gov.govuk.dvla.ui.model.CategoryListItemColours
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryUiModel
+import uk.gov.govuk.dvla.util.toSpacedString
 
 @Composable
 internal fun CategoryListItem(
@@ -36,12 +44,21 @@ internal fun CategoryListItem(
     modifier: Modifier = Modifier,
     showDivider: Boolean = true
 ) {
-    val categoryAltText = stringResource(R.string.licence_category_alt_text, category.code)
+    val categoryAltText = stringResource(R.string.licence_category_alt_text, category.code.toSpacedString())
+
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+    val colours = resolveCategoryListItemColours(isFocused = isFocused)
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onInfoClick)
+            .background(colours.background)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                onClick = onInfoClick
+            )
             .clearAndSetSemantics {
                 contentDescription = categoryAltText
                 onClick {
@@ -57,14 +74,18 @@ internal fun CategoryListItem(
                 .padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            LargeTitleBoldLabel(text = category.code, modifier = Modifier.weight(1f))
+            LargeTitleBoldLabel(
+                text = category.code,
+                color = colours.content,
+                modifier = Modifier.weight(1f)
+            )
 
             category.icon?.let { icon ->
                 Spacer(Modifier.width(12.dp))
                 Icon(
                     painter = painterResource(icon),
                     contentDescription = null,
-                    tint = GovUkTheme.colourScheme.textAndIcons.primary
+                    tint = colours.content
                 )
                 Spacer(Modifier.width(12.dp))
             }
@@ -76,7 +97,7 @@ internal fun CategoryListItem(
                 Icon(
                     imageVector = Icons.Outlined.Info,
                     contentDescription = null,
-                    tint = GovUkTheme.colourScheme.textAndIcons.link
+                    tint = colours.infoIcon
                 )
             }
         }
@@ -85,6 +106,24 @@ internal fun CategoryListItem(
             ListDivider(Modifier.fillMaxWidth())
         }
     }
+}
+
+@Composable
+private fun resolveCategoryListItemColours(
+    isFocused: Boolean
+): CategoryListItemColours = if (isFocused) {
+    val focusedContent = GovUkTheme.colourScheme.textAndIcons.focused
+    CategoryListItemColours(
+        background = GovUkTheme.colourScheme.surfaces.focused,
+        content = focusedContent,
+        infoIcon = focusedContent
+    )
+} else {
+    CategoryListItemColours(
+        background = Color.Transparent,
+        content = GovUkTheme.colourScheme.textAndIcons.primary,
+        infoIcon = GovUkTheme.colourScheme.textAndIcons.link
+    )
 }
 
 @PreviewLightDark

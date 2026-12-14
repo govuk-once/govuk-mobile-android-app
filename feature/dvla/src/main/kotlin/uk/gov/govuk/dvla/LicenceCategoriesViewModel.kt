@@ -60,7 +60,7 @@ internal class LicenceCategoriesViewModel @Inject constructor(
         )
     }
 
-    fun onFurtherInfoLinkClicked(
+    fun onGuidanceLinkClicked(
         text: String,
         url: String
     ) {

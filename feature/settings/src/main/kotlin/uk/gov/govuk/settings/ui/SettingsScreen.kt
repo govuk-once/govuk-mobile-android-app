@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package uk.gov.govuk.settings.ui
 
 import androidx.compose.foundation.Image
@@ -56,6 +58,7 @@ import uk.gov.govuk.settings.R
 import uk.gov.govuk.settings.SettingsUiState
 import uk.gov.govuk.settings.SettingsViewModel
 
+@Suppress("LongParameterList")
 internal class SettingsRouteActions(
     val onAccountClick: () -> Unit,
     val onSignOutClick: () -> Unit,
@@ -140,6 +143,7 @@ internal fun SettingsRoute(
     }
 }
 
+@Suppress("LongParameterList")
 private class SettingsActions(
     val onPageView: () -> Unit,
     val onAccountClick: () -> Unit,

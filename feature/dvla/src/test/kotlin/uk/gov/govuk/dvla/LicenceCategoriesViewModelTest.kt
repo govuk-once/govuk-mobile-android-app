@@ -86,8 +86,8 @@ class LicenceCategoriesViewModelTest {
     }
 
     @Test
-    fun `When onFurtherInfoLinkClicked called, then external button click is tracked`() {
-        viewModel.onFurtherInfoLinkClicked(
+    fun `When onGuidanceLinkClicked called, then external button click is tracked`() {
+        viewModel.onGuidanceLinkClicked(
             text = "Vehicle weights explained",
             url = "https://www.gov.uk/vehicle-weights-explained"
         )

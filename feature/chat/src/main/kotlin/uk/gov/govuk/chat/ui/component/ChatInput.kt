@@ -53,6 +53,7 @@ import uk.gov.govuk.config.data.remote.model.ChatUrls
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 
+@Suppress("MagicNumber", "LongParameterList")
 @Composable
 internal fun ChatInput(
     uiState: ChatUiState.Default,
@@ -284,6 +285,7 @@ private fun CharacterCountMessage(
     }
 }
 
+@Suppress("MagicNumber")
 @Composable
 private fun AnimateIcon(
     visible: Boolean,

@@ -38,8 +38,8 @@ internal fun LicenceCategoriesRoute(
                     viewModel.onCategoryInfoClicked()
                     onCategoryInfoClick(code, type)
                 },
-                onFurtherInfoLinkClick = { text, url ->
-                    viewModel.onFurtherInfoLinkClicked(text, url)
+                onGuidanceLinkClick = { text, url ->
+                    viewModel.onGuidanceLinkClicked(text, url)
                     launchBrowser(url)
                 },
                 modifier = modifier
