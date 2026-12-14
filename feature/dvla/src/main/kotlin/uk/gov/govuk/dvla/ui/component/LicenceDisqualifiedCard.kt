@@ -75,3 +75,17 @@ internal fun LicenceDisqualifiedUntilExtendedTestCardWithDatePreview() {
         )
     }
 }
+
+
+@PreviewLightDark
+@Composable
+internal fun LicenceDisqualifiedNoQualifierCardWithDatePreview() {
+    val date = "24 April 2026"
+    GovUkTheme {
+        LicenceDisqualifiedCard(
+            description = stringResource(R.string.licence_disqualified_no_qualifier_with_date_description, date)
+                .boldifySubstring(date),
+            onClick = {}
+        )
+    }
+}

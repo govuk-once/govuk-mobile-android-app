@@ -36,7 +36,6 @@ internal class LicenceSummaryMapper @Inject constructor(
 ) {
     private companion object {
         const val UPPER_RANGE_OF_EXPIRY_DAYS = 56
-
         val NO_LICENCE_STATUSES = setOf(
             LicenceStatus.SURRENDERED,
             LicenceStatus.SURRENDERED_VOLUNTARILY,
@@ -103,11 +102,39 @@ internal class LicenceSummaryMapper @Inject constructor(
     ): LicenceSummaryUiState = when (details.statusQualifier) {
         StatusQualifier.UNTIL_TEST_PASSED ->
             getDisqualifiedUntilTestPassed(details.disqualifiedUntil, dvlaUrls)
+
         StatusQualifier.UNTIL_EXTENDED_TEST_PASSED ->
             getDisqualifiedUntilExtendedTestPassed(details.disqualifiedUntil, dvlaUrls)
+
+        null -> getDisqualifiedNoQualifier(details.disqualifiedUntil, dvlaUrls)
+
         else -> LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
     }
 
+    // statusQualifier null (GOVUKAPP-4518)
+    // disqualifiedUntil: no date or today/future -> Disqualified, date in the past -> NotAvailable
+    private fun getDisqualifiedNoQualifier(
+        banEndDate: LocalDate?,
+        dvlaUrls: DvlaUrls?
+    ): LicenceSummaryUiState {
+        if (banEndDate.isInThePast()) {
+            return LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
+        }
+        val url = disqualificationsUrl(dvlaUrls)
+        return if (banEndDate == null) {
+            LicenceSummaryUiState.Disqualified(
+                description = AccessibleAnnotatedString(
+                    stringProvider.getString(R.string.licence_disqualified_no_qualifier_description)
+                ),
+                url = url
+            )
+        } else {
+            getDisqualifiedUntilDate(url, R.string.licence_disqualified_no_qualifier_description, banEndDate)
+        }
+    }
+
+    // statusQualifier UTP (until test passed)
+    // no date or date in past (GOVUKAPP-4522), date not in the past (GOVUKAPP-4519)
     private fun getDisqualifiedUntilTestPassed(
         banEndDate: LocalDate?,
         dvlaUrls: DvlaUrls?
@@ -125,6 +152,7 @@ internal class LicenceSummaryMapper @Inject constructor(
         }
     }
 
+    // The only place that adds the "Until <date>" line and its "Disqualified until <date>" alt text
     private fun getDisqualifiedUntilDate(
         url: UrlModel,
         bodyResId: Int,
@@ -144,6 +172,8 @@ internal class LicenceSummaryMapper @Inject constructor(
         )
     }
 
+    // statusQualifier 'Until extended test passed'
+    // AND disqualifiedUntil date not in the past (GOVUKAPP-4523)
     private fun getDisqualifiedUntilExtendedTestPassed(
         banEndDate: LocalDate?,
         dvlaUrls: DvlaUrls?
@@ -279,6 +309,10 @@ internal class LicenceSummaryMapper @Inject constructor(
     private fun disqualifiedUntilTestPassedUrl(
         dvlaUrls: DvlaUrls?
     ) = UrlModel(dvlaUrls?.disqualificationUntilTest?.takeIf { it.isNotBlank() } ?: Urls.GOV_UK_HOME)
+
+    private fun disqualificationsUrl(
+        dvlaUrls: DvlaUrls?
+    ) = UrlModel(dvlaUrls?.disqualifications?.takeIf { it.isNotBlank() } ?: Urls.GOV_UK_HOME)
 
     private fun getLicenceExpiringStyle(
         dvlaUrls: DvlaUrls?
