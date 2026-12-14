@@ -44,6 +44,7 @@ import uk.gov.govuk.dvla.ui.component.AddVehicleListItem
 import uk.gov.govuk.dvla.ui.component.CheckVehicleContent
 import uk.gov.govuk.dvla.ui.component.DrivingCategoriesSection
 import uk.gov.govuk.dvla.ui.component.DrivingRecordSection
+import uk.gov.govuk.dvla.ui.component.LicenceDisqualifiedCard
 import uk.gov.govuk.dvla.ui.component.LicenceNotAvailableCard
 import uk.gov.govuk.dvla.ui.component.LicenceRevokedForMedicalReasonsCard
 import uk.gov.govuk.dvla.ui.component.LicenceSummaryCard
@@ -270,6 +271,11 @@ internal fun LicenceViewContent(
         )
 
         is LicenceSummaryUiState.LicenceRevokedForMedicalReasons -> LicenceRevokedForMedicalReasonsCard(
+            onClick = { text -> launchBrowser(text, licenceState.url) },
+            modifier = modifier
+        )
+
+        is LicenceSummaryUiState.Disqualified -> LicenceDisqualifiedCard(
             onClick = { text -> launchBrowser(text, licenceState.url) },
             modifier = modifier
         )

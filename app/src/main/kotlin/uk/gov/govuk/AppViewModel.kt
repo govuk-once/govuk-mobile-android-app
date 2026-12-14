@@ -146,12 +146,13 @@ internal class AppViewModel @Inject constructor(
                         isChatEnabled = flagRepo.isChatEnabled()
                     )
 
+                    removeLegacyChatIntroSeen()
+
                     combine(
                         appRepo.suppressedHomeWidgets,
-                        chatFeature.shouldDisplayChatBanner,
                         analyticsClient.isAnalyticsEnabledFlow
-                    ) { suppressedWidgets, shouldDisplayChatBanner, isAnalyticsEnabled ->
-                        updateHomeWidgets(suppressedWidgets, shouldDisplayChatBanner, isAnalyticsEnabled)
+                    ) { suppressedWidgets, isAnalyticsEnabled ->
+                        updateHomeWidgets(suppressedWidgets, isAnalyticsEnabled)
                     }.collect()
                 }
             }
@@ -235,10 +236,34 @@ internal class AppViewModel @Inject constructor(
         }
     }
 
+    /**
+     * The removed chat onboarding flow left a flag on devices, which also hid the home chat
+     * banner. Remove the flag, keeping the banner hidden for users who completed onboarding.
+     */
+    private suspend fun removeLegacyChatIntroSeen() {
+        if (chatFeature.removeLegacyChatIntroSeen()) {
+            suppressChatBanner()
+        }
+    }
+
+    /**
+     * Called whenever the user opens chat, from the tab bar or a deep link.
+     */
+    fun onChatOpened() {
+        viewModelScope.launch {
+            suppressChatBanner()
+        }
+    }
+
+    private suspend fun suppressChatBanner() {
+        configRepo.chatBanner?.let { chatBanner ->
+            appRepo.suppressHomeWidget(chatBanner.id)
+        }
+    }
+
     @Suppress("CyclomaticComplexMethod")
     private fun updateHomeWidgets(
         suppressedWidgets: Set<String>,
-        shouldDisplayChatBanner: Boolean,
         isAnalyticsEnabled: Boolean
     ) {
         viewModelScope.launch {
@@ -256,7 +281,6 @@ internal class AppViewModel @Inject constructor(
 
                 configRepo.chatBanner?.let { chatBanner ->
                     if (isChatEnabled() &&
-                        shouldDisplayChatBanner &&
                         !suppressedWidgets.contains(chatBanner.id)
                     ) {
                         widgets.add(HomeWidget.Chat(chatBanner))

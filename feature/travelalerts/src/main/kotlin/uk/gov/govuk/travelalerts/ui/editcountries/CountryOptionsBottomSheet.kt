@@ -41,6 +41,7 @@ import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.travelalerts.R
 import uk.gov.govuk.travelalerts.data.model.Country
 
+@Suppress("LongParameterList")
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun CountryOptionsBottomSheet(
@@ -87,6 +88,7 @@ fun CountryOptionsBottomSheet(
     }
 }
 
+@Suppress("LongParameterList")
 @Composable
 private fun CountryOptionsBottomSheetContent(
     country: Country,

@@ -21,6 +21,7 @@ private val london = ZoneId.of("Europe/London")
  * @param now the reference instant used to compute relative labels; defaults to [Instant.now].
  * @param lowercase whether the Today and Yesterday branches are lowercased; defaults to false
  */
+@Suppress("MagicNumber")
 fun Instant.toRelativeDate(
     now: Instant = Instant.now(),
     lowercase: Boolean = false

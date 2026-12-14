@@ -19,6 +19,7 @@ import uk.gov.govuk.dvla.data.DvlaRepo
 import uk.gov.govuk.dvla.linking.data.LinkingRepo
 import uk.gov.govuk.dvla.navigation.ARG_DVLA_TOKEN
 
+@Suppress("TooManyFunctions")
 @HiltViewModel
 internal class DvlaViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,

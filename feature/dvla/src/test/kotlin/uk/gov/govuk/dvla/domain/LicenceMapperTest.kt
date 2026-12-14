@@ -12,6 +12,7 @@ import uk.gov.govuk.dvla.remote.model.common.EntitlementStatus as RemoteEntitlem
 import uk.gov.govuk.dvla.remote.model.common.EntitlementType as RemoteEntitlementType
 import uk.gov.govuk.dvla.remote.model.common.LicenceStatus as RemoteLicenceStatus
 import uk.gov.govuk.dvla.remote.model.common.LicenceType as RemoteLicenceType
+import uk.gov.govuk.dvla.remote.model.common.StatusQualifier as RemoteStatusQualifier
 
 class LicenceMapperTest {
     @Test
@@ -45,6 +46,8 @@ class LicenceMapperTest {
                     categoryLegalLiteral = null
                 )
             )
+            every { drivingLicence.statusQualifier } returns RemoteStatusQualifier.UNTIL_TEST_PASSED
+            every { drivingLicence.disqualifiedUntil } returns "2006-07-14"
         }
 
         val domainModel = networkResponse.toDomainModel()
@@ -65,6 +68,8 @@ class LicenceMapperTest {
             ),
             domainModel.entitlements
         )
+        assertEquals(StatusQualifier.UNTIL_TEST_PASSED, domainModel.statusQualifier)
+        assertEquals(LocalDate.of(2006, 7, 14), domainModel.disqualifiedUntil)
     }
 
     @Test
@@ -75,6 +80,7 @@ class LicenceMapperTest {
             every { drivingLicence.driverLastName } returns null
             every { drivingLicence.driverFullAddress } returns null
             every { drivingLicence.entitlements } returns null
+            every { drivingLicence.statusQualifier } returns null
         }
 
         val domainModel = networkResponse.toDomainModel()
@@ -86,5 +92,7 @@ class LicenceMapperTest {
         assertNull(domainModel.tokenValidToDate)
         assertEquals("", domainModel.fullName)
         assertEquals(emptyList<Entitlement>(), domainModel.entitlements)
+        assertNull(domainModel.statusQualifier)
+        assertNull(domainModel.disqualifiedUntil)
     }
 }

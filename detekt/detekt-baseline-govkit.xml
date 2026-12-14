@@ -1,7 +1,0 @@
-<?xml version="1.0" ?>
-<SmellBaseline>
-  <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>MagicNumber:InstantExt.kt$7</ID>
-  </CurrentIssues>
-</SmellBaseline>

@@ -801,9 +801,9 @@ private fun GovUkNavHost(
         )
 
         chatGraph(
-            navController = navController,
             launchBrowser = { url -> browserLauncher.launch(url) { showBrowserNotFoundAlert = true } },
             onAuthError = { appNavigation.onSignOut(navController) },
+            onChatOpened = { viewModel.onChatOpened() },
             modifier = Modifier.padding(
                 top = paddingValues.calculateTopPadding(),
                 start = paddingValues.calculateStartPadding(layoutDirection),

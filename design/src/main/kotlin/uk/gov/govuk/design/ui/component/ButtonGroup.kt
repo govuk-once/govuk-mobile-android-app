@@ -146,6 +146,7 @@ private fun VerticalButtonGroup(
     }
 }
 
+@Suppress("MagicNumber")
 @Composable
 private fun HorizontalButtonGroup(
     primaryButton: Button,
@@ -222,6 +223,7 @@ fun ConnectedButtonGroup(
     }
 }
 
+@Suppress("MagicNumber")
 @Composable
 private fun HorizontalConnectedButtonGroup(
     firstText: String,
