@@ -80,8 +80,10 @@ import uk.gov.govuk.dvla.ui.DvlaLinkHeader
 import uk.gov.govuk.dvla.ui.VehiclesAndLicenceSummaryWidget
 import uk.gov.govuk.dvla.ui.component.CheckVehicleWidget
 import uk.gov.govuk.dwp.navigation.DWP_GRAPH_ROUTE
+import uk.gov.govuk.dwp.navigation.HISTORICAL_PAYMENTS_ROUTE
 import uk.gov.govuk.dwp.navigation.dwpGraph
 import uk.gov.govuk.dwp.navigation.navigateToDwpLinkIntro
+import uk.gov.govuk.dwp.navigation.navigateToHistoricalPayments
 import uk.gov.govuk.dwp.ui.DwpLinkHeader
 import uk.gov.govuk.govkit.browser.Urls
 import uk.gov.govuk.govkit.browser.rememberBrowserLauncher
@@ -240,6 +242,7 @@ private fun BottomNavScaffold(
     val isLicenceCategoryDetailRoute = currentRoute?.startsWith(LICENCE_CATEGORY_DETAIL_ROUTE) == true
     val isVehicleDetailsRoute = currentRoute?.startsWith(VEHICLE_DETAILS_ROUTE) == true
     val isVehicleSearchResultRoute = currentRoute?.startsWith(VEHICLE_SEARCH_RESULT_ROUTE) == true
+    val isHistoricalPaymentsRoute = currentRoute == HISTORICAL_PAYMENTS_ROUTE
 
     val hideStatusBarBackground = currentRoute in TRANSPARENT_STATUS_BAR_ROUTES ||
         currentNavParentRoute in TRANSPARENT_STATUS_BAR_ROUTES ||
@@ -253,7 +256,8 @@ private fun BottomNavScaffold(
             isLicenceCategoriesRoute ||
             isLicenceCategoryDetailRoute ||
             isVehicleDetailsRoute ||
-            isVehicleSearchResultRoute
+            isVehicleSearchResultRoute ||
+            isHistoricalPaymentsRoute
         ) &&
         !isSystemInDarkTheme()
 
@@ -712,7 +716,11 @@ private fun GovUkNavHost(
                             ) {
                                 DwpLinkHeader(
                                     onActionClick = { navController.navigateToDwpLinkIntro() },
-                                    onShowTopicContent = onShowTopicContent
+                                    onShowTopicContent = onShowTopicContent,
+                                    onPaymentHistoryClick = navController::navigateToHistoricalPayments,
+                                    launchBrowser = { url ->
+                                        browserLauncher.launch(url) { showBrowserNotFoundAlert = true }
+                                    }
                                 )
                             }
                         }
@@ -741,8 +749,13 @@ private fun GovUkNavHost(
             )
 
             dwpGraph(
+                onPaymentHistoryClick = navController::navigateToHistoricalPayments,
+                onBack = { navController.popBackStack() },
                 onClose = { navController.popBackStack(DWP_GRAPH_ROUTE, inclusive = true) },
-                onLinkComplete = { navController.popBackStack(DWP_GRAPH_ROUTE, inclusive = true) }
+                onLinkComplete = { navController.popBackStack(DWP_GRAPH_ROUTE, inclusive = true) },
+                launchBrowser = { url ->
+                    browserLauncher.launch(url) { showBrowserNotFoundAlert = true }
+                }
             )
             dvlaGraph(
                 onBack = {

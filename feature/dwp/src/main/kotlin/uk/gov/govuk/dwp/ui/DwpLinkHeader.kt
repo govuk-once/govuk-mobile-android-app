@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -20,13 +20,17 @@ import uk.gov.govuk.data.identity.model.ServiceLinkStatus
 import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
 import uk.gov.govuk.dwp.DwpLinkWidgetViewModel
 import uk.gov.govuk.dwp.ui.component.DwpLinkCard
+import uk.gov.govuk.dwp.ui.component.UniversalCreditCard
 import uk.gov.govuk.dwp.util.benefitFrequencyContentItem
+import uk.gov.govuk.dwp.util.getBenefitLink
 import uk.gov.govuk.dwp.util.latestUpcomingPayments
 
 @Composable
 fun DwpLinkHeader(
     onActionClick: () -> Unit,
     onShowTopicContent: (Boolean) -> Unit = {},
+    onPaymentHistoryClick: (String) -> Unit,
+    launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val viewModel: DwpLinkWidgetViewModel = hiltViewModel()
@@ -37,6 +41,8 @@ fun DwpLinkHeader(
             onActionClick()
         },
         onShowTopicContent = onShowTopicContent,
+        onPaymentHistoryClick = onPaymentHistoryClick,
+        launchBrowser = launchBrowser,
         modifier = modifier
     )
 }
@@ -46,13 +52,15 @@ internal fun DwpLinkHeaderContent(
     state: ServiceLinkStatus,
     onActionClick: (String) -> Unit,
     onShowTopicContent: (Boolean) -> Unit = {},
+    onPaymentHistoryClick: (String) -> Unit,
+    launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isLinked = state == ServiceLinkStatus.LINKED
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableStateOf(BenefitsTab.YOUR_BENEFITS) }
 
     LaunchedEffect(isLinked, selectedTab) {
-        onShowTopicContent(!isLinked || selectedTab == 1)
+        onShowTopicContent(!isLinked || selectedTab == BenefitsTab.OTHER_BENEFITS)
     }
 
     Column(modifier = modifier) {
@@ -63,8 +71,11 @@ internal fun DwpLinkHeaderContent(
                     onTabSelected = { selectedTab = it }
                 )
 
-                if (selectedTab == 0) {
-                    BenefitsPaymentsContent()
+                if (selectedTab == BenefitsTab.YOUR_BENEFITS) {
+                    BenefitsPaymentsContent(
+                        onPaymentHistoryClick = onPaymentHistoryClick,
+                        launchBrowser = launchBrowser
+                    )
                 }
             }
 
@@ -78,29 +89,36 @@ internal fun DwpLinkHeaderContent(
 
 @Composable
 private fun BenefitsPaymentsContent(
+    onPaymentHistoryClick: (String) -> Unit,
+    launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val latestUpcomingPayments = latestUpcomingPayments().data.upcoming
     val benefitFrequency = benefitFrequencyContentItem()
+    val benefitUrl = getBenefitLink("UC")
 
     Column(modifier = modifier) {
         for (payment in latestUpcomingPayments.data) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 val benefitName = payment.amountsPerBenefitCode.first().benefitName
                 val frequency = benefitFrequency[benefitName] ?: ""
+                val benefitCode = payment.amountsPerBenefitCode.first().benefitShortName
 
                 PaymentCard(
-                    heading = benefitName,
+                    benefitName = benefitName,
                     frequency = frequency,
                     amount = payment.amount,
                     dueDate = LocalDate.parse(payment.dueDate),
-                    benefitCode = payment.amountsPerBenefitCode.first().benefitShortName
+                    benefitCode = benefitCode,
+                    onPaymentHistoryClick = onPaymentHistoryClick
                 )
             }
             Spacer(Modifier.height(24.dp))
         }
 
-        UniversalCreditCard()
-        Spacer(Modifier.height(24.dp))
+        if (benefitUrl != null) {
+            UniversalCreditCard(onUrlClick = { launchBrowser(benefitUrl) })
+            Spacer(Modifier.height(24.dp))
+        }
     }
 }
