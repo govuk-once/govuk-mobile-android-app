@@ -25,9 +25,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.LayoutBoundsHolder
 import androidx.compose.ui.layout.layoutBounds
 import androidx.compose.ui.layout.onVisibilityChanged
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -159,8 +161,12 @@ private fun HomeScreen(
         onPageView()
     }
 
+    val inputModeManager = LocalInputModeManager.current
+
     LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
+        if (inputModeManager.inputMode != InputMode.Keyboard) {
+            focusRequester.requestFocus()
+        }
     }
 }
 

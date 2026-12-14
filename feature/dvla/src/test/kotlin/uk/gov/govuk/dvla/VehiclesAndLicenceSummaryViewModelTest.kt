@@ -357,13 +357,11 @@ class VehiclesAndLicenceSummaryViewModelTest {
         }
 
     @Test
-    fun `Given getLicenceDetails returns NotFound, when viewModel initialised, then licence state becomes NotAvailable`() =
+    fun `Given getLicenceDetails returns NotFound, when viewModel initialised, then licence state becomes NoLicence`() =
         runTest(dispatcher) {
-            val notAvailableUrl = UrlModel("https://driver-and-vehicles-account.service.gov.uk/driver_details")
             every { dvlaRepo.linkState } returns MutableStateFlow(ServiceLinkStatus.LINKED)
             coEvery { dvlaRepo.getLicenceDetails() } returns LicenceDetailsResult.NotFound
             coEvery { dvlaRepo.getCustomerVehicles() } returns Result.Error()
-            every { licenceMapper.notAvailableUrl(any()) } returns notAvailableUrl
 
             val viewModel = VehiclesAndLicenceSummaryViewModel(
                 dvlaRepo,
@@ -376,7 +374,7 @@ class VehiclesAndLicenceSummaryViewModelTest {
             advanceUntilIdle()
 
             val currentState = viewModel.uiState.value as UiState.Default
-            assertEquals(LicenceSummaryUiState.NotAvailable(notAvailableUrl), currentState.licenceState)
+            assertEquals(LicenceSummaryUiState.NoLicence, currentState.licenceState)
         }
 
     @Test
@@ -618,4 +616,26 @@ class VehiclesAndLicenceSummaryViewModelTest {
 
         assertEquals(UiState.Hidden, viewModel.uiState.value)
     }
+
+    @Test
+    fun `Given mapper returns LicenceRevokedForMedicalReasons, when viewModel initialised, then licence state becomes LicenceRevokedForMedicalReasons`() =
+        runTest(dispatcher) {
+            every { dvlaRepo.linkState } returns MutableStateFlow(ServiceLinkStatus.LINKED)
+            val revokedState = LicenceSummaryUiState.LicenceRevokedForMedicalReasons(UrlModel("test-url"))
+            coEvery { dvlaRepo.getLicenceDetails() } returns LicenceDetailsResult.Success(mockk())
+            every { licenceMapper.toUiModel(any(), any()) } returns revokedState
+            coEvery { dvlaRepo.getCustomerVehicles() } returns Result.Error()
+
+            val viewModel = VehiclesAndLicenceSummaryViewModel(
+                dvlaRepo,
+                vehicleMapper,
+                licenceMapper,
+                analyticsClient,
+                configRepo
+            )
+            advanceUntilIdle()
+
+            val currentState = viewModel.uiState.value as UiState.Default
+            assertEquals(revokedState, currentState.licenceState)
+        }
 }

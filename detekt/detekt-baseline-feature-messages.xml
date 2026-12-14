@@ -1,0 +1,18 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MagicNumber:Markdown.kt$16</ID>
+    <ID>MagicNumber:Markdown.kt$3</ID>
+    <ID>MagicNumber:Markdown.kt$4</ID>
+    <ID>MagicNumber:Markdown.kt$5</ID>
+    <ID>MagicNumber:MessagesDetailScreen.kt$3f</ID>
+    <ID>MagicNumber:MessagesRepoImpl.kt$MessagesRepoImpl$404</ID>
+    <ID>MagicNumber:MessagesRepoImpl.kt$MessagesRepoImpl.CacheEntry$30</ID>
+    <ID>MagicNumber:MessagesScreen.kt$3</ID>
+    <ID>MagicNumber:MessagesViewModel.kt$MessagesViewModel$7</ID>
+    <ID>ReturnCount:MessagesRepoImpl.kt$MessagesRepoImpl$override suspend fun getMessages(): Result&lt;List&lt;Message&gt;&gt;</ID>
+    <ID>UtilityClassWithPublicConstructor:MessagesFixtures.kt$MessagesFixtures</ID>
+    <ID>UtilityClassWithPublicConstructor:NotificationFixtures.kt$NotificationFixtures</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -3,6 +3,7 @@ package uk.gov.govuk.search.ui.widget
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -12,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,15 +32,24 @@ fun SearchWidget(
 ) {
     val searchBarText = stringResource(R.string.search_bar_text)
 
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+
+    val (containerColour, contentColour) = if (isFocused) {
+        GovUkTheme.colourScheme.surfaces.focused to GovUkTheme.colourScheme.textAndIcons.focused
+    } else {
+        GovUkTheme.colourScheme.surfaces.search to GovUkTheme.colourScheme.textAndIcons.secondary
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(48.dp)
             .clip(RoundedCornerShape(28.dp))
-            .background(GovUkTheme.colourScheme.surfaces.search)
+            .background(containerColour)
             .clickable(
                 indication = null,
-                interactionSource = remember { MutableInteractionSource() }
+                interactionSource = interactionSource
             ) {
                 onClick(searchBarText)
             },
@@ -47,13 +58,13 @@ fun SearchWidget(
         Icon(
             imageVector = Icons.Filled.Search,
             contentDescription = null,
-            tint = GovUkTheme.colourScheme.textAndIcons.secondary,
+            tint = contentColour,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
 
         BodyRegularLabel(
             text = searchBarText,
-            color = GovUkTheme.colourScheme.textAndIcons.secondary
+            color = contentColour
         )
     }
 }

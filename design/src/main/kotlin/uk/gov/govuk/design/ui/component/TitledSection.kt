@@ -15,21 +15,16 @@ import uk.gov.govuk.design.ui.theme.GovUkTheme
 @Composable
 fun TitledSection(
     title: String,
-    description: String,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        Title3BoldLabel(
+        BodyBoldLabel(
             text = title,
             modifier = Modifier
                 .padding(top = 12.dp)
                 .semantics { heading() }
         )
-
-        SmallVerticalSpacer()
-
-        SubheadlineRegularLabel(text = description)
 
         MediumVerticalSpacer()
 
@@ -43,9 +38,11 @@ private fun TitledSectionPreview() {
     GovUkTheme {
         TitledSection(
             title = "Title",
-            description = "Description"
+            modifier = Modifier.padding(GovUkTheme.spacing.medium)
         ) {
-            InternalLinkListItem(title = AccessibleString("This is an internal list item"))
+            InternalLinkListItem(
+                title = AccessibleString("This is an internal list item")
+            )
         }
     }
 }

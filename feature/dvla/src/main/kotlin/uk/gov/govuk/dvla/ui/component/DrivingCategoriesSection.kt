@@ -19,7 +19,6 @@ internal fun DrivingCategoriesSection(
 
     TitledSection(
         title = stringResource(R.string.driving_categories_title),
-        description = stringResource(R.string.driving_categories_description),
         modifier = modifier
     ) {
         InternalLinkListItem(

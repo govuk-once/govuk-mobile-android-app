@@ -1,10 +1,8 @@
 package uk.govuk.app.local
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.launch
 import uk.gov.govuk.analytics.AnalyticsClient
 import uk.govuk.app.local.data.LocalRepo
 
@@ -60,8 +58,6 @@ internal class LocalSelectViewModel @Inject constructor(
             section = SECTION
         )
 
-        viewModelScope.launch {
-            localRepo.cacheLocalAuthority(slug)
-        }
+        localRepo.cacheLocalAuthority(slug)
     }
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongParameterList:CountryOptionsBottomSheet.kt$( country: Country, notificationsEnabled: Boolean, isTogglingNotifications: Boolean, isUnfollowing: Boolean, toggleError: Boolean, onDismiss: () -&gt; Unit, onNotificationsToggle: (Boolean) -&gt; Unit, onUnfollow: () -&gt; Unit, onClearToggleError: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:CountryOptionsBottomSheet.kt$( country: Country, sheetState: SheetState, notificationsEnabled: Boolean, isTogglingNotifications: Boolean, isUnfollowing: Boolean, toggleError: Boolean, onDismiss: () -&gt; Unit, onNotificationsToggle: (Boolean) -&gt; Unit, onUnfollow: () -&gt; Unit, onClearToggleError: () -&gt; Unit )</ID>
+    <ID>LongParameterList:EditCountriesScreen.kt$( state: EditCountriesViewModel.State.Loaded, onFollowAnotherCountry: () -&gt; Unit, onToggleNotifications: (slug: String, enabled: Boolean) -&gt; Unit, onUnfollowCountry: (slug: String) -&gt; Unit, onClearToggleError: () -&gt; Unit, onClearUnfollowError: () -&gt; Unit, onClearFollowError: () -&gt; Unit, onConsentResultHandled: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>MagicNumber:TravelAlertsRepoImpl.kt$TravelAlertsRepoImpl.CacheEntry$300</ID>
+    <ID>TooManyFunctions:CountryListViewModel.kt$CountryListViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:EditCountriesViewModel.kt$EditCountriesViewModel : ViewModel</ID>
+    <ID>UnusedParameter:NotificationsRationaleViewModel.kt$NotificationsRationaleViewModel$countrySlug: String</ID>
+  </CurrentIssues>
+</SmellBaseline>

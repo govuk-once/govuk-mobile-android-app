@@ -100,6 +100,12 @@ private fun LocalLookupScreen(
         onPageView()
     }
 
+    LaunchedEffect(uiState) {
+        if (uiState is LocalUiState.Error) {
+            focusRequester.requestFocus()
+        }
+    }
+
     Scaffold(
         containerColor = GovUkTheme.colourScheme.surfaces.background,
         modifier = modifier.fillMaxWidth(),
@@ -162,7 +168,6 @@ private fun LocalLookupScreen(
                 isError = uiState is LocalUiState.Error,
                 supportingText = {
                     if (uiState is LocalUiState.Error) {
-                        focusRequester.requestFocus()
                         val errorMessage = stringResource(uiState.message)
                         BodyBoldLabel(
                             color = GovUkTheme.colourScheme.textAndIcons.textFieldError,
