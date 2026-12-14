@@ -152,7 +152,7 @@ internal fun HistoricalPaymentsScreen(
                 }
                 items(currentPayments) { payment ->
                     PaymentHistoryRow {
-                        BodyRegularLabel(payment.translatedDueDate, modifier = Modifier.weight(1f))
+                        payment.translatedDueDate?.let { BodyRegularLabel(it, modifier = Modifier.weight(1f)) }
                         BodyRegularLabel("£${payment.awardAmount.toDouble().convert()}", textAlign = TextAlign.End)
                     }
                 }

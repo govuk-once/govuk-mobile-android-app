@@ -43,7 +43,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import java.time.LocalDate
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
 import uk.gov.govuk.design.ui.component.CardListItem
@@ -55,7 +54,6 @@ import uk.gov.govuk.design.ui.component.Title3BoldLabel
 import uk.gov.govuk.design.ui.component.Title3RegularLabel
 import uk.gov.govuk.design.ui.model.ButtonColours
 import uk.gov.govuk.design.ui.theme.GovUkTheme
-import uk.gov.govuk.dwp.BenefitsViewModel
 import uk.gov.govuk.dwp.R
 import uk.gov.govuk.dwp.ui.component.UniversalCreditCard
 import uk.gov.govuk.dwp.util.benefitFrequencyContentItem
@@ -85,8 +83,6 @@ internal fun CurrentPaymentsScreen(
     onUrlClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
-
-
     Box(
         modifier.fillMaxSize()
             .background(GovUkTheme.colourScheme.surfaces.chatBackground)
@@ -109,7 +105,6 @@ internal fun CurrentPaymentsScreen(
                         onTabSelected = { selectedTab = it }
                     )
                 }
-
 
                 val latestUpcomingPayments = latestUpcomingPayments().data.upcoming
                 val benefitFrequency = benefitFrequencyContentItem()
