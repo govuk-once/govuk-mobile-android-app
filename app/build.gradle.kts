@@ -16,7 +16,7 @@ plugins {
 }
 
 val majorVersion = "1"
-val minorVersion = "17"
+val minorVersion = "18"
 
 val privacyPolicyUrl: String by project
 
