@@ -448,12 +448,13 @@ private fun LicenceSummarySuccess(
             )
         }
 
-        LargeVerticalSpacer()
-
-        DrivingCategoriesSection(
-            onClick = onCategoriesClick,
-            modifier = Modifier.fillMaxWidth()
-        )
+        // Commenting categories out for 1.17 private beta
+//        LargeVerticalSpacer()
+//
+//        DrivingCategoriesSection(
+//            onClick = onCategoriesClick,
+//            modifier = Modifier.fillMaxWidth()
+//        )
     }
 }
 
