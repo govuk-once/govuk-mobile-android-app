@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName
 data class PaymentData(
     @SerializedName("benefitCodes") val benefitCodes: List<Int>,
     @SerializedName("status") val status: String,
-    @SerializedName("statusCode") val statusCode: String,
+    @SerializedName("statusCode") val statusCode: Int,
     @SerializedName("statusDescription") val statusDescription: String,
     @SerializedName("netAmount") val netAmount: Double,
     @SerializedName("issueDate") val issueDate: String,

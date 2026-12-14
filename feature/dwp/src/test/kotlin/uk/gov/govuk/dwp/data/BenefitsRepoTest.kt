@@ -2,7 +2,6 @@ package uk.gov.govuk.dwp.data
 
 import io.mockk.coVerify
 import io.mockk.mockk
-import java.security.SecureRandom
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
@@ -21,45 +20,102 @@ class BenefitsRepoTest {
         benefitsRepo = BenefitsRepo(paymentsApi, personalApi, authRepo)
     }
 
-    @OptIn(ExperimentalStdlibApi::class)
     @Test
-    fun `Get bio performs API call when there is a GUID`() = runTest {
-        val bytes = ByteArray(32)
-        SecureRandom().nextBytes(bytes)
-        val guid = bytes.toHexString()
-
-        benefitsRepo.getCoreBio(guid)
+    fun `Get bio performs API call`() = runTest {
+        benefitsRepo.getCoreBio()
 
         coVerify(exactly = 1) {
-            personalApi.getCoreBio(guid)
+            personalApi.getCoreBio()
         }
     }
 
-    @OptIn(ExperimentalStdlibApi::class)
     @Test
-    fun `Get award details performs API call when there is a GUID`() = runTest {
-        val bytes = ByteArray(32)
-        SecureRandom().nextBytes(bytes)
-        val guid = bytes.toHexString()
-
-        benefitsRepo.getAwardDetails(guid)
+    fun `Get award details performs API call`() = runTest {
+        benefitsRepo.getAwardDetails()
 
         coVerify(exactly = 1) {
-            paymentsApi.getAwardDetails(guid)
+            paymentsApi.getAwardDetails()
         }
     }
 
-    @OptIn(ExperimentalStdlibApi::class)
     @Test
-    fun `Get payments query performs API call when there is a GUID`() = runTest {
-        val bytes = ByteArray(32)
-        SecureRandom().nextBytes(bytes)
-        val guid = bytes.toHexString()
-
-        benefitsRepo.getPaymentsQuery(guid)
+    fun `Get payments query performs API call`() = runTest {
+        benefitsRepo.getPaymentsQuery()
 
         coVerify(exactly = 1) {
-            paymentsApi.getPaymentsQuery(guid)
+            paymentsApi.getPaymentsQuery()
         }
+    }
+
+    @Test
+    fun `Get award aggregator performs API call`() = runTest {
+        benefitsRepo.getAwardAggregator()
+
+        coVerify(exactly = 1) { paymentsApi.getAwardAggregator() }
+    }
+
+    @Test
+    fun `Get capi claims performs API call`() = runTest {
+        benefitsRepo.getCapiClaims()
+
+        coVerify(exactly = 1) { paymentsApi.getCapiClaims() }
+    }
+
+    @Test
+    fun `Bank validation performs API call with supplied headers`() = runTest {
+        benefitsRepo.bankValidation("correlation-id", "system")
+
+        coVerify(exactly = 1) {
+            paymentsApi.bankValidation("correlation-id", "system", any())
+        }
+    }
+
+    @Test
+    fun `Get citizen preference performs API call`() = runTest {
+        benefitsRepo.getCitizenPreference()
+
+        coVerify(exactly = 1) { personalApi.getCitizenPreference() }
+    }
+
+    @Test
+    fun `Get relationship performs API call`() = runTest {
+        benefitsRepo.getRelationship()
+
+        coVerify(exactly = 1) { personalApi.getRelationship() }
+    }
+
+    @Test
+    fun `Get nationality performs API call`() = runTest {
+        benefitsRepo.getNationality()
+
+        coVerify(exactly = 1) { personalApi.getNationality() }
+    }
+
+    @Test
+    fun `Get jsaps notes performs API call`() = runTest {
+        benefitsRepo.getJsapsNotes()
+
+        coVerify(exactly = 1) { personalApi.getJsapsNotes() }
+    }
+
+    @Test
+    fun `Get nino performs API call`() = runTest {
+        benefitsRepo.getNino()
+
+        coVerify(exactly = 1) { personalApi.getNino() }
+    }
+
+    @Test
+    fun `Get residency performs API call`() = runTest {
+        benefitsRepo.getResidency()
+
+        coVerify(exactly = 1) { personalApi.getResidency() }
+    }
+
+    @Test
+    fun `Get guid performs API call`() = runTest {
+        benefitsRepo.getGuid()
+
+        coVerify(exactly = 1) { personalApi.getGuid() }
     }
 }
