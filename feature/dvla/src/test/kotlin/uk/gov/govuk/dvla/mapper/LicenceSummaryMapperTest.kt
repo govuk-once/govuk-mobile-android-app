@@ -258,4 +258,13 @@ class LicenceSummaryMapperTest {
             (result as LicenceSummaryUiState.Disqualified).url.originalUrl
         )
     }
+
+    @Test
+    fun `Given statusQualifier is photo licence invitation sent, then result is NotAvailable`() {
+        val result = mapper.toUiModel(
+            makeLicenceDetails(status = LicenceStatus.VALID, statusQualifier = StatusQualifier.PHOTO_LICENCE_INVITATION_SENT),
+            dvlaUrls
+        )
+        assertTrue(result is LicenceSummaryUiState.NotAvailable)
+    }
 }
