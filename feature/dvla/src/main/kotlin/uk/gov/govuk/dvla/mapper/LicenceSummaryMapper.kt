@@ -48,9 +48,7 @@ internal class LicenceSummaryMapper @Inject constructor(
         details: LicenceDetails,
         dvlaUrls: DvlaUrls?
     ): LicenceSummaryUiState {
-        if (details.statusQualifier == StatusQualifier.PHOTO_LICENCE_INVITATION_SENT ||
-            details.statusQualifier == StatusQualifier.FOR_REASSESSMENT_ONLY
-        ) {
+        if (details.statusQualifier == StatusQualifier.PHOTO_LICENCE_INVITATION_SENT) {
             return LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
         }
 
