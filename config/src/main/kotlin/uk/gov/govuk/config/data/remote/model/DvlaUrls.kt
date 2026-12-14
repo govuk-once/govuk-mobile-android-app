@@ -29,5 +29,7 @@ data class DvlaUrls(
     @SerializedName("vehicleWeightExplained") val vehicleWeightExplained: String,
     @SerializedName("addCategoriesToLicence") val addLicenceCategories: String,
     @SerializedName("endorsements") val endorsements: String,
-    @SerializedName("reapplyForLicenceHealthCondition") val reapplyForLicenceHealthCondition: String
+    @SerializedName("reapplyForLicenceHealthCondition") val reapplyForLicenceHealthCondition: String,
+    @SerializedName("disqualifications") val disqualifications: String,
+    @SerializedName("disqualificationUntilTest") val disqualificationUntilTest: String
 )

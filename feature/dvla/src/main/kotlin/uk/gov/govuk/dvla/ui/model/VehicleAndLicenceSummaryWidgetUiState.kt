@@ -39,6 +39,9 @@ internal sealed interface LicenceSummaryUiState {
     data class LicenceRevokedForMedicalReasons(
         val url: UrlModel
     ) : LicenceSummaryUiState
+    data class Disqualified(
+        val url: UrlModel
+    ) : LicenceSummaryUiState
     data class Error(
         val fallbackUrl: UrlModel
     ) : LicenceSummaryUiState
