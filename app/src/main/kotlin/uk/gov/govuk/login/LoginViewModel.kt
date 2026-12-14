@@ -33,6 +33,7 @@ internal sealed class LoginEvent {
     ) : LoginEvent()
 }
 
+@Suppress("LongParameterList")
 @HiltViewModel
 internal class LoginViewModel @Inject constructor(
     private val appRepo: AppRepo,

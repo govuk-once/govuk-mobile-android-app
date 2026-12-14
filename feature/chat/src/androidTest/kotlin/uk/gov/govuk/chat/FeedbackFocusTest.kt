@@ -167,17 +167,20 @@ class FeedbackFocusTest {
                     onMarkdownLinkClicked = { _, _ -> },
                     onSourcesExpanded = { },
                     onExampleQuestionsViewed = { },
-                    onExampleQuestionSelected = { _, _ -> }
+                    onExampleQuestionSelected = { _, _ -> },
+                    onPrivacyNoticeClicked = { _, _ -> },
+                    onQuestionCopied = { },
+                    onAnswerCopied = { }
                 ),
                 launchBrowser = { _ -> },
                 hasConversation = true,
-                chatUrls = ChatUrls("", "", "", ""),
+                chatUrls = ChatUrls("", "", ""),
                 chatExampleQuestions = emptyList(),
                 isAnalyticsEnabled = isAnalyticsEnabled,
                 isImeVisible = false,
                 uiEvents = UiEvents(
                     onQuestionUpdated = { _ -> },
-                    onSubmit = { _ -> },
+                    onSubmit = { _, _ -> },
                     onClear = { },
                     onFeedbackClick = { _, _, _ -> },
                     onFeedbackGiven = { _, _, reaction -> feedbackReaction = reaction }

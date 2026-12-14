@@ -11,4 +11,11 @@ internal class IntroMessagesScreenshotTests {
     fun MessageScreenshots() {
         MessagePreview()
     }
+
+    @PreviewTest
+    @PreviewLightDark
+    @Composable
+    fun WelcomeStateScreenshots() {
+        IntroMessagesPreview()
+    }
 }

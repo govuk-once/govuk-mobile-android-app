@@ -937,6 +937,7 @@ private fun AddressListItemPreview() {
     }
 }
 
+@Suppress("MagicNumber")
 @PreviewLightDark
 @Composable
 private fun CountListItemPreview() {
@@ -965,6 +966,7 @@ private fun CountListItemPreview() {
     }
 }
 
+@Suppress("MagicNumber")
 @PreviewLightDark
 @Composable
 private fun CountdownBarItemListItemPreview() {

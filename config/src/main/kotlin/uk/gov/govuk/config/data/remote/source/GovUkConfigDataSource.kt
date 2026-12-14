@@ -24,6 +24,7 @@ class GovUkConfigDataSource @Inject constructor(
     private val gson: Gson,
     private val signatureValidator: SignatureValidator
 ) {
+    @Suppress("NestedBlockDepth")
     suspend fun fetchConfig(): Result<Config> {
         return try {
             val response = configApi.getConfig()

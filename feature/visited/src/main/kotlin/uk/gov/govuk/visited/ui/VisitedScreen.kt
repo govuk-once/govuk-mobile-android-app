@@ -40,6 +40,7 @@ import uk.gov.govuk.visited.VisitedUiState
 import uk.gov.govuk.visited.VisitedViewModel
 import uk.gov.govuk.visited.ui.model.VisitedUi
 
+@Suppress("MagicNumber")
 @Composable
 internal fun VisitedRoute(
     onBack: () -> Unit,
@@ -159,7 +160,7 @@ private fun ShowVisitedItems(
                 }
                 itemsIndexed(
                     items = visitedItems,
-                    key = { _, item -> item.id }
+                    key = { _, item -> item.url }
                 ) { index, item ->
                     val title = item.title
                     val url = item.url

@@ -388,6 +388,25 @@ class DeeplinkHandlerTest {
     }
 
     @Test
+    fun `Handle notifications deeplink with missing id`() {
+        every { deeplink.path } returns "/notificationcentre/detail"
+        every { deeplink.getQueryParameter("id") } returns null
+        every { deeplink.toString() } returns "govuk://gov.uk/notificationcentre/detail?id:12345"
+
+        deeplinkHandler.deepLink = deeplink
+
+        deeplinkHandler.handleDeeplink(navController)
+
+        verify {
+            analyticsClient.deepLinkEvent(false, "govuk://gov.uk/notificationcentre/detail?id:12345")
+            onDeeplinkNotFound.invoke()
+        }
+        verify(exactly = 0) {
+            navController.navigate(any<String>(), any<NavOptionsBuilder.() -> Unit>())
+        }
+    }
+
+    @Test
     fun `Handle dvla callback with token`() {
         every { deeplink.path } returns DVLA_DEEP_LINK_PATH
         every { deeplink.pathSegments } returns listOf("callback", "dvla", "auth")

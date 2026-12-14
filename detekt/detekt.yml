@@ -1,0 +1,62 @@
+build:
+  maxIssues: 0
+
+config:
+  validation: true
+  warningsAsErrors: false
+
+# --- COMPLEXITY ---
+complexity:
+  LargeClass:
+    active: true
+    threshold: 600
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
+  LongParameterList:
+    functionThreshold: 8
+    constructorThreshold: 8
+    ignoreDefaultParameters: true
+    ignoreAnnotated: [ 'Preview', 'PreviewLightDark' ]
+  NestedBlockDepth:
+    threshold: 5
+  TooManyFunctions:
+    thresholdInFiles: 60
+
+# --- COROUTINES ---
+coroutines:
+  InjectDispatcher:
+    active: false # Hilt injects dispatchers; this rule would require an allowlist
+
+# --- FORMATTING ---
+# ktlint already handles all formatting via org.jlleitschuh.gradle.ktlint.
+# Enabling detekt-formatting would create duplicate, conflicting checks.
+
+# --- NAMING ---
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable'] # Composables use PascalCase by convention
+
+# --- STYLE ---
+style:
+  ForbiddenComment:
+    comments:
+      - reason: 'FIXME comments should not be shipped to production.'
+        value: 'FIXME:'
+      - reason: 'STOPSHIP marks code not ready for release.'
+        value: 'STOPSHIP:'
+  MagicNumber:
+    excludes: ['**/test/**', '**/androidTest/**', '**/screenshotTest/**']
+    ignoreNamedArgument: true       # Covers Compose named dp values: height = 38.dp
+    ignoreExtensionFunctions: true  # Covers .dp extension call sites
+  MaxLineLength:
+    active: false   # ktlint enforces this via .editorconfig (140 chars, backtick-aware)
+  UnusedPrivateMember:
+    ignoreAnnotated: [ 'Preview', 'PreviewLightDark' ]  # @Preview functions are invoked by Android Studio
+  VarCouldBeVal:
+    ignoreLateinitVar: true  # Hilt-injected @Inject lateinit var fields cannot be val

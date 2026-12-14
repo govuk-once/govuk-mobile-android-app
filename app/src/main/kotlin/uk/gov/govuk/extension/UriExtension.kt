@@ -8,6 +8,7 @@ import androidx.core.net.toUri
  *
  * Returns the url query parameter as a Uri if in allowed list else returns null.
  */
+@Suppress("ReturnCount")
 internal fun Uri.getUrlParam(
     allowedUrlParams: List<String>
 ): Uri? {

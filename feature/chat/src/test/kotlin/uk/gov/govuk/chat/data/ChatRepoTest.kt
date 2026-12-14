@@ -100,6 +100,45 @@ class ChatRepoTest {
     }
 
     @Test
+    fun `Ask question with suggestedPrompt creates a new conversation with suggestedPrompt`() = runTest {
+        coEvery { dataStore.conversationId() } returns null
+        coEvery { chatApi.startConversation(any()) } returns questionResponse
+        coEvery { questionResponse.isSuccessful } returns true
+        coEvery { questionResponse.body() } returns answeredQuestion
+        coEvery { answeredQuestion.conversationId } returns "123"
+
+        chatRepo.askQuestion("question", isSuggestedPrompt = true)
+
+        coVerify {
+            chatApi.startConversation(
+                ConversationQuestionRequest("question", suggestedPrompt = true)
+            )
+        }
+
+        coVerify(exactly = 0) {
+            chatApi.updateConversation(any(), any())
+        }
+    }
+
+    @Test
+    fun `Ask question with suggestedPrompt updates existing conversation with suggestedPrompt`() = runTest {
+        coEvery { dataStore.conversationId() } returns "123"
+
+        chatRepo.askQuestion("question", isSuggestedPrompt = true)
+
+        coVerify {
+            chatApi.updateConversation(
+                "123",
+                ConversationQuestionRequest("question", suggestedPrompt = true)
+            )
+        }
+
+        coVerify(exactly = 0) {
+            chatApi.startConversation(any())
+        }
+    }
+
+    @Test
     fun `Get answer retries and returns answer when api returns an answer`() = runTest {
         coEvery { chatApi.getAnswer(any(), any()) } returns answerResponse
         every { answerResponse.isSuccessful } returns true
@@ -144,11 +183,13 @@ class ChatRepoTest {
     }
 
     @Test
-    fun `Save chat intro seen delegates to the data store`() = runTest {
-        chatRepo.saveChatIntroSeen()
+    fun `Remove legacy chat intro seen delegates to the data store`() = runTest {
+        coEvery { dataStore.removeLegacyChatIntroSeen() } returns true
+
+        assertTrue(chatRepo.removeLegacyChatIntroSeen())
 
         coVerify {
-            dataStore.saveChatIntroSeen()
+            dataStore.removeLegacyChatIntroSeen()
         }
     }
 

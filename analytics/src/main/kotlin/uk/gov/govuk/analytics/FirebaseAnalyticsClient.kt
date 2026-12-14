@@ -103,6 +103,7 @@ class FirebaseAnalyticsClient @Inject constructor(
         firebaseCrashlytics.recordException(exception)
     }
 
+    @Suppress("CyclomaticComplexMethod")
     private fun mapToBundle(
         map: Map<String, Any>
     ): Bundle {

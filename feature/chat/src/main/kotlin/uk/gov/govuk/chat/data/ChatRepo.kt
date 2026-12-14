@@ -4,7 +4,6 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import uk.gov.govuk.chat.data.local.ChatDataStore
 import uk.gov.govuk.chat.data.remote.ChatApi
 import uk.gov.govuk.chat.data.remote.ChatResult
@@ -27,11 +26,7 @@ internal class ChatRepo @Inject constructor(
     private val authRepo: AuthRepo
 ) {
 
-    val isChatIntroSeen: Flow<Boolean> = dataStore.isChatIntroSeen
-
-    suspend fun saveChatIntroSeen() {
-        dataStore.saveChatIntroSeen()
-    }
+    suspend fun removeLegacyChatIntroSeen(): Boolean = dataStore.removeLegacyChatIntroSeen()
 
     suspend fun getConversation(): ChatResult<Conversation>? {
         val conversationId = dataStore.conversationId()
@@ -46,26 +41,27 @@ internal class ChatRepo @Inject constructor(
     }
 
     suspend fun askQuestion(
-        question: String
+        question: String,
+        isSuggestedPrompt: Boolean = false
     ): ChatResult<AnsweredQuestion> {
+        val requestBody = ConversationQuestionRequest(
+            userQuestion = question,
+            suggestedPrompt = if (isSuggestedPrompt) true else null
+        )
         val conversationId = dataStore.conversationId()
         return if (conversationId != null) {
             updateConversation(
                 conversationId = conversationId,
-                question = question
+                requestBody = requestBody
             )
         } else {
-            startConversation(question)
+            startConversation(requestBody)
         }
     }
 
     private suspend fun startConversation(
-        question: String
+        requestBody: ConversationQuestionRequest
     ): ChatResult<AnsweredQuestion> {
-        val requestBody = ConversationQuestionRequest(
-            userQuestion = question
-        )
-
         val result = safeChatApiCall(
             apiCall = { chatApi.startConversation(requestBody) },
             authRepo = authRepo
@@ -78,17 +74,11 @@ internal class ChatRepo @Inject constructor(
 
     private suspend fun updateConversation(
         conversationId: String,
-        question: String
-    ): ChatResult<AnsweredQuestion> {
-        val requestBody = ConversationQuestionRequest(
-            userQuestion = question
-        )
-
-        return safeChatApiCall(
-            apiCall = { chatApi.updateConversation(conversationId, requestBody) },
-            authRepo = authRepo
-        )
-    }
+        requestBody: ConversationQuestionRequest
+    ): ChatResult<AnsweredQuestion> = safeChatApiCall(
+        apiCall = { chatApi.updateConversation(conversationId, requestBody) },
+        authRepo = authRepo
+    )
 
     suspend fun giveFeedback(
         conversationId: String,

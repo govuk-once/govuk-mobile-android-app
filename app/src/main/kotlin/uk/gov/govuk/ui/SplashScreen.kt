@@ -30,6 +30,7 @@ import uk.gov.govuk.R
 import uk.gov.govuk.design.ui.extension.areAnimationsEnabled
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 
+@Suppress("MagicNumber")
 @Composable
 internal fun SplashScreen(
     onSplashDone: () -> Unit
