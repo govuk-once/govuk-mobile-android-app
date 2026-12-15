@@ -39,7 +39,7 @@ internal class LicenceCategoriesViewModel @Inject constructor(
         val licence = dvlaRepo.getCachedLicenceDetails()
             ?: return LicenceCategoriesUiState.Error
 
-        val categories = categoriesMapper.toUiModel(licence.entitlements, configRepo.dvlaUrls)
+        val categories = categoriesMapper.toUiModel(licence.entitlements, configRepo.dvlaUrls, licence.licenceStatus)
         return LicenceCategoriesUiState.Success(categories)
     }
 

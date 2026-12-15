@@ -11,6 +11,7 @@ data class Entitlement(
     val categoryType: EntitlementType,
     val fromDate: LocalDate? = null,
     val expiryDate: LocalDate? = null,
+    val categoryStatus: CategoryStatus = CategoryStatus.UNKNOWN,
     val restrictions: List<Restriction> = emptyList(),
     val categoryLegalLiteral: String = ""
 )
@@ -32,6 +33,7 @@ internal fun RemoteEntitlement.toDomain(): Entitlement? = categoryCode?.let { co
         categoryType = categoryType.toDomain(),
         fromDate = fromDate.toLocalDateOrNull(),
         expiryDate = expiryDate.toLocalDateOrNull(),
+        categoryStatus = categoryStatus.toDomain(),
         restrictions = restrictions.orEmpty().mapNotNull { it.toDomain() },
         categoryLegalLiteral = categoryLegalLiteral.orEmpty()
     )

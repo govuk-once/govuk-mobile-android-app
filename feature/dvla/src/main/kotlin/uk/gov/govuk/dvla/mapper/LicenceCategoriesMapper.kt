@@ -6,6 +6,8 @@ import uk.gov.govuk.config.data.remote.model.DvlaUrls
 import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.domain.Entitlement
 import uk.gov.govuk.dvla.domain.EntitlementType
+import uk.gov.govuk.dvla.domain.LicenceStatus
+import uk.gov.govuk.dvla.domain.isDisqualified
 import uk.gov.govuk.dvla.ui.model.LicenceCategoriesUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryDetailUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryGroupUiModel
@@ -28,11 +30,18 @@ internal class LicenceCategoriesMapper @Inject constructor(
 
     fun toUiModel(
         entitlements: List<Entitlement>,
-        dvlaUrls: DvlaUrls?
+        dvlaUrls: DvlaUrls?,
+        licenceStatus: LicenceStatus
     ) = LicenceCategoriesUiModel(
-        canDrive = entitlements.toGroups(EntitlementType.FULL),
-        provisionallyDrive = entitlements.toGroups(EntitlementType.PROVISIONAL),
-        guidanceLinks = dvlaUrls?.toGuidanceLinks().orEmpty()
+        canDrive = entitlements
+            .filterNot { it.categoryStatus.isDisqualified() }
+            .toGroups(EntitlementType.FULL),
+        provisionallyDrive = entitlements
+            .filterNot { it.categoryStatus.isDisqualified() }
+            .toGroups(EntitlementType.PROVISIONAL),
+        guidanceLinks = dvlaUrls?.toGuidanceLinks().orEmpty(),
+        showCannotDriveEmptyState = licenceStatus == LicenceStatus.EXPIRED &&
+            entitlements.all { it.categoryStatus.isDisqualified() }
     )
 
     @Suppress("ReturnCount")
