@@ -147,7 +147,6 @@ class CopyQuestionTest {
                         onMarkdownLinkClicked = { _, _ -> },
                         onSourcesExpanded = { },
                         onExampleQuestionsViewed = { },
-                        onExampleQuestionSelected = { _, _ -> },
                         onPrivacyNoticeClicked = { _, _ -> },
                         onQuestionCopied = onQuestionCopied,
                         onAnswerCopied = onAnswerCopied
@@ -161,7 +160,8 @@ class CopyQuestionTest {
                         onSubmit = { _, _ -> },
                         onClear = { },
                         onFeedbackClick = { _, _, _ -> },
-                        onFeedbackGiven = { _, _, _ -> }
+                        onFeedbackGiven = { _, _, _ -> },
+                        onExampleQuestionSelected = { _, _ -> }
                     ),
                     isTalkBackActive = false
                 )
