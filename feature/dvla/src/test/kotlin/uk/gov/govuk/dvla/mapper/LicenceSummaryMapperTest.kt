@@ -84,7 +84,10 @@ class LicenceSummaryMapperTest {
         urls
     )
 
-    private fun stubUntilDate(banEndDate: LocalDate, body: String = "UTP body"): String {
+    private fun stubUntilDate(
+        banEndDate: LocalDate,
+        body: String = "UTP body"
+    ): String {
         val date = banEndDate.toSummaryDisplayFormat()
         every {
             stringProvider.getString(R.string.licence_disqualified_until_date_description, date, body)
