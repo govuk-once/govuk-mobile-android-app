@@ -138,17 +138,17 @@ class LicenceSummaryMapperTest {
     }
 
     @Test
-    fun `Given licence status is unknown, then result is NotAvailable with the driver details url`() {
+    fun `Given licence status is unknown, then result is NotAvailable with the account url`() {
         val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.UNKNOWN), dvlaUrls)
         assertTrue(result is LicenceSummaryUiState.NotAvailable)
-        assertEquals(dvlaUrls.driverDetails, (result as LicenceSummaryUiState.NotAvailable).url.originalUrl)
+        assertEquals(dvlaUrls.account, (result as LicenceSummaryUiState.NotAvailable).url.originalUrl)
     }
 
     @Test
-    fun `Given licence status is revoked, then result is NotAvailable with the driver details url`() {
+    fun `Given licence status is revoked, then result is NotAvailable with the account url`() {
         val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.REVOKED), dvlaUrls)
         assertTrue(result is LicenceSummaryUiState.NotAvailable)
-        assertEquals(dvlaUrls.driverDetails, (result as LicenceSummaryUiState.NotAvailable).url.originalUrl)
+        assertEquals(dvlaUrls.account, (result as LicenceSummaryUiState.NotAvailable).url.originalUrl)
     }
 
     @Test
@@ -301,5 +301,14 @@ class LicenceSummaryMapperTest {
         assertEquals("Disqualified until $date. UTP body", description.altText)
         val bold = description.displayText.spanStyles.single()
         assertEquals(date, description.displayText.text.substring(bold.start, bold.end))
+    }
+
+    @Test
+    fun `Given statusQualifier is photo licence invitation sent, then result is NotAvailable`() {
+        val result = mapper.toUiModel(
+            makeLicenceDetails(status = LicenceStatus.VALID, statusQualifier = StatusQualifier.PHOTO_LICENCE_INVITATION_SENT),
+            dvlaUrls
+        )
+        assertTrue(result is LicenceSummaryUiState.NotAvailable)
     }
 }

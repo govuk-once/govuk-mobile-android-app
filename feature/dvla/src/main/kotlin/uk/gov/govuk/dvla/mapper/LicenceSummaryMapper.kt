@@ -50,6 +50,10 @@ internal class LicenceSummaryMapper @Inject constructor(
         details: LicenceDetails,
         dvlaUrls: DvlaUrls?
     ): LicenceSummaryUiState {
+        if (details.statusQualifier == StatusQualifier.PHOTO_LICENCE_INVITATION_SENT) {
+            return LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
+        }
+
         if (details.licenceStatus in NO_LICENCE_STATUSES) {
             return LicenceSummaryUiState.NoLicence
         }
@@ -140,7 +144,7 @@ internal class LicenceSummaryMapper @Inject constructor(
 
     internal fun notAvailableUrl(
         dvlaUrls: DvlaUrls?
-    ) = UrlModel(dvlaUrls?.driverDetails?.takeIf { it.isNotBlank() } ?: Urls.GOV_UK_HOME)
+    ) = UrlModel(dvlaUrls?.account?.takeIf { it.isNotBlank() } ?: Urls.GOV_UK_HOME)
 
     private fun getOffencesAndPointsUrl(
         status: LicenceStatus,
