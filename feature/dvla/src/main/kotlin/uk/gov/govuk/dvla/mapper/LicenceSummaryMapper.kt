@@ -1,9 +1,9 @@
 package uk.gov.govuk.dvla.mapper
 
-import androidx.compose.ui.text.AnnotatedString
 import java.time.LocalDate
 import javax.inject.Inject
 import uk.gov.govuk.config.data.remote.model.DvlaUrls
+import uk.gov.govuk.design.ui.model.AccessibleAnnotatedString
 import uk.gov.govuk.design.ui.model.AccessibleString
 import uk.gov.govuk.design.ui.model.StatusListItemIconStyle
 import uk.gov.govuk.dvla.R
@@ -105,16 +105,38 @@ internal class LicenceSummaryMapper @Inject constructor(
     private fun getDisqualifiedUntilTestPassed(
         banEndDate: LocalDate?,
         dvlaUrls: DvlaUrls?
-    ) = LicenceSummaryUiState.Disqualified(
-        url = disqualifiedUntilTestPassedUrl(dvlaUrls),
-        description = if (banEndDate == null || banEndDate.isInThePast()) {
-            AnnotatedString(stringProvider.getString(R.string.licence_disqualified_utp_description))
+    ): LicenceSummaryUiState.Disqualified {
+        val url = disqualifiedUntilTestPassedUrl(dvlaUrls)
+        return if (banEndDate == null || banEndDate.isInThePast()) {
+            LicenceSummaryUiState.Disqualified(
+                description = AccessibleAnnotatedString(
+                    stringProvider.getString(R.string.licence_disqualified_utp_description)
+                ),
+                url = url
+            )
         } else {
-            val date = banEndDate.toSummaryDisplayFormat()
-            stringProvider.getString(R.string.licence_disqualified_utp_with_date_description, date)
-                .boldifySubstring(date)
+            getDisqualifiedUntilDate(url, R.string.licence_disqualified_utp_with_date_description, banEndDate)
         }
-    )
+    }
+
+    private fun getDisqualifiedUntilDate(
+        url: UrlModel,
+        bodyResId: Int,
+        banEndDate: LocalDate
+    ): LicenceSummaryUiState.Disqualified {
+        val date = banEndDate.toSummaryDisplayFormat()
+        val body = stringProvider.getString(bodyResId)
+        return LicenceSummaryUiState.Disqualified(
+            description = AccessibleAnnotatedString(
+                displayText = stringProvider
+                    .getString(R.string.licence_disqualified_until_date_description, date, body)
+                    .boldifySubstring(date),
+                altText = stringProvider
+                    .getString(R.string.licence_disqualified_until_date_alt_text, date, body)
+            ),
+            url = url
+        )
+    }
 
     internal fun notAvailableUrl(
         dvlaUrls: DvlaUrls?

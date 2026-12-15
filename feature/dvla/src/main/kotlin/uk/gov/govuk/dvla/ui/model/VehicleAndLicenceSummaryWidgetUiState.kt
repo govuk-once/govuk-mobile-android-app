@@ -1,6 +1,6 @@
 package uk.gov.govuk.dvla.ui.model
 
-import androidx.compose.ui.text.AnnotatedString
+import uk.gov.govuk.design.ui.model.AccessibleAnnotatedString
 
 internal sealed interface UiState {
     data object Hidden : UiState
@@ -42,7 +42,7 @@ internal sealed interface LicenceSummaryUiState {
         val url: UrlModel
     ) : LicenceSummaryUiState
     data class Disqualified(
-        val description: AnnotatedString,
+        val description: AccessibleAnnotatedString,
         val url: UrlModel
     ) : LicenceSummaryUiState
     data class Error(

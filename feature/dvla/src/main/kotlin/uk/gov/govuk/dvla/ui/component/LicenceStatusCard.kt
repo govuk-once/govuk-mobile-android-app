@@ -9,15 +9,16 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
 import uk.gov.govuk.design.ui.component.CardListItem
 import uk.gov.govuk.design.ui.component.ExternalLinkListItem
 import uk.gov.govuk.design.ui.component.Title1BoldLabel
+import uk.gov.govuk.design.ui.model.AccessibleAnnotatedString
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 
 @Composable
@@ -32,7 +33,7 @@ internal fun LicenceStatusCard(
     onLinkClick: (text: String) -> Unit = {}
 ) = LicenceStatusCard(
     title = title,
-    description = AnnotatedString(description),
+    description = AccessibleAnnotatedString(description),
     modifier = modifier,
     titleBackground = titleBackground,
     titleTextColor = titleTextColor,
@@ -44,7 +45,7 @@ internal fun LicenceStatusCard(
 @Composable
 internal fun LicenceStatusCard(
     title: String,
-    description: AnnotatedString,
+    description: AccessibleAnnotatedString,
     modifier: Modifier = Modifier,
     titleBackground: Color = GovUkTheme.colourScheme.surfaces.cardDefault,
     titleTextColor: Color = GovUkTheme.colourScheme.textAndIcons.primary,
@@ -78,11 +79,13 @@ internal fun LicenceStatusCard(
 
         CardListItem(isFirst = false, isLast = linkText == null) {
             BodyRegularLabel(
-                text = description,
-                modifier = Modifier.padding(
-                    horizontal = GovUkTheme.spacing.medium,
-                    vertical = GovUkTheme.spacing.large
-                )
+                text = description.displayText,
+                modifier = Modifier
+                    .padding(
+                        horizontal = GovUkTheme.spacing.medium,
+                        vertical = GovUkTheme.spacing.large
+                    )
+                    .semantics { description.altText?.let { contentDescription = it } }
             )
         }
 

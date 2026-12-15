@@ -3,15 +3,15 @@ package uk.gov.govuk.dvla.ui.component
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import uk.gov.govuk.design.ui.model.AccessibleAnnotatedString
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.util.boldifySubstring
 
 @Composable
 internal fun LicenceDisqualifiedCard(
-    description: AnnotatedString,
+    description: AccessibleAnnotatedString,
     onClick: (text: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -32,7 +32,9 @@ internal fun LicenceDisqualifiedCard(
 internal fun LicenceDisqualifiedCardPreview() {
     GovUkTheme {
         LicenceDisqualifiedCard(
-            description = AnnotatedString(stringResource(R.string.licence_disqualified_utp_description)),
+            description = AccessibleAnnotatedString(
+                stringResource(R.string.licence_disqualified_utp_description)
+            ),
             onClick = {}
         )
     }
@@ -44,8 +46,13 @@ internal fun LicenceDisqualifiedCardWithDatePreview() {
     val date = "24 April 2026"
     GovUkTheme {
         LicenceDisqualifiedCard(
-            description = stringResource(R.string.licence_disqualified_utp_with_date_description, date)
-                .boldifySubstring(date),
+            description = AccessibleAnnotatedString(
+                stringResource(
+                    R.string.licence_disqualified_until_date_description,
+                    date,
+                    stringResource(R.string.licence_disqualified_utp_with_date_description)
+                ).boldifySubstring(date)
+            ),
             onClick = {}
         )
     }
