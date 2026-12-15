@@ -12,11 +12,13 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import uk.gov.govuk.dwp.data.BenefitTypeRepo
 import uk.gov.govuk.dwp.data.BenefitsRepo
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BenefitsViewModelTest {
     private val benefitsRepo = mockk<BenefitsRepo>(relaxed = true)
+    private val benefitTypeRepo = mockk<BenefitTypeRepo>(relaxed = true)
     private val dispatcher = StandardTestDispatcher()
 
     @Before
@@ -30,18 +32,18 @@ class BenefitsViewModelTest {
     }
 
     @Test
-    fun `Init runs getBio`() = runTest(dispatcher) {
-        BenefitsViewModel(benefitsRepo)
+    fun `Init runs getBenefitTypes`() = runTest(dispatcher) {
+        BenefitsViewModel(benefitsRepo, benefitTypeRepo)
         advanceUntilIdle()
 
         coVerify(exactly = 1) {
-            benefitsRepo.getCoreBio()
+            benefitTypeRepo.getBenefitTypes()
         }
     }
 
     @Test
     fun `Init runs getAwardDetails`() = runTest(dispatcher) {
-        BenefitsViewModel(benefitsRepo)
+        BenefitsViewModel(benefitsRepo, benefitTypeRepo)
         advanceUntilIdle()
 
         coVerify(exactly = 1) {
@@ -51,7 +53,7 @@ class BenefitsViewModelTest {
 
     @Test
     fun `Init runs getPaymentsQuery`() = runTest(dispatcher) {
-        BenefitsViewModel(benefitsRepo)
+        BenefitsViewModel(benefitsRepo, benefitTypeRepo)
         advanceUntilIdle()
 
         coVerify(exactly = 1) {
