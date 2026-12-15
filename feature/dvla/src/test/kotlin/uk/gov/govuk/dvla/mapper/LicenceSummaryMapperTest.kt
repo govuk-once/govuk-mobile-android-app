@@ -118,17 +118,17 @@ class LicenceSummaryMapperTest {
     }
 
     @Test
-    fun `Given licence status is unknown, then result is NotAvailable with the driver details url`() {
+    fun `Given licence status is unknown, then result is NotAvailable with the account url`() {
         val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.UNKNOWN), dvlaUrls)
         assertTrue(result is LicenceSummaryUiState.NotAvailable)
-        assertEquals(dvlaUrls.driverDetails, (result as LicenceSummaryUiState.NotAvailable).url.originalUrl)
+        assertEquals(dvlaUrls.account, (result as LicenceSummaryUiState.NotAvailable).url.originalUrl)
     }
 
     @Test
-    fun `Given licence status is revoked, then result is NotAvailable with the driver details url`() {
+    fun `Given licence status is revoked, then result is NotAvailable with the account url`() {
         val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.REVOKED), dvlaUrls)
         assertTrue(result is LicenceSummaryUiState.NotAvailable)
-        assertEquals(dvlaUrls.driverDetails, (result as LicenceSummaryUiState.NotAvailable).url.originalUrl)
+        assertEquals(dvlaUrls.account, (result as LicenceSummaryUiState.NotAvailable).url.originalUrl)
     }
 
     @Test
