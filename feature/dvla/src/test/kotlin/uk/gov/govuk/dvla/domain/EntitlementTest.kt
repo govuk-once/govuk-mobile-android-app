@@ -8,6 +8,7 @@ import org.junit.Test
 import uk.gov.govuk.dvla.remote.model.Entitlement as RemoteEntitlement
 import uk.gov.govuk.dvla.remote.model.LicenceResponse
 import uk.gov.govuk.dvla.remote.model.Restriction as RemoteRestriction
+import uk.gov.govuk.dvla.remote.model.common.CategoryStatus as RemoteCategoryStatus
 import uk.gov.govuk.dvla.remote.model.common.EntitlementType as RemoteEntitlementType
 
 class EntitlementTest {
@@ -94,6 +95,24 @@ class EntitlementTest {
         assertEquals(emptyList<Restriction>(), entitlement.restrictions)
     }
 
+    @Test
+    fun `Given an entitlement with categoryStatus Disqualified, when mapped, then categoryStatus is DISQUALIFIED`() {
+        val entitlement = createResponse(
+            createEntitlement(categoryStatus = RemoteCategoryStatus.DISQUALIFIED)
+        ).toDomainModel().entitlements.single()
+
+        assertEquals(CategoryStatus.DISQUALIFIED, entitlement.categoryStatus)
+    }
+
+    @Test
+    fun `Given an entitlement with no categoryStatus, when mapped, then categoryStatus is UNKNOWN`() {
+        val entitlement = createResponse(
+            createEntitlement(categoryStatus = null)
+        ).toDomainModel().entitlements.single()
+
+        assertEquals(CategoryStatus.UNKNOWN, entitlement.categoryStatus)
+    }
+
     private fun createResponse(
         vararg entitlements: RemoteEntitlement
     ) = mockk<LicenceResponse>(relaxed = true) {
@@ -106,12 +125,14 @@ class EntitlementTest {
         fromDate: String? = null,
         expiryDate: String? = null,
         restrictions: List<RemoteRestriction>? = null,
-        categoryLegalLiteral: String? = null
+        categoryLegalLiteral: String? = null,
+        categoryStatus: RemoteCategoryStatus? = null
     ) = RemoteEntitlement(
         categoryCode = categoryCode,
         categoryType = categoryType,
         fromDate = fromDate,
         expiryDate = expiryDate,
+        categoryStatus = categoryStatus,
         restrictions = restrictions,
         categoryLegalLiteral = categoryLegalLiteral
     )

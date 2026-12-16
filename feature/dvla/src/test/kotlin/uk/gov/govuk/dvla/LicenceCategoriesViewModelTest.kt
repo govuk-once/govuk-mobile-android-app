@@ -10,9 +10,11 @@ import uk.gov.govuk.analytics.AnalyticsClient
 import uk.gov.govuk.config.data.ConfigRepo
 import uk.gov.govuk.config.data.remote.model.DvlaUrls
 import uk.gov.govuk.dvla.data.DvlaRepo
+import uk.gov.govuk.dvla.domain.CategoryStatus
 import uk.gov.govuk.dvla.domain.Entitlement
 import uk.gov.govuk.dvla.domain.EntitlementType
 import uk.gov.govuk.dvla.domain.LicenceDetails
+import uk.gov.govuk.dvla.domain.LicenceStatus
 import uk.gov.govuk.dvla.mapper.LicenceCategoriesMapper
 import uk.gov.govuk.dvla.ui.model.LicenceCategoriesUiModel
 
@@ -26,14 +28,17 @@ class LicenceCategoriesViewModelTest {
     private val entitlements = listOf(Entitlement("B", EntitlementType.FULL))
     private val licence = mockk<LicenceDetails>()
     private val categories = mockk<LicenceCategoriesUiModel>()
+
+    private val licenceStatus = LicenceStatus.VALID
     private lateinit var viewModel: LicenceCategoriesViewModel
 
     @Before
     fun setup() {
         every { licence.entitlements } returns entitlements
+        every { licence.licenceStatus } returns licenceStatus
         every { dvlaRepo.getCachedLicenceDetails() } returns licence
         every { configRepo.dvlaUrls } returns dvlaUrls
-        every { categoriesMapper.toUiModel(entitlements, dvlaUrls) } returns categories
+        every { categoriesMapper.toUiModel(entitlements, dvlaUrls, licenceStatus) } returns categories
 
         viewModel = LicenceCategoriesViewModel(
             analyticsClient,
@@ -51,7 +56,7 @@ class LicenceCategoriesViewModelTest {
     @Test
     fun `Given a cached licence and no dvla urls, when viewModel created, then state is Success`() {
         every { configRepo.dvlaUrls } returns null
-        every { categoriesMapper.toUiModel(entitlements, null) } returns categories
+        every { categoriesMapper.toUiModel(entitlements, null, licenceStatus) } returns categories
 
         viewModel = LicenceCategoriesViewModel(
             analyticsClient,
@@ -114,5 +119,23 @@ class LicenceCategoriesViewModelTest {
         )
 
         assertEquals(LicenceCategoriesUiState.Error, viewModel.uiState.value)
+    }
+
+    @Test
+    fun `Given EXPIRED licence with disqualified entitlements, then state showCannotDriveEmptyState is true`() {
+        val disqualifiedEntitlements = listOf(
+            Entitlement(categoryCode = "B", categoryType = EntitlementType.FULL, categoryStatus = CategoryStatus.DISQUALIFIED)
+        )
+        val expiredCategories = mockk<LicenceCategoriesUiModel>()
+
+        every { licence.entitlements } returns disqualifiedEntitlements
+        every { licence.licenceStatus } returns LicenceStatus.EXPIRED
+        every { categoriesMapper.toUiModel(disqualifiedEntitlements, dvlaUrls, LicenceStatus.EXPIRED) } returns expiredCategories
+        every { expiredCategories.showCannotDriveEmptyState } returns true
+
+        viewModel = LicenceCategoriesViewModel(analyticsClient, categoriesMapper, dvlaRepo, configRepo)
+
+        val state = viewModel.uiState.value as LicenceCategoriesUiState.Success
+        assertEquals(true, state.categories.showCannotDriveEmptyState)
     }
 }

@@ -12,4 +12,11 @@ internal class LicenceCategoriesRouteScreenshotTest {
     fun LicenceCategoriesScreenScreenshots() {
         LicenceCategoriesScreenPreview()
     }
+
+    @PreviewTest
+    @PreviewLightDark
+    @Composable
+    fun LicenceCategoriesScreenEmptyStatePreviewScreenshots() {
+        LicenceCategoriesScreenEmptyStatePreview()
+    }
 }

@@ -31,6 +31,7 @@ class LicenceMapperTest {
                     categoryType = RemoteEntitlementType.FULL,
                     fromDate = null,
                     expiryDate = null,
+                    categoryStatus = null,
                     restrictions = null,
                     categoryLegalLiteral = null
                 ),
@@ -39,6 +40,7 @@ class LicenceMapperTest {
                     categoryType = RemoteEntitlementType.PROVISIONAL,
                     fromDate = null,
                     expiryDate = null,
+                    categoryStatus = null,
                     restrictions = null,
                     categoryLegalLiteral = null
                 )
