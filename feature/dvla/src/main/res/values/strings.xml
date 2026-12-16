@@ -3,10 +3,12 @@
     <string name="link_dvla_account_title">Add driver and vehicles account</string>
     <string name="link_dvla_account_description">Your tax, MOT, licence details</string>
     <string name="link_dvla_loading">Loading driver and vehicles account information</string>
+
     <string name="link_dvla_intro_title">Add your driver and vehicles account</string>
     <string name="link_dvla_intro_description">Keep track of your licence details, tax and MOT dates.</string>
     <string name="link_dvla_intro_action_message">We’ll take you to your web browser to sign in.</string>
     <string name="link_dvla_intro_button">Continue</string>
+
     <string name="link_dvla_connecting_title">Adding driver and vehicles account…</string>
     <string name="link_dvla_success_title">Driver and vehicles account added</string>
     <string name="link_dvla_success_button">Continue</string>
@@ -14,12 +16,15 @@
     <string name="link_dvla_problem_description">We could not add your driver and vehicles account. Try again later, or go to the GOV.UK website.</string>
     <string name="link_dvla_problem_primary_button">Go back to the driving topic</string>
     <string name="link_dvla_problem_secondary_button">Go to the GOV.UK website</string>
+
     <string name="dvla_account_title">driver and vehicles account</string>
+
     <string name="acronym_mot">MOT</string>
     <string name="acronym_mot_alt_text">M.O.T.</string>
     <string name="no_details_held_link_text">See status on the website</string>
     <string name="check_mot_link_text">Check if it needs an MOT</string>
     <string name="check_mot_link_alt_text">Check if it needs an M.O.T.</string>
+
     <string name="manage_payment_button">Manage payment</string>
     <string name="manage_payment_button_caption">It can take a couple of days after you’ve paid for your status to update</string>
     <string name="status_unknown">Unknown</string>
@@ -61,9 +66,11 @@
         <item quantity="other">%d days left</item>
     </plurals>
     <string name="paying_by_direct_debit">Paying by Direct Debit</string>
+
     <string name="error_dialog_title">There’s a problem</string>
     <string name="error_dialog_message">We couldn’t link your account right now.</string>
     <string name="try_again">Try again</string>
+
     <string name="vehicles">Vehicles</string>
     <string name="licence">Licence</string>
     <string name="add_your_vehicles">Add your vehicles</string>
@@ -86,10 +93,10 @@
     <string name="licence_disqualified_utp_description">You cannot drive until you get a new provisional licence. You must then pass a driving test to get a full licence.</string>
     <string name="licence_disqualified_link_text">Driving disqualifications</string>
     <string name="licence_disqualified_utp_with_date_description">You cannot drive until your ban ends. When it does, you must get a new provisional licence then pass a driving test to get a full licence.\n\nYou can apply for a provisional licence 8 weeks or less before your ban ends.</string>
-    <string name="licence_disqualified_uetp_with_date_description">You cannot drive until your ban ends. When it does, you must get a new provisional licence then pass an extended driving test to get a full licence.\n\nYou can apply for a provisional licence 8 weeks or less before your ban ends.</string>
     <string name="licence_disqualified_no_qualifier_description">You cannot drive until your ban ends and you get a new licence. You can apply 8 weeks or less before your ban ends.</string>
     <string name="licence_disqualified_until_date_description">Until %1$s\n\n%2$s</string>
     <string name="licence_disqualified_until_date_alt_text">Disqualified until %1$s. %2$s</string>
+    <string name="licence_disqualified_uetp_with_date_description">You cannot drive until your ban ends. When it does, you must get a new provisional licence then pass an extended driving test to get a full licence.\n\nYou can apply for a provisional licence 8 weeks or less before your ban ends.</string>
 
     <string name="menu_register_to_you">Register to you</string>
     <string name="menu_register_to_you_alt_text">Register vehicle to you</string>
@@ -98,6 +105,7 @@
     <string name="menu_report_as_abandoned_alt_text">Report vehicle as abandoned</string>
     <string name="menu_report_as_on_the_road">Report as on the road</string>
     <string name="menu_report_as_on_the_road_alt_text">Report vehicle as on the road</string>
+
     <string name="menu_sorn_rules">SORN rules</string>
     <string name="menu_report_as_sold">Report as sold</string>
     <string name="menu_report_as_sold_alt_text">Report vehicle as sold</string>
@@ -108,12 +116,14 @@
     <string name="menu_cancel_tax">Cancel tax</string>
     <string name="menu_cancel_tax_alt_text">Cancel vehicle tax</string>
     <string name="menu_close_menu">Close menu</string>
+
     <string name="menu_copy_licence_number">Copy licence number</string>
     <string name="menu_change_licence_address">Change address</string>
     <string name="menu_change_licence_address_alt_text">Change licence address</string>
     <string name="menu_change_licence_name_gender">Change name or gender</string>
     <string name="menu_change_licence_name_gender_alt_text">Change name or gender on licence</string>
     <string name="menu_replace_licence">Replace licence</string>
+
     <string name="driving_title">Driving</string>
     <string name="driving_record_title">Your driving record</string>
     <string name="driving_record_link_text">Offences and points</string>
@@ -122,6 +132,7 @@
     <string name="account_error_text">Driver and vehicles account information is not working</string>
     <string name="account_error_sub_text">Try again later, or</string>
     <string name="account_error_link_text">go to the GOV.UK website.</string>
+
     <!-- Vehicle Details start -->
     <string name="diesel_summary">Diesel</string>
     <string name="diesel_specification">Diesel</string>
@@ -146,6 +157,7 @@
     <string name="electric_diesel_summary">Hybrid</string>
     <string name="electric_diesel_specification">Electric diesel</string>
     <string name="other">Other</string>
+
     <string name="status_title">Status</string>
     <string name="make_title">Make</string>
     <string name="model_title">Model</string>
@@ -159,10 +171,12 @@
     <string name="vehicle_details_success_title">Vehicle Details Screen</string>
     <string name="concatenated_vehicle_colours">%1$s and %2$s</string>
     <string name="value_unknown">Unknown</string>
+
     <string name="first_registered_alt_text">First registered %1$s</string>
     <string name="first_registered_in_alt_text">First registered in %1$s</string>
     <string name="fuel_type_alt_text">Fuel type %1$s</string>
     <string name="colour_alt_text">Colour %1$s</string>
+
     <string name="brown">Brown</string>
     <string name="bronze">Bronze</string>
     <string name="red">Red</string>
@@ -184,6 +198,7 @@
     <string name="cream">Cream</string>
     <string name="not_stated">Not stated</string>
     <!-- Vehicle Details end -->
+
     <!-- Check vehicle -->
     <string name="check_vehicle_title">Check vehicle details</string>
     <string name="check_vehicle_description">Tax and MOT information for any vehicle</string>
@@ -196,6 +211,7 @@
     <string name="check_vehicle_number_plate_not_found">Number plate not found</string>
     <string name="check_vehicle_loading_alt_text">Getting vehicle details</string>
     <string name="search_vehicle_content_desc">Search for another vehicle</string>
+
     <!-- Categories -->
     <string name="licence_categories_title">What you can drive</string>
     <string name="licence_categories_intro">There may be restrictions on when you can drive some vehicle categories. Check each category for restrictions and expiry dates.</string>
@@ -223,6 +239,7 @@
     <string name="licence_category_detail_provisionally_drive_header">You can provisionally drive</string>
     <string name="licence_category_detail_expires_today">Expires today</string>
     <string name="licence_category_detail_restriction_alt_text">%1$s, %2$s</string>
+
     <plurals name="licence_category_detail_expires_in_days">
         <item quantity="one">Expires in %d day</item>
         <item quantity="other">Expires in %d days</item>

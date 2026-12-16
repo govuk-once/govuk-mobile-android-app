@@ -36,6 +36,7 @@ internal class LicenceSummaryMapper @Inject constructor(
 ) {
     private companion object {
         const val UPPER_RANGE_OF_EXPIRY_DAYS = 56
+
         val NO_LICENCE_STATUSES = setOf(
             LicenceStatus.SURRENDERED,
             LicenceStatus.SURRENDERED_VOLUNTARILY,
