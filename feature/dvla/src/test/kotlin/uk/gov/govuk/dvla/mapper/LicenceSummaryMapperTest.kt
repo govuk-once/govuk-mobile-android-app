@@ -68,11 +68,11 @@ class LicenceSummaryMapperTest {
         expiryDate: LocalDate? = LocalDate.now().plusYears(1),
         type: LicenceType = LicenceType.FULL
     ) = (
-            mapper.toUiModel(
-                makeLicenceDetails(status, expiryDate, type),
-                dvlaUrls
-            ) as LicenceSummaryUiState.Success
-            ).licence
+        mapper.toUiModel(
+            makeLicenceDetails(status, expiryDate, type),
+            dvlaUrls
+        ) as LicenceSummaryUiState.Success
+        ).licence
 
     private fun disqualifiedLicence(
         statusQualifier: StatusQualifier? = StatusQualifier.UNTIL_TEST_PASSED,
@@ -142,11 +142,11 @@ class LicenceSummaryMapperTest {
         val blankUrls = dvlaUrls.copy(endorsements = "")
 
         val licence = (
-                mapper.toUiModel(
-                    makeLicenceDetails(status = LicenceStatus.VALID),
-                    blankUrls
-                ) as LicenceSummaryUiState.Success
-                ).licence
+            mapper.toUiModel(
+                makeLicenceDetails(status = LicenceStatus.VALID),
+                blankUrls
+            ) as LicenceSummaryUiState.Success
+            ).licence
 
         assertNull(licence.offencesAndPoints)
     }

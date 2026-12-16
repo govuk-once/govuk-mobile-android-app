@@ -47,7 +47,7 @@ internal fun LicenceDisqualifiedUntilTestCardWithDatePreview() {
     GovUkTheme {
         LicenceDisqualifiedCard(
             description = AccessibleAnnotatedString(
-                stringResource(
+                displayText = stringResource(
                     R.string.licence_disqualified_until_date_description,
                     date,
                     stringResource(R.string.licence_disqualified_utp_with_date_description)
@@ -65,7 +65,7 @@ internal fun LicenceDisqualifiedUntilExtendedTestCardWithDatePreview() {
     GovUkTheme {
         LicenceDisqualifiedCard(
             description = AccessibleAnnotatedString(
-                stringResource(
+                displayText = stringResource(
                     R.string.licence_disqualified_until_date_description,
                     date,
                     stringResource(R.string.licence_disqualified_uetp_with_date_description)
@@ -76,6 +76,18 @@ internal fun LicenceDisqualifiedUntilExtendedTestCardWithDatePreview() {
     }
 }
 
+@PreviewLightDark
+@Composable
+internal fun LicenceDisqualifiedNoQualifierCardPreview() {
+    GovUkTheme {
+        LicenceDisqualifiedCard(
+            description = AccessibleAnnotatedString(
+                stringResource(R.string.licence_disqualified_no_qualifier_description)
+            ),
+            onClick = {}
+        )
+    }
+}
 
 @PreviewLightDark
 @Composable
@@ -83,8 +95,13 @@ internal fun LicenceDisqualifiedNoQualifierCardWithDatePreview() {
     val date = "24 April 2026"
     GovUkTheme {
         LicenceDisqualifiedCard(
-            description = stringResource(R.string.licence_disqualified_no_qualifier_with_date_description, date)
-                .boldifySubstring(date),
+            description = AccessibleAnnotatedString(
+                displayText = stringResource(
+                    R.string.licence_disqualified_until_date_description,
+                    date,
+                    stringResource(R.string.licence_disqualified_no_qualifier_description)
+                ).boldifySubstring(date)
+            ),
             onClick = {}
         )
     }
