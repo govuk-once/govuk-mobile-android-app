@@ -243,16 +243,17 @@ class NotificationsRationaleViewModelTest {
         }
 
     @Test
-    fun `Given settings alert cancel clicked, then only analytics is recorded`() = runTest {
+    fun `Given settings alert dismissed (Cancel, back or tap outside), then cancel analytics is recorded once`() = runTest {
         val permissionStatus = mockk<PermissionStatus>()
         coEvery { permissionResolver.resolve(permissionStatus, 33) } returns NotificationsPermissionResolver.PermissionPath.SETTINGS
+        coEvery { travelAlertsRepo.followCountry("france", notificationsEnabled = false) } returns Result.Success(Unit)
 
         viewModel.onPageView("france")
         viewModel.onAgreeToContinue(permissionStatus, "Agree and continue", androidVersion = 33)
-        viewModel.onSettingsAlertCancelClicked()
+        viewModel.onSettingsAlertDismissed()
+        viewModel.onSettingsAlertDismissed()
 
-        assertEquals(NotificationsRationaleViewModel.State.Alert, viewModel.uiState.value)
-        verify { analyticsClient.notificationsRationaleSettingsCancel("FOLLOW") }
+        verify(exactly = 1) { analyticsClient.notificationsRationaleSettings("cancel", "FOLLOW") }
     }
 
     @Test
@@ -271,6 +272,7 @@ class NotificationsRationaleViewModelTest {
 
         viewModel.onSettingsAlertDismissed()
         assertEquals(0, events.size)
+        verify(exactly = 0) { analyticsClient.notificationsRationaleSettings("cancel", any()) }
     }
 
     @Test
@@ -309,7 +311,7 @@ class NotificationsRationaleViewModelTest {
         viewModel.onAgreeToContinue(permissionStatus, "Agree and continue", androidVersion = 33)
         viewModel.onSettingsAlertContinue()
 
-        verify { analyticsClient.notificationsRationaleSettingsContinue("FOLLOW") }
+        verify { analyticsClient.notificationsRationaleSettings("continue", "FOLLOW") }
     }
 
     @Test
@@ -377,6 +379,7 @@ class NotificationsRationaleViewModelTest {
         assertEquals("france", event.slug)
         assertEquals(false, event.error)
         assertEquals(false, event.notificationsEnabled)
+        verify(exactly = 1) { analyticsClient.notificationsRationaleSettings("cancel", "EDIT") }
     }
 
     // Analytics — TA-07, TA-08, TA-09

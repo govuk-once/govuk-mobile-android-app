@@ -37,6 +37,9 @@ android {
     }
 
     buildTypes {
+        create("alpha") {
+            matchingFallbacks += listOf("debug")
+        }
         release {
             buildConfigField("String", "QUALTRICS_BRAND_ID", "\"${getQualtricsId("QUALTRICS_BRAND_ID", useLocal = false)}\"")
             buildConfigField("String", "QUALTRICS_PROJECT_ID", "\"${getQualtricsId("QUALTRICS_PROJECT_ID", useLocal = false)}\"")
