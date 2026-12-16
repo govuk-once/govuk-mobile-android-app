@@ -167,7 +167,6 @@ class FeedbackFocusTest {
                     onMarkdownLinkClicked = { _, _ -> },
                     onSourcesExpanded = { },
                     onExampleQuestionsViewed = { },
-                    onExampleQuestionSelected = { _, _ -> },
                     onPrivacyNoticeClicked = { _, _ -> },
                     onQuestionCopied = { },
                     onAnswerCopied = { }
@@ -183,7 +182,8 @@ class FeedbackFocusTest {
                     onSubmit = { _, _ -> },
                     onClear = { },
                     onFeedbackClick = { _, _, _ -> },
-                    onFeedbackGiven = { _, _, reaction -> feedbackReaction = reaction }
+                    onFeedbackGiven = { _, _, reaction -> feedbackReaction = reaction },
+                    onExampleQuestionSelected = { _, _ -> }
                 )
             )
         }

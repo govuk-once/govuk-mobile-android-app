@@ -304,7 +304,7 @@ internal class ChatViewModel @Inject constructor(
         index: Int
     ) {
         // Ignore repeated or rapid taps whilst a question is already being submitted
-        if (!onSubmit(question, isSuggestedPrompt = true)) return
+        if (!onSubmit(question = question, isSuggestedPrompt = true)) return
 
         analyticsClient.chat(type = "suggestion", section = "chat")
 

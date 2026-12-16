@@ -41,6 +41,8 @@ class NotificationsRationaleViewModel @Inject constructor(
         private const val SECTION = "Travel Abroad Notifications"
         private const val PERMISSION_RESULT_TYPE_SYSTEM = "System"
         private const val PERMISSION_RESULT_TYPE_SETTINGS = "Settings"
+        private const val SETTINGS_ACTION_CONTINUE = "continue"
+        private const val SETTINGS_ACTION_CANCEL = "cancel"
     }
 
     sealed class State {
@@ -182,22 +184,23 @@ class NotificationsRationaleViewModel @Inject constructor(
     }
 
     fun onSettingsAlertContinue() {
-        analyticsClient.notificationsRationaleSettingsContinue(origin.name)
+        analyticsClient.notificationsRationaleSettings(SETTINGS_ACTION_CONTINUE, origin.name)
         pending = Pending.SETTINGS
         settingsResultTracked = false
         setUiState(State.Default)
     }
 
-    fun onSettingsAlertCancelClicked() {
-        analyticsClient.notificationsRationaleSettingsCancel(origin.name)
-    }
-
+    /**
+     * Cancel, back and tapping outside the "Turn on notifications" message all end here, so
+     * this is where the cancel is recorded (the Cancel button calls onDismiss too).
+     */
     fun onSettingsAlertDismissed() {
         // If Continue was tapped (pending==SETTINGS and state==Default), the user is in the
         // Settings app - onDismiss fires as the dialog closes, so do nothing here.
         if (pending == Pending.SETTINGS && _uiState.value != State.Alert) {
             return
         }
+        analyticsClient.notificationsRationaleSettings(SETTINGS_ACTION_CANCEL, origin.name)
         selectedCountrySlug?.let { complete(false) }
     }
 
