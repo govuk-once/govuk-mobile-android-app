@@ -23,6 +23,7 @@ import uk.gov.govuk.dwp.data.remote.safeBenefitsApiCall
 import uk.gov.govuk.dwp.data.remote.safeEmptyBenefitsApiCall
 
 @Singleton
+@Suppress("TooManyFunctions")
 internal class BenefitsRepo
 @Inject
 constructor(
