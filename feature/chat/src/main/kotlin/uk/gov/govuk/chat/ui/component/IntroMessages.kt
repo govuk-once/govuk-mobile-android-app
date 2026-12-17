@@ -41,9 +41,10 @@ private const val ANIMATION_DURATION = 200
 
 /**
  * The welcome state shown on a new chat: the welcome message, example questions and the
- * data-use (privacy notice) footer. Cleared as soon as the user sends their first question.
+ * data-use (privacy notice) footer. Cleared as soon as the user starts typing or sends their
+ * first question.
  *
- * [isPromptVisible] hides just the example questions and footer, e.g. while the user is typing.
+ * [isPromptVisible] hides just the example questions and footer, e.g. while the keyboard is shown.
  */
 @Composable
 internal fun IntroMessages(
