@@ -10,10 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.VerticalDivider
@@ -41,6 +38,7 @@ import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
 import uk.gov.govuk.design.ui.model.HeaderDismissStyle
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dvla.R
+import uk.gov.govuk.dvla.ui.component.LicenceCategoryExpiredIndicator
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryDetailUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryRestrictionUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryUiModel
@@ -80,7 +78,7 @@ internal fun LicenceCategoryDetailScreen(
 
             detail.status?.let {
                 Spacer(Modifier.height(GovUkTheme.spacing.medium))
-                StatusRow(text = it)
+                LicenceCategoryExpiredIndicator(text = it)
             }
 
             Spacer(Modifier.height(48.dp))
@@ -126,25 +124,6 @@ internal fun LicenceCategoryDetailScreen(
 
             Spacer(Modifier.height(48.dp))
         }
-    }
-}
-
-@Composable
-private fun StatusRow(
-    text: String
-) {
-    Row {
-        Box(
-            modifier = Modifier
-                .alignBy { it.measuredHeight }
-                .size(12.dp)
-                .background(GovUkTheme.colourScheme.surfaces.statusIndicatorExpired, CircleShape)
-        )
-        Spacer(Modifier.width(6.dp))
-        BodyBoldLabel(
-            text = text,
-            modifier = Modifier.alignByBaseline()
-        )
     }
 }
 
