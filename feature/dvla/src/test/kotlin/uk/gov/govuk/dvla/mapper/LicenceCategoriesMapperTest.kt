@@ -10,8 +10,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import uk.gov.govuk.dvla.R
-import uk.gov.govuk.dvla.domain.CategoryStatus
 import uk.gov.govuk.dvla.domain.Entitlement
+import uk.gov.govuk.dvla.domain.EntitlementStatus
 import uk.gov.govuk.dvla.domain.EntitlementType
 import uk.gov.govuk.dvla.domain.LicenceStatus
 import uk.gov.govuk.dvla.domain.Restriction
@@ -392,7 +392,7 @@ class LicenceCategoriesMapperTest {
     @Test
     fun `Given EXPIRED licence, disqualified FULL entitlements, then showCannotDriveEmptyState is true`() {
         val result = mapper.toUiModel(
-            listOf(full("B").copy(categoryStatus = CategoryStatus.DISQUALIFIED)),
+            listOf(full("B").copy(categoryStatus = EntitlementStatus.DISQUALIFIED)),
             dvlaUrls = null,
             LicenceStatus.EXPIRED
         )
@@ -402,7 +402,7 @@ class LicenceCategoriesMapperTest {
     @Test
     fun `Given EXPIRED licence, non-disqualified FULL entitlements, then showCannotDriveEmptyState is false`() {
         val result = mapper.toUiModel(
-            listOf(full("B").copy(categoryStatus = CategoryStatus.VALID)),
+            listOf(full("B").copy(categoryStatus = EntitlementStatus.VALID)),
             dvlaUrls = null,
             LicenceStatus.EXPIRED
         )
@@ -412,7 +412,7 @@ class LicenceCategoriesMapperTest {
     @Test
     fun `Given VALID licence, disqualified FULL entitlements, then showCannotDriveEmptyState is false`() {
         val result = mapper.toUiModel(
-            listOf(full("B").copy(categoryStatus = CategoryStatus.DISQUALIFIED)),
+            listOf(full("B").copy(categoryStatus = EntitlementStatus.DISQUALIFIED)),
             dvlaUrls = null,
             LicenceStatus.VALID
         )

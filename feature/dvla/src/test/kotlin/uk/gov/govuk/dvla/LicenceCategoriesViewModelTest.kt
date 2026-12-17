@@ -10,8 +10,8 @@ import uk.gov.govuk.analytics.AnalyticsClient
 import uk.gov.govuk.config.data.ConfigRepo
 import uk.gov.govuk.config.data.remote.model.DvlaUrls
 import uk.gov.govuk.dvla.data.DvlaRepo
-import uk.gov.govuk.dvla.domain.CategoryStatus
 import uk.gov.govuk.dvla.domain.Entitlement
+import uk.gov.govuk.dvla.domain.EntitlementStatus
 import uk.gov.govuk.dvla.domain.EntitlementType
 import uk.gov.govuk.dvla.domain.LicenceDetails
 import uk.gov.govuk.dvla.domain.LicenceStatus
@@ -124,7 +124,7 @@ class LicenceCategoriesViewModelTest {
     @Test
     fun `Given EXPIRED licence with disqualified entitlements, then state showCannotDriveEmptyState is true`() {
         val disqualifiedEntitlements = listOf(
-            Entitlement(categoryCode = "B", categoryType = EntitlementType.FULL, categoryStatus = CategoryStatus.DISQUALIFIED)
+            Entitlement(categoryCode = "B", categoryType = EntitlementType.FULL, categoryStatus = EntitlementStatus.DISQUALIFIED)
         )
         val expiredCategories = mockk<LicenceCategoriesUiModel>()
 

@@ -8,7 +8,7 @@ import org.junit.Test
 import uk.gov.govuk.dvla.remote.model.Entitlement as RemoteEntitlement
 import uk.gov.govuk.dvla.remote.model.LicenceResponse
 import uk.gov.govuk.dvla.remote.model.Restriction as RemoteRestriction
-import uk.gov.govuk.dvla.remote.model.common.CategoryStatus as RemoteCategoryStatus
+import uk.gov.govuk.dvla.remote.model.common.EntitlementStatus as RemoteEntitlementStatus
 import uk.gov.govuk.dvla.remote.model.common.EntitlementType as RemoteEntitlementType
 
 class EntitlementTest {
@@ -98,10 +98,10 @@ class EntitlementTest {
     @Test
     fun `Given an entitlement with categoryStatus Disqualified, when mapped, then categoryStatus is DISQUALIFIED`() {
         val entitlement = createResponse(
-            createEntitlement(categoryStatus = RemoteCategoryStatus.DISQUALIFIED)
+            createEntitlement(categoryStatus = RemoteEntitlementStatus.DISQUALIFIED)
         ).toDomainModel().entitlements.single()
 
-        assertEquals(CategoryStatus.DISQUALIFIED, entitlement.categoryStatus)
+        assertEquals(EntitlementStatus.DISQUALIFIED, entitlement.categoryStatus)
     }
 
     @Test
@@ -110,7 +110,7 @@ class EntitlementTest {
             createEntitlement(categoryStatus = null)
         ).toDomainModel().entitlements.single()
 
-        assertEquals(CategoryStatus.UNKNOWN, entitlement.categoryStatus)
+        assertEquals(EntitlementStatus.UNKNOWN, entitlement.categoryStatus)
     }
 
     private fun createResponse(
@@ -126,7 +126,7 @@ class EntitlementTest {
         expiryDate: String? = null,
         restrictions: List<RemoteRestriction>? = null,
         categoryLegalLiteral: String? = null,
-        categoryStatus: RemoteCategoryStatus? = null
+        categoryStatus: RemoteEntitlementStatus? = null
     ) = RemoteEntitlement(
         categoryCode = categoryCode,
         categoryType = categoryType,

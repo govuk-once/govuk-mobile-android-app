@@ -11,7 +11,7 @@ data class Entitlement(
     val categoryType: EntitlementType,
     val fromDate: LocalDate? = null,
     val expiryDate: LocalDate? = null,
-    val categoryStatus: CategoryStatus = CategoryStatus.UNKNOWN,
+    val categoryStatus: EntitlementStatus = EntitlementStatus.UNKNOWN,
     val restrictions: List<Restriction> = emptyList(),
     val categoryLegalLiteral: String = ""
 )
