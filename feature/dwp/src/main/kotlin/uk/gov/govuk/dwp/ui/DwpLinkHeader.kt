@@ -15,10 +15,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import uk.gov.govuk.data.identity.model.ServiceLinkStatus
 import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
 import uk.gov.govuk.dwp.DwpLinkWidgetViewModel
+import uk.gov.govuk.dwp.PersonalDetailsUiState
+import uk.gov.govuk.dwp.PersonalDetailsViewModel
 import uk.gov.govuk.dwp.ui.component.DwpLinkCard
 import uk.gov.govuk.dwp.ui.component.UniversalCreditCard
 import uk.gov.govuk.dwp.util.benefitFrequencyContentItem
@@ -30,6 +33,7 @@ fun DwpLinkHeader(
     onActionClick: () -> Unit,
     onShowTopicContent: (Boolean) -> Unit = {},
     onPaymentHistoryClick: (String) -> Unit,
+    onPersonalDetailsClick: () -> Unit = {},
     launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -42,6 +46,7 @@ fun DwpLinkHeader(
         },
         onShowTopicContent = onShowTopicContent,
         onPaymentHistoryClick = onPaymentHistoryClick,
+        onPersonalDetailsClick = onPersonalDetailsClick,
         launchBrowser = launchBrowser,
         modifier = modifier
     )
@@ -53,6 +58,7 @@ internal fun DwpLinkHeaderContent(
     onActionClick: (String) -> Unit,
     onShowTopicContent: (Boolean) -> Unit = {},
     onPaymentHistoryClick: (String) -> Unit,
+    onPersonalDetailsClick: () -> Unit = {},
     launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -74,6 +80,7 @@ internal fun DwpLinkHeaderContent(
                 if (selectedTab == BenefitsTab.YOUR_BENEFITS) {
                     BenefitsPaymentsContent(
                         onPaymentHistoryClick = onPaymentHistoryClick,
+                        onPersonalDetailsClick = onPersonalDetailsClick,
                         launchBrowser = launchBrowser
                     )
                 }
@@ -90,9 +97,13 @@ internal fun DwpLinkHeaderContent(
 @Composable
 private fun BenefitsPaymentsContent(
     onPaymentHistoryClick: (String) -> Unit,
+    onPersonalDetailsClick: () -> Unit,
     launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val personalDetailsViewModel: PersonalDetailsViewModel = hiltViewModel()
+    val personalDetailsState by personalDetailsViewModel.uiState.collectAsStateWithLifecycle()
+    val personalName = (personalDetailsState as? PersonalDetailsUiState.Success)?.details?.name
     val latestUpcomingPayments = latestUpcomingPayments().data.upcoming
     val benefitFrequency = benefitFrequencyContentItem()
     val benefitUrl = getBenefitLink("UC")
@@ -120,5 +131,7 @@ private fun BenefitsPaymentsContent(
             UniversalCreditCard(onUrlClick = { launchBrowser(benefitUrl) })
             Spacer(Modifier.height(24.dp))
         }
+
+        PersonalDetailsCard(name = personalName, onClick = onPersonalDetailsClick)
     }
 }

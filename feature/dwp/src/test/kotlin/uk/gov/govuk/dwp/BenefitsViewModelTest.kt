@@ -30,16 +30,6 @@ class BenefitsViewModelTest {
     }
 
     @Test
-    fun `Init runs getBio`() = runTest(dispatcher) {
-        BenefitsViewModel(benefitsRepo)
-        advanceUntilIdle()
-
-        coVerify(exactly = 1) {
-            benefitsRepo.getCoreBio()
-        }
-    }
-
-    @Test
     fun `Init runs getAwardDetails`() = runTest(dispatcher) {
         BenefitsViewModel(benefitsRepo)
         advanceUntilIdle()

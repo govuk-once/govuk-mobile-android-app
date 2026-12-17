@@ -43,6 +43,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
 import uk.gov.govuk.design.ui.component.CardListItem
@@ -54,6 +56,8 @@ import uk.gov.govuk.design.ui.component.Title3BoldLabel
 import uk.gov.govuk.design.ui.component.Title3RegularLabel
 import uk.gov.govuk.design.ui.model.ButtonColours
 import uk.gov.govuk.design.ui.theme.GovUkTheme
+import uk.gov.govuk.dwp.PersonalDetailsUiState
+import uk.gov.govuk.dwp.PersonalDetailsViewModel
 import uk.gov.govuk.dwp.R
 import uk.gov.govuk.dwp.ui.component.UniversalCreditCard
 import uk.gov.govuk.dwp.util.benefitFrequencyContentItem
@@ -65,13 +69,19 @@ import uk.gov.govuk.dwp.util.toDistanceInWordsFormat
 @Composable
 internal fun CurrentPaymentsRoute(
     onPaymentHistoryClick: (String) -> Unit,
+    onPersonalDetailsClick: () -> Unit,
     launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val viewModel: PersonalDetailsViewModel = hiltViewModel()
+    val personalDetailsState by viewModel.uiState.collectAsStateWithLifecycle()
+    val personalDetailsName = (personalDetailsState as? PersonalDetailsUiState.Success)?.details?.name
     val benefitUrl = getBenefitLink("UC")
 
     CurrentPaymentsScreen(
         onPaymentHistoryClick = onPaymentHistoryClick,
+        personalDetailsName = personalDetailsName,
+        onPersonalDetailsClick = onPersonalDetailsClick,
         onUrlClick = benefitUrl?.let { url -> { launchBrowser(url) } },
         modifier = modifier
     )
@@ -80,6 +90,8 @@ internal fun CurrentPaymentsRoute(
 @Composable
 internal fun CurrentPaymentsScreen(
     onPaymentHistoryClick: (String) -> Unit,
+    personalDetailsName: String?,
+    onPersonalDetailsClick: () -> Unit,
     onUrlClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
@@ -135,6 +147,11 @@ internal fun CurrentPaymentsScreen(
                         UniversalCreditCard(onUrlClick = onUrlClick)
                         Spacer(Modifier.height(24.dp))
                     }
+                }
+
+                item {
+                    PersonalDetailsCard(personalDetailsName, onPersonalDetailsClick)
+                    Spacer(Modifier.height(24.dp))
                 }
             }
         }
@@ -395,8 +412,42 @@ internal fun CurrentPaymentsScreenPreview() {
     GovUkTheme {
         CurrentPaymentsScreen(
             onPaymentHistoryClick = {},
+            personalDetailsName = null,
+            onPersonalDetailsClick = {},
             onUrlClick = { },
             modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.background)
         )
+    }
+}
+
+@Composable
+internal fun PersonalDetailsCard(
+    name: String?,
+    onClick: () -> Unit
+) {
+    Column(Modifier.fillMaxWidth()) {
+        Title3BoldLabel(text = stringResource(R.string.dwp_personal_details))
+        Spacer(Modifier.height(12.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick),
+            colors = CardDefaults.cardColors(containerColor = GovUkTheme.colourScheme.surfaces.cardDefault)
+        ) {
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                BodyRegularLabel(text = name ?: "", modifier = Modifier.padding(vertical = 16.dp))
+                ListDivider()
+                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    BodyRegularLabel(
+                        text = stringResource(R.string.dwp_view_personal_details),
+                        modifier = Modifier.weight(1f),
+                        color = GovUkTheme.colourScheme.textAndIcons.link
+                    )
+                    Icon(
+                        painterResource(R.drawable.outline_keyboard_arrow_right_24),
+                        contentDescription = null,
+                        tint = GovUkTheme.colourScheme.textAndIcons.link
+                    )
+                }
+            }
+        }
     }
 }

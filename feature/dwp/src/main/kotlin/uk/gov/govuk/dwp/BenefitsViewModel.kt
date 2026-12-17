@@ -23,12 +23,9 @@ constructor(
             benefitsRepo.getCapiClaims()
             benefitsRepo.bankValidation("", "")
 
-            benefitsRepo.getCoreBio()
-            benefitsRepo.getCitizenPreference()
             benefitsRepo.getRelationship()
             benefitsRepo.getNationality()
             benefitsRepo.getJsapsNotes()
-            benefitsRepo.getNino()
             benefitsRepo.getResidency()
             benefitsRepo.getGuid()
         }
