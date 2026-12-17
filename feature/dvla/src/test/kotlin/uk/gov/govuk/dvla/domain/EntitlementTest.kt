@@ -20,7 +20,7 @@ class EntitlementTest {
             createEntitlement(categoryCode = "B")
         ).toDomainModel()
 
-        assertEquals(listOf(Entitlement("B", EntitlementType.FULL)), domainModel.entitlements)
+        assertEquals(listOf(Entitlement("B", EntitlementType.FULL, EntitlementStatus.VALID)), domainModel.entitlements)
     }
 
     @Test
@@ -32,8 +32,8 @@ class EntitlementTest {
 
         assertEquals(
             listOf(
-                Entitlement("B", EntitlementType.FULL),
-                Entitlement("A", EntitlementType.PROVISIONAL)
+                Entitlement("B", EntitlementType.FULL, EntitlementStatus.VALID),
+                Entitlement("A", EntitlementType.PROVISIONAL, EntitlementStatus.VALID)
             ),
             domainModel.entitlements
         )
@@ -43,7 +43,7 @@ class EntitlementTest {
     fun `Given an entitlement with a missing or unrecognised type, when mapped, then its type is UNKNOWN`() {
         val domainModel = createResponse(createEntitlement(categoryType = null)).toDomainModel()
 
-        assertEquals(listOf(Entitlement("B", EntitlementType.UNKNOWN)), domainModel.entitlements)
+        assertEquals(listOf(Entitlement("B", EntitlementType.UNKNOWN, EntitlementStatus.VALID)), domainModel.entitlements)
     }
 
     @Test
@@ -122,17 +122,17 @@ class EntitlementTest {
     private fun createEntitlement(
         categoryCode: String? = "B",
         categoryType: RemoteEntitlementType? = RemoteEntitlementType.FULL,
+        categoryStatus: RemoteEntitlementStatus? = RemoteEntitlementStatus.VALID,
         fromDate: String? = null,
         expiryDate: String? = null,
         restrictions: List<RemoteRestriction>? = null,
-        categoryLegalLiteral: String? = null,
-        categoryStatus: RemoteEntitlementStatus? = null
+        categoryLegalLiteral: String? = null
     ) = RemoteEntitlement(
         categoryCode = categoryCode,
         categoryType = categoryType,
+        categoryStatus = categoryStatus,
         fromDate = fromDate,
         expiryDate = expiryDate,
-        categoryStatus = categoryStatus,
         restrictions = restrictions,
         categoryLegalLiteral = categoryLegalLiteral
     )

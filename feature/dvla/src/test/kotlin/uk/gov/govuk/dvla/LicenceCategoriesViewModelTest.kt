@@ -25,7 +25,7 @@ class LicenceCategoriesViewModelTest {
     private val dvlaRepo = mockk<DvlaRepo>()
     private val configRepo = mockk<ConfigRepo>()
     private val dvlaUrls = mockk<DvlaUrls>()
-    private val entitlements = listOf(Entitlement("B", EntitlementType.FULL))
+    private val entitlements = listOf(Entitlement("B", EntitlementType.FULL, EntitlementStatus.VALID))
     private val licence = mockk<LicenceDetails>()
     private val categories = mockk<LicenceCategoriesUiModel>()
 

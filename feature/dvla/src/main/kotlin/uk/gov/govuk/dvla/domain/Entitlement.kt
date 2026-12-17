@@ -9,9 +9,9 @@ import uk.gov.govuk.dvla.remote.model.common.EntitlementType as RemoteEntitlemen
 data class Entitlement(
     val categoryCode: String,
     val categoryType: EntitlementType,
+    val categoryStatus: EntitlementStatus,
     val fromDate: LocalDate? = null,
     val expiryDate: LocalDate? = null,
-    val categoryStatus: EntitlementStatus = EntitlementStatus.UNKNOWN,
     val restrictions: List<Restriction> = emptyList(),
     val categoryLegalLiteral: String = ""
 )
