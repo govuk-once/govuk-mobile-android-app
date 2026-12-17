@@ -15,11 +15,6 @@ import uk.gov.govuk.design.ui.component.BodyBoldLabel
 import uk.gov.govuk.design.ui.component.CalloutRegularLabel
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 
-internal enum class ExpiredIndicatorStyle {
-    DETAIL, // BodyBoldLabel (detail screen)
-    CATEGORIES_LIST // CalloutRegularLabel (categories screen)
-}
-
 @Composable
 internal fun LicenceCategoryExpiredIndicator(
     text: String,
@@ -44,3 +39,9 @@ internal fun LicenceCategoryExpiredIndicator(
         }
     }
 }
+
+internal enum class ExpiredIndicatorStyle {
+    DETAIL, // BodyBoldLabel (detail screen)
+    CATEGORIES_LIST // CalloutRegularLabel (categories screen)
+}
+
