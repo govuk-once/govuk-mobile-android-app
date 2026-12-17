@@ -133,5 +133,6 @@ private fun BenefitsPaymentsContent(
         }
 
         PersonalDetailsCard(name = personalName, onClick = onPersonalDetailsClick)
+        Spacer(Modifier.height(24.dp))
     }
 }
