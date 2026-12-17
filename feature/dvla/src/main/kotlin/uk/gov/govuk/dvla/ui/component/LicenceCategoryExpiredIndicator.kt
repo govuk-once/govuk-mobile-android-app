@@ -44,4 +44,3 @@ internal enum class ExpiredIndicatorStyle {
     DETAIL, // BodyBoldLabel (detail screen)
     CATEGORIES_LIST // CalloutRegularLabel (categories screen)
 }
-
