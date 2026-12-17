@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,6 +46,7 @@ internal fun CategoryListItem(
     showDivider: Boolean = true
 ) {
     val categoryAltText = stringResource(R.string.licence_category_alt_text, category.code.toSpacedString())
+    val altText = category.status?.let { "$categoryAltText, $it" } ?: categoryAltText
 
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
@@ -60,7 +62,7 @@ internal fun CategoryListItem(
                 onClick = onInfoClick
             )
             .clearAndSetSemantics {
-                contentDescription = categoryAltText
+                contentDescription = altText
                 onClick {
                     onInfoClick()
                     true
@@ -68,36 +70,50 @@ internal fun CategoryListItem(
             }
             .padding(horizontal = GovUkTheme.spacing.medium)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(vertical = 12.dp)
         ) {
-            LargeTitleBoldLabel(
-                text = category.code,
-                color = colours.content,
-                modifier = Modifier.weight(1f)
-            )
-
-            category.icon?.let { icon ->
-                Spacer(Modifier.width(12.dp))
-                Icon(
-                    painter = painterResource(icon),
-                    contentDescription = null,
-                    tint = colours.content
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                LargeTitleBoldLabel(
+                    text = category.code,
+                    color = colours.content,
+                    modifier = Modifier.weight(1f)
                 )
-                Spacer(Modifier.width(12.dp))
+
+                category.icon?.let { icon ->
+                    Spacer(Modifier.width(12.dp))
+                    Icon(
+                        painter = painterResource(icon),
+                        contentDescription = null,
+                        tint = colours.content
+                    )
+                    Spacer(Modifier.width(12.dp))
+                }
+
+                Box(
+                    modifier = Modifier.size(48.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Info,
+                        contentDescription = null,
+                        tint = colours.infoIcon
+                    )
+                }
             }
 
-            Box(
-                modifier = Modifier.size(48.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Info,
-                    contentDescription = null,
-                    tint = colours.infoIcon
+            // expired indicator
+            category.status?.let {
+                Spacer(Modifier.height(GovUkTheme.spacing.medium))
+                LicenceCategoryExpiredIndicator(
+                    text = it,
+                    style = ExpiredIndicatorStyle.CATEGORIES_LIST,
+                    color = colours.content
                 )
             }
         }
@@ -136,11 +152,15 @@ private fun CategoryListItemPreview() {
                 onInfoClick = {}
             )
             CategoryListItem(
+                category = LicenceCategoryUiModel("C1", R.drawable.ic_licence_cat_c1, status = "Expired"),
+                onInfoClick = {}
+            )
+            CategoryListItem(
                 category = LicenceCategoryUiModel("BE", R.drawable.ic_licence_cat_be),
                 onInfoClick = {}
             )
             CategoryListItem(
-                category = LicenceCategoryUiModel("f"),
+                category = LicenceCategoryUiModel("f", status = "Expired"),
                 onInfoClick = {},
                 showDivider = false
             )

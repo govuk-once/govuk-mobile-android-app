@@ -1,12 +1,10 @@
 package uk.gov.govuk.dvla.ui.model
 
 import androidx.annotation.DrawableRes
-import uk.gov.govuk.dvla.domain.EntitlementType
 
 internal data class LicenceCategoriesUiModel(
     val canDrive: List<LicenceCategoryGroupUiModel>,
     val provisionallyDrive: List<LicenceCategoryGroupUiModel>,
-    val expired: List<LicenceCategoryGroupUiModel>,
     val guidanceLinks: List<LicenceCategoryLinkUiModel>
 )
 
@@ -18,7 +16,7 @@ internal data class LicenceCategoryGroupUiModel(
 internal data class LicenceCategoryUiModel(
     val code: String,
     @DrawableRes val icon: Int? = null,
-    val type: EntitlementType? = null
+    val status: String? = null
 )
 
 internal data class LicenceCategoryLinkUiModel(

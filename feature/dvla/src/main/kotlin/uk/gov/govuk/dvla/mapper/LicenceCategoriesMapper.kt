@@ -27,15 +27,19 @@ internal class LicenceCategoriesMapper @Inject constructor(
         const val EXPIRY_INDICATOR_DAYS = 60
     }
 
+    private val Entitlement.expiredLabel: String?
+        get() = if (categoryStatus == EntitlementStatus.EXPIRED) {
+            stringProvider.getString(R.string.licence_category_expired_status)
+        } else {
+            null
+        }
+
     fun toUiModel(
         entitlements: List<Entitlement>,
         dvlaUrls: DvlaUrls?
     ) = LicenceCategoriesUiModel(
-        canDrive = entitlements.withStatusAndType(EntitlementStatus.VALID, EntitlementType.FULL).toCategoryGroups(),
-        provisionallyDrive = entitlements.withStatusAndType(EntitlementStatus.VALID, EntitlementType.PROVISIONAL).toCategoryGroups(),
-        expired = entitlements
-            .withStatusAndType(EntitlementStatus.EXPIRED, EntitlementType.FULL, EntitlementType.PROVISIONAL)
-            .toCategoryGroups(),
+        canDrive = entitlements.validOrExpired().ofType(EntitlementType.FULL).toCategoryGroups(),
+        provisionallyDrive = entitlements.validOrExpired().ofType(EntitlementType.PROVISIONAL).toCategoryGroups(),
         guidanceLinks = dvlaUrls?.toGuidanceLinks().orEmpty()
     )
 
@@ -78,11 +82,7 @@ internal class LicenceCategoriesMapper @Inject constructor(
             },
             entitlementHeading = stringProvider.getString(headingStringRes),
             entitlementDescription = entitlement.categoryLegalLiteral.takeIf { it.isNotBlank() },
-            status = if (isExpired) {
-                stringProvider.getString(R.string.licence_category_detail_expired_status)
-            } else {
-                null
-            }
+            status = entitlement.expiredLabel
         )
     }
 
@@ -96,11 +96,15 @@ internal class LicenceCategoriesMapper @Inject constructor(
         )
     }
 
-    // entitlements a section (full, provisional, expired) shows
-    private fun List<Entitlement>.withStatusAndType(
-        status: EntitlementStatus,
-        vararg types: EntitlementType
-    ) = filter { it.categoryStatus == status && it.categoryType in types }
+    private fun List<Entitlement>.validOrExpired() =
+        filter { it.categoryStatus == EntitlementStatus.VALID || it.categoryStatus == EntitlementStatus.EXPIRED }
+
+    private fun List<Entitlement>.ofType(
+        type: EntitlementType
+    ) = filter {
+        it.categoryType == type &&
+            (it.categoryStatus == EntitlementStatus.VALID || it.categoryStatus == EntitlementStatus.EXPIRED)
+    }
 
     // place categories under the group headings
     private fun List<Entitlement>.toCategoryGroups(): List<LicenceCategoryGroupUiModel> = allCategoryGroups
@@ -108,13 +112,12 @@ internal class LicenceCategoriesMapper @Inject constructor(
         .filter { it.categories.isNotEmpty() } // drop groups the customer holds nothing in
 
     // categories in the group that the customer holds
-    // a category held under two types (e.g. B as FULL and PROVISIONAL) appears twice (once per type)
     private fun List<Entitlement>.categoriesHeldInGroup(
         group: LicenceCategoryGroupUiModel
     ): List<LicenceCategoryUiModel> = group.categories.flatMap { category ->
         // codes are returned as uppercase but we display some lowercase
         filter { it.categoryCode.equals(category.code, ignoreCase = true) }
-            .map { category.copy(type = it.categoryType) }
+            .map { category.copy(status = it.expiredLabel) }
     }
 
     // catalog of every category we display - order is the order on screen as per GOVUKAPP-4152

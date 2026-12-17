@@ -79,19 +79,13 @@ internal fun LicenceCategoriesScreen(
             CategorySection(
                 title = stringResource(R.string.licence_categories_can_drive_header),
                 groups = categories.canDrive,
-                onInfoClick = onCategoryInfoClick
+                onInfoClick = { code -> onCategoryInfoClick(code, EntitlementType.FULL) }
             )
 
             CategorySection(
                 title = stringResource(R.string.licence_categories_provisionally_drive_header),
                 groups = categories.provisionallyDrive,
-                onInfoClick = onCategoryInfoClick
-            )
-
-            CategorySection(
-                title = stringResource(R.string.licence_categories_expired_header),
-                groups = categories.expired,
-                onInfoClick = onCategoryInfoClick
+                onInfoClick = { code -> onCategoryInfoClick(code, EntitlementType.PROVISIONAL) }
             )
 
             Guidance(
@@ -108,7 +102,7 @@ internal fun LicenceCategoriesScreen(
 private fun CategorySection(
     title: String,
     groups: List<LicenceCategoryGroupUiModel>,
-    onInfoClick: (code: String, type: EntitlementType) -> Unit
+    onInfoClick: (code: String) -> Unit
 ) {
     if (groups.isEmpty()) return
 
@@ -126,7 +120,7 @@ private fun CategorySection(
 @Composable
 private fun CategoryGroup(
     group: LicenceCategoryGroupUiModel,
-    onInfoClick: (code: String, type: EntitlementType) -> Unit
+    onInfoClick: (code: String) -> Unit
 ) {
     BodyBoldLabel(text = group.title, modifier = Modifier.semantics { heading() })
 
@@ -135,7 +129,7 @@ private fun CategoryGroup(
     group.categories.forEachIndexed { index, category ->
         CategoryListItem(
             category = category,
-            onInfoClick = { category.type?.let { type -> onInfoClick(category.code, type) } },
+            onInfoClick = { onInfoClick(category.code) },
             showDivider = index != group.categories.lastIndex
         )
     }
@@ -177,10 +171,21 @@ internal fun LicenceCategoriesScreenPreview() {
                             )
                         ),
                         LicenceCategoryGroupUiModel(
+                            "Motorcycles",
+                            listOf(LicenceCategoryUiModel("A", R.drawable.ic_licence_cat_a, status = "Expired"))
+                        ),
+                        LicenceCategoryGroupUiModel(
                             "Cars",
                             listOf(
                                 LicenceCategoryUiModel("B", R.drawable.ic_licence_cat_b),
                                 LicenceCategoryUiModel("BE", R.drawable.ic_licence_cat_be)
+                            )
+                        ),
+                        LicenceCategoryGroupUiModel(
+                            "Medium-sized vehicles",
+                            listOf(
+                                LicenceCategoryUiModel("C1", R.drawable.ic_licence_cat_c1, status = "Expired"),
+                                LicenceCategoryUiModel("C1E", R.drawable.ic_licence_cat_c1e, status = "Expired")
                             )
                         ),
                         LicenceCategoryGroupUiModel(
@@ -192,22 +197,6 @@ internal fun LicenceCategoriesScreenPreview() {
                         LicenceCategoryGroupUiModel(
                             "Motorcycles",
                             listOf(LicenceCategoryUiModel("A", R.drawable.ic_licence_cat_a))
-                        )
-                    ),
-                    expired = listOf(
-                        LicenceCategoryGroupUiModel(
-                            "Medium-sized vehicles",
-                            listOf(
-                                LicenceCategoryUiModel("C1", R.drawable.ic_licence_cat_c1),
-                                LicenceCategoryUiModel("C1E", R.drawable.ic_licence_cat_c1e)
-                            )
-                        ),
-                        LicenceCategoryGroupUiModel(
-                            "Minibuses",
-                            listOf(
-                                LicenceCategoryUiModel("D1", R.drawable.ic_licence_cat_d1),
-                                LicenceCategoryUiModel("D1E", R.drawable.ic_licence_cat_d1e)
-                            )
                         )
                     ),
                     guidanceLinks = listOf(

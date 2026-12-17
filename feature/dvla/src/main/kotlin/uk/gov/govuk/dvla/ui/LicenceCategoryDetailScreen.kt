@@ -38,6 +38,7 @@ import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
 import uk.gov.govuk.design.ui.model.HeaderDismissStyle
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dvla.R
+import uk.gov.govuk.dvla.ui.component.ExpiredIndicatorStyle
 import uk.gov.govuk.dvla.ui.component.LicenceCategoryExpiredIndicator
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryDetailUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryRestrictionUiModel
@@ -78,7 +79,7 @@ internal fun LicenceCategoryDetailScreen(
 
             detail.status?.let {
                 Spacer(Modifier.height(GovUkTheme.spacing.medium))
-                LicenceCategoryExpiredIndicator(text = it)
+                LicenceCategoryExpiredIndicator(text = it, style = ExpiredIndicatorStyle.DETAIL)
             }
 
             Spacer(Modifier.height(48.dp))

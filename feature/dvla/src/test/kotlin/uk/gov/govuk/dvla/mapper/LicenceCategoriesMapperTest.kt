@@ -43,7 +43,7 @@ class LicenceCategoriesMapperTest {
         every { stringProvider.getString(R.string.licence_category_detail_provisionally_drive_header) } returns
             "You can provisionally drive"
         every { stringProvider.getString(R.string.licence_category_detail_expired_header) } returns "About this category"
-        every { stringProvider.getString(R.string.licence_category_detail_expired_status) } returns "Expired"
+        every { stringProvider.getString(R.string.licence_category_expired_status) } returns "Expired"
     }
 
     private fun full(

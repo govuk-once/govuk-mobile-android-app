@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import uk.gov.govuk.design.ui.component.BodyBoldLabel
 import uk.gov.govuk.design.ui.component.CalloutRegularLabel
@@ -23,7 +24,8 @@ internal enum class ExpiredIndicatorStyle {
 internal fun LicenceCategoryExpiredIndicator(
     text: String,
     style: ExpiredIndicatorStyle,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    color: Color = GovUkTheme.colourScheme.textAndIcons.primary
 ) {
     Row(modifier = modifier) {
         Box(
@@ -36,8 +38,9 @@ internal fun LicenceCategoryExpiredIndicator(
 
         val labelModifier = Modifier.alignByBaseline()
         when (style) {
-            ExpiredIndicatorStyle.DETAIL -> BodyBoldLabel(text = text, modifier = labelModifier)
-            ExpiredIndicatorStyle.CATEGORIES_LIST -> CalloutRegularLabel(text = text, modifier = labelModifier)
+            ExpiredIndicatorStyle.DETAIL -> BodyBoldLabel(text = text, color = color, modifier = labelModifier)
+            ExpiredIndicatorStyle.CATEGORIES_LIST ->
+                CalloutRegularLabel(text = text, color = color, modifier = labelModifier)
         }
     }
 }
