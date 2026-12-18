@@ -4,6 +4,7 @@ import com.google.gson.annotations.SerializedName
 import uk.gov.govuk.dvla.remote.model.common.EntitlementType
 import uk.gov.govuk.dvla.remote.model.common.LicenceStatus
 import uk.gov.govuk.dvla.remote.model.common.LicenceType
+import uk.gov.govuk.dvla.remote.model.common.StatusQualifier
 
 data class LicenceResponse(
     @SerializedName("customerDrivingLicence") val drivingLicence: DrivingLicence
@@ -18,7 +19,9 @@ data class DrivingLicence(
     @SerializedName("driverFullAddress") val driverFullAddress: String?,
     @SerializedName("tokenValidToDate") val tokenValidToDate: String?,
     @SerializedName("licenceStatus") val licenceStatus: LicenceStatus,
-    @SerializedName("entitlements") val entitlements: List<Entitlement>?
+    @SerializedName("entitlements") val entitlements: List<Entitlement>?,
+    @SerializedName("statusQualifier") val statusQualifier: StatusQualifier?,
+    @SerializedName("disqualifiedUntil") val disqualifiedUntil: String?
 )
 
 data class Entitlement(

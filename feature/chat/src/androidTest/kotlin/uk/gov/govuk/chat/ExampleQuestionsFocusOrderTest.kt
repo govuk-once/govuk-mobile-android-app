@@ -80,9 +80,17 @@ class ExampleQuestionsFocusOrderTest {
     }
 
     @Test
-    fun tapping_an_example_question_submits_that_question_and_no_other() {
-        var submittedQuestion: String? = null
-        setupChatScreen(onExampleQuestionSelected = { question, _ -> submittedQuestion = question })
+    fun tapping_an_example_question_selects_that_question_without_submitting_directly() {
+        var selectedQuestion: String? = null
+        var selectedIndex: Int? = null
+        var directSubmitCount = 0
+        setupChatScreen(
+            onExampleQuestionSelected = { question, index ->
+                selectedQuestion = question
+                selectedIndex = index
+            },
+            onSubmit = { _, _ -> directSubmitCount++ }
+        )
         waitForExampleQuestionsToAppear()
 
         val tappedQuestion = questions[1]
@@ -90,7 +98,10 @@ class ExampleQuestionsFocusOrderTest {
             .onNodeWithContentDescription("$prompt $tappedQuestion")
             .performClick()
 
-        assertEquals(tappedQuestion, submittedQuestion)
+        assertEquals(tappedQuestion, selectedQuestion)
+        assertEquals(1, selectedIndex)
+        // Submission is handled by the ViewModel, so the screen must not also submit
+        assertEquals(0, directSubmitCount)
     }
 
     @Test
@@ -148,6 +159,7 @@ class ExampleQuestionsFocusOrderTest {
 
     private fun setupChatScreen(
         onExampleQuestionSelected: (String, Int) -> Unit = { _, _ -> },
+        onSubmit: (String, Boolean) -> Unit = { _, _ -> },
         launchBrowser: (String) -> Unit = { _ -> },
         onPrivacyNoticeClicked: (String, String) -> Unit = { _, _ -> }
     ) {
@@ -163,7 +175,6 @@ class ExampleQuestionsFocusOrderTest {
                         onMarkdownLinkClicked = { _, _ -> },
                         onSourcesExpanded = { },
                         onExampleQuestionsViewed = { },
-                        onExampleQuestionSelected = onExampleQuestionSelected,
                         onPrivacyNoticeClicked = onPrivacyNoticeClicked,
                         onQuestionCopied = { },
                         onAnswerCopied = { }
@@ -175,10 +186,11 @@ class ExampleQuestionsFocusOrderTest {
                     isImeVisible = false,
                     uiEvents = UiEvents(
                         onQuestionUpdated = { _ -> },
-                        onSubmit = { _, _ -> },
+                        onSubmit = onSubmit,
                         onClear = { },
                         onFeedbackClick = { _, _, _ -> },
-                        onFeedbackGiven = { _, _, _ -> }
+                        onFeedbackGiven = { _, _, _ -> },
+                        onExampleQuestionSelected = onExampleQuestionSelected
                     )
                 )
             }

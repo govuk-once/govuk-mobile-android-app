@@ -160,7 +160,6 @@ fun NotificationsRationaleScreen(
                 onPrivacyLinkClick = { url -> viewModel.onPrivacyLinkClick(privacyText, url) },
                 launchBrowser = launchBrowser,
                 showSettingsAlert = true,
-                onSettingsAlertCancel = { viewModel.onSettingsAlertCancelClicked() },
                 onSettingsAlertContinue = { viewModel.onSettingsAlertContinue() },
                 onSettingsAlertDismiss = { viewModel.onSettingsAlertDismissed() },
                 openSettings = { openDeviceNotificationsSettings(context) }
@@ -178,7 +177,6 @@ private fun NotificationsRationaleScreenContent(
     onPrivacyLinkClick: (url: String) -> Unit,
     launchBrowser: (url: String) -> Unit,
     showSettingsAlert: Boolean = false,
-    onSettingsAlertCancel: () -> Unit = {},
     onSettingsAlertContinue: () -> Unit = {},
     onSettingsAlertDismiss: () -> Unit = {},
     openSettings: () -> Unit = {}
@@ -269,7 +267,7 @@ private fun NotificationsRationaleScreenContent(
     if (showSettingsAlert) {
         NotificationsSettingsAlert(
             onContinueButtonClick = { onSettingsAlertContinue() },
-            onCancelButtonClick = { onSettingsAlertCancel() },
+            onCancelButtonClick = { }, // Cancel also calls onDismiss, which records it
             onDismiss = { onSettingsAlertDismiss() },
             openSettings = openSettings
         )

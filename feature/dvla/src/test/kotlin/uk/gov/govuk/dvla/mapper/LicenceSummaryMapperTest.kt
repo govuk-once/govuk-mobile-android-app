@@ -8,10 +8,12 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import uk.gov.govuk.config.data.remote.model.DvlaUrls
 import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.domain.LicenceDetails
 import uk.gov.govuk.dvla.domain.LicenceStatus
 import uk.gov.govuk.dvla.domain.LicenceType
+import uk.gov.govuk.dvla.domain.StatusQualifier
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState
 import uk.gov.govuk.dvla.ui.model.dvlaUrls
 import uk.gov.govuk.dvla.util.StringProvider
@@ -32,7 +34,9 @@ class LicenceSummaryMapperTest {
     private fun makeLicenceDetails(
         status: LicenceStatus,
         expiryDate: LocalDate? = LocalDate.now().plusYears(1),
-        type: LicenceType = LicenceType.FULL
+        type: LicenceType = LicenceType.FULL,
+        statusQualifier: StatusQualifier? = null,
+        disqualifiedUntil: LocalDate? = null
     ) = LicenceDetails(
         licenceType = type,
         drivingLicenceNumber = "ARENO803236AA170",
@@ -41,7 +45,9 @@ class LicenceSummaryMapperTest {
         driverLastName = "Areno",
         driverFullAddress = "29 Orchard Drive\nMilton Keynes\nPA98 J83",
         tokenValidToDate = expiryDate,
-        licenceStatus = status
+        licenceStatus = status,
+        statusQualifier = statusQualifier,
+        disqualifiedUntil = disqualifiedUntil
     )
 
     private fun successLicence(
@@ -54,6 +60,19 @@ class LicenceSummaryMapperTest {
             dvlaUrls
         ) as LicenceSummaryUiState.Success
         ).licence
+
+    private fun disqualifiedLicence(
+        statusQualifier: StatusQualifier? = StatusQualifier.UNTIL_TEST_PASSED,
+        disqualifiedUntil: LocalDate? = null,
+        urls: DvlaUrls? = dvlaUrls
+    ) = mapper.toUiModel(
+        makeLicenceDetails(
+            status = LicenceStatus.DISQUALIFIED,
+            statusQualifier = statusQualifier,
+            disqualifiedUntil = disqualifiedUntil
+        ),
+        urls
+    )
 
     @Test
     fun `Given licence status is valid, then result is Success and offencesAndPointsUrl is populated from dvlaUrls`() {
@@ -99,17 +118,17 @@ class LicenceSummaryMapperTest {
     }
 
     @Test
-    fun `Given licence status is unknown, then result is NotAvailable with the driver details url`() {
+    fun `Given licence status is unknown, then result is NotAvailable with the account url`() {
         val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.UNKNOWN), dvlaUrls)
         assertTrue(result is LicenceSummaryUiState.NotAvailable)
-        assertEquals(dvlaUrls.driverDetails, (result as LicenceSummaryUiState.NotAvailable).url.originalUrl)
+        assertEquals(dvlaUrls.account, (result as LicenceSummaryUiState.NotAvailable).url.originalUrl)
     }
 
     @Test
-    fun `Given licence status is revoked, then result is NotAvailable with the driver details url`() {
+    fun `Given licence status is revoked, then result is NotAvailable with the account url`() {
         val result = mapper.toUiModel(makeLicenceDetails(status = LicenceStatus.REVOKED), dvlaUrls)
         assertTrue(result is LicenceSummaryUiState.NotAvailable)
-        assertEquals(dvlaUrls.driverDetails, (result as LicenceSummaryUiState.NotAvailable).url.originalUrl)
+        assertEquals(dvlaUrls.account, (result as LicenceSummaryUiState.NotAvailable).url.originalUrl)
     }
 
     @Test
@@ -193,5 +212,59 @@ class LicenceSummaryMapperTest {
             Urls.GOV_UK_HOME,
             (result as LicenceSummaryUiState.LicenceRevokedForMedicalReasons).url.originalUrl
         )
+    }
+
+    @Test
+    fun `Given licence is disqualified until test passed with no ban end date, then result is Disqualified with the disqualification url`() {
+        val result = disqualifiedLicence(disqualifiedUntil = null)
+
+        assertTrue(result is LicenceSummaryUiState.Disqualified)
+        assertEquals(
+            dvlaUrls.disqualificationUntilTest,
+            (result as LicenceSummaryUiState.Disqualified).url.originalUrl
+        )
+    }
+
+    @Test
+    fun `Given licence is disqualified until test passed with a ban end date in the past, then result is Disqualified`() {
+        val result = disqualifiedLicence(disqualifiedUntil = LocalDate.now().minusDays(1))
+
+        assertTrue(result is LicenceSummaryUiState.Disqualified)
+    }
+
+    @Test
+    fun `Given licence is disqualified with no status qualifier, then result is NotAvailable`() {
+        val result = disqualifiedLicence(statusQualifier = null)
+
+        assertTrue(result is LicenceSummaryUiState.NotAvailable)
+    }
+
+    @Test
+    fun `Given licence is disqualified until test passed and dvlaUrls is null, then result url falls back to GOV_UK_HOME`() {
+        val result = disqualifiedLicence(urls = null)
+
+        assertEquals(
+            Urls.GOV_UK_HOME,
+            (result as LicenceSummaryUiState.Disqualified).url.originalUrl
+        )
+    }
+
+    @Test
+    fun `Given licence is disqualified until test passed and disqualificationUntilTest is blank, then result url falls back to GOV_UK_HOME`() {
+        val result = disqualifiedLicence(urls = dvlaUrls.copy(disqualificationUntilTest = ""))
+
+        assertEquals(
+            Urls.GOV_UK_HOME,
+            (result as LicenceSummaryUiState.Disqualified).url.originalUrl
+        )
+    }
+
+    @Test
+    fun `Given statusQualifier is photo licence invitation sent, then result is NotAvailable`() {
+        val result = mapper.toUiModel(
+            makeLicenceDetails(status = LicenceStatus.VALID, statusQualifier = StatusQualifier.PHOTO_LICENCE_INVITATION_SENT),
+            dvlaUrls
+        )
+        assertTrue(result is LicenceSummaryUiState.NotAvailable)
     }
 }
