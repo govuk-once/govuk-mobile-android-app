@@ -15,15 +15,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import uk.gov.govuk.data.identity.model.ServiceLinkStatus
 import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
+import uk.gov.govuk.dwp.AwardDetailsUiState
+import uk.gov.govuk.dwp.BenefitTypesUiState
+import uk.gov.govuk.dwp.BenefitsViewModel
 import uk.gov.govuk.dwp.DwpLinkWidgetViewModel
+import uk.gov.govuk.dwp.data.remote.model.AwardDetailsResponse
+import uk.gov.govuk.dwp.data.remote.model.BenefitTypeResponse
 import uk.gov.govuk.dwp.ui.component.DwpLinkCard
 import uk.gov.govuk.dwp.ui.component.UniversalCreditCard
-import uk.gov.govuk.dwp.util.benefitFrequencyContentItem
-import uk.gov.govuk.dwp.util.getBenefitLink
-import uk.gov.govuk.dwp.util.latestUpcomingPayments
 
 @Composable
 fun DwpLinkHeader(
@@ -33,22 +36,36 @@ fun DwpLinkHeader(
     launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val benefitsViewModel: BenefitsViewModel = hiltViewModel()
+    val benefitTypesState by benefitsViewModel.benefitTypesState.collectAsStateWithLifecycle()
+    val awardDetailsState by benefitsViewModel.awardDetailsState.collectAsStateWithLifecycle()
+
     val viewModel: DwpLinkWidgetViewModel = hiltViewModel()
     val state by viewModel.dwpState.collectAsState(initial = ServiceLinkStatus.CHECKING)
-    DwpLinkHeaderContent(
-        state = state,
-        onActionClick = {
-            onActionClick()
-        },
-        onShowTopicContent = onShowTopicContent,
-        onPaymentHistoryClick = onPaymentHistoryClick,
-        launchBrowser = launchBrowser,
-        modifier = modifier
-    )
+
+    val awardDetails = (awardDetailsState as? AwardDetailsUiState.Loaded)?.awardDetails
+    val benefitTypes = (benefitTypesState as? BenefitTypesUiState.Loaded)?.benefitTypes
+
+    if (awardDetails != null && benefitTypes != null) {
+        DwpLinkHeaderContent(
+            awardDetails = awardDetails,
+            benefitTypes = benefitTypes,
+            state = state,
+            onActionClick = {
+                onActionClick()
+            },
+            onShowTopicContent = onShowTopicContent,
+            onPaymentHistoryClick = onPaymentHistoryClick,
+            launchBrowser = launchBrowser,
+            modifier = modifier
+        )
+    }
 }
 
 @Composable
 internal fun DwpLinkHeaderContent(
+    awardDetails: AwardDetailsResponse,
+    benefitTypes: List<BenefitTypeResponse>,
     state: ServiceLinkStatus,
     onActionClick: (String) -> Unit,
     onShowTopicContent: (Boolean) -> Unit = {},
@@ -73,6 +90,8 @@ internal fun DwpLinkHeaderContent(
 
                 if (selectedTab == BenefitsTab.YOUR_BENEFITS) {
                     BenefitsPaymentsContent(
+                        awardDetails = awardDetails,
+                        benefitTypes = benefitTypes,
                         onPaymentHistoryClick = onPaymentHistoryClick,
                         launchBrowser = launchBrowser
                     )
@@ -89,25 +108,34 @@ internal fun DwpLinkHeaderContent(
 
 @Composable
 private fun BenefitsPaymentsContent(
+    awardDetails: AwardDetailsResponse,
+    benefitTypes: List<BenefitTypeResponse>,
     onPaymentHistoryClick: (String) -> Unit,
     launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val latestUpcomingPayments = latestUpcomingPayments().data.upcoming
-    val benefitFrequency = benefitFrequencyContentItem()
-    val benefitUrl = getBenefitLink("UC")
+    val benefitType = benefitTypes
+        .find { it.code.equals("UC", ignoreCase = true) }
+    val benefitUrl = benefitType?.url.orEmpty()
 
     Column(modifier = modifier) {
-        for (payment in latestUpcomingPayments.data) {
+        for (payment in awardDetails.data.upcoming.data) {
+            val benefitCode = payment.amountsPerBenefitCode.first().benefitShortName
+            val benefitType = benefitTypes.find {
+                it.code.equals(benefitCode, ignoreCase = true)
+            }
+            val benefitName = benefitType?.name.orEmpty()
+            val benefitFrequency = benefitType?.frequency.orEmpty()
+
             Row(modifier = Modifier.fillMaxWidth()) {
-                val benefitName = payment.amountsPerBenefitCode.first().benefitName
-                val frequency = benefitFrequency[benefitName] ?: ""
-                val benefitCode = payment.amountsPerBenefitCode.first().benefitShortName
+                val benefitName = benefitName
+                val benefitFrequency = benefitFrequency
+                val benefitCode = benefitCode
 
                 PaymentCard(
                     benefitName = benefitName,
-                    frequency = frequency,
-                    amount = payment.amount,
+                    benefitFrequency = benefitFrequency,
+                    amount = payment.amount.toString(),
                     dueDate = LocalDate.parse(payment.dueDate),
                     benefitCode = benefitCode,
                     onPaymentHistoryClick = onPaymentHistoryClick
@@ -116,9 +144,7 @@ private fun BenefitsPaymentsContent(
             Spacer(Modifier.height(24.dp))
         }
 
-        if (benefitUrl != null) {
-            UniversalCreditCard(onUrlClick = { launchBrowser(benefitUrl) })
-            Spacer(Modifier.height(24.dp))
-        }
+        UniversalCreditCard(onUrlClick = { launchBrowser(benefitUrl) })
+        Spacer(Modifier.height(24.dp))
     }
 }

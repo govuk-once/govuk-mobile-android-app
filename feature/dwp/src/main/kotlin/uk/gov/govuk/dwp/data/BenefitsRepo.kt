@@ -22,6 +22,7 @@ import uk.gov.govuk.dwp.data.remote.model.ResidencyResponse
 import uk.gov.govuk.dwp.data.remote.safeBenefitsApiCall
 import uk.gov.govuk.dwp.data.remote.safeEmptyBenefitsApiCall
 
+@Suppress("TooManyFunctions")
 @Singleton
 internal class BenefitsRepo
 @Inject

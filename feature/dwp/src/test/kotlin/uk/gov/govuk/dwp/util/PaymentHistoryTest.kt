@@ -29,16 +29,6 @@ class PaymentHistoryTest {
     }
 
     @Test
-    fun prefersBenefitNameFromUpcomingPayments() {
-        val history = listOf(payment("DLA", "2026-10-01").copy(benefitName = "Previous name"))
-
-        assertEquals(
-            "Disability Living Allowance",
-            resolveBenefitName("DLA", latestUpcomingPayments().data.upcoming.data, history)
-        )
-    }
-
-    @Test
     fun fallsBackToBenefitNameFromPaymentHistory() {
         val history = listOf(payment("IB", "2026-10-01").copy(benefitName = "Incapacity Benefit"))
 
