@@ -3,6 +3,7 @@ package uk.gov.govuk.dvla.mapper
 import java.time.LocalDate
 import javax.inject.Inject
 import uk.gov.govuk.config.data.remote.model.DvlaUrls
+import uk.gov.govuk.design.ui.model.AccessibleAnnotatedString
 import uk.gov.govuk.design.ui.model.AccessibleString
 import uk.gov.govuk.design.ui.model.StatusListItemIconStyle
 import uk.gov.govuk.dvla.R
@@ -20,6 +21,7 @@ import uk.gov.govuk.dvla.ui.model.StatusStyle
 import uk.gov.govuk.dvla.ui.model.StatusUiModel
 import uk.gov.govuk.dvla.ui.model.UrlModel
 import uk.gov.govuk.dvla.util.StringProvider
+import uk.gov.govuk.dvla.util.boldifySubstring
 import uk.gov.govuk.dvla.util.getNumberOfDaysWithinDayRangeAsPercentage
 import uk.gov.govuk.dvla.util.isDateWithinDayRange
 import uk.gov.govuk.dvla.util.isInThePast
@@ -60,8 +62,8 @@ internal class LicenceSummaryMapper @Inject constructor(
             return LicenceSummaryUiState.LicenceRevokedForMedicalReasons(reapplyUrl(dvlaUrls))
         }
 
-        if (details.isDisqualifiedUntilTestPassedWithNoDate()) {
-            return LicenceSummaryUiState.Disqualified(disqualifiedUntilTestPassedUrl(dvlaUrls))
+        if (details.licenceStatus == LicenceStatus.DISQUALIFIED) {
+            return getDisqualified(details, dvlaUrls)
         }
 
         if (details.licenceStatus != LicenceStatus.VALID && details.licenceStatus != LicenceStatus.EXPIRED) {
@@ -95,9 +97,97 @@ internal class LicenceSummaryMapper @Inject constructor(
         )
     }
 
-    private fun LicenceDetails.isDisqualifiedUntilTestPassedWithNoDate() = licenceStatus == LicenceStatus.DISQUALIFIED &&
-        statusQualifier == StatusQualifier.UNTIL_TEST_PASSED &&
-        (disqualifiedUntil == null || disqualifiedUntil.isInThePast())
+    private fun getDisqualified(
+        details: LicenceDetails,
+        dvlaUrls: DvlaUrls?
+    ): LicenceSummaryUiState = when (details.statusQualifier) {
+        StatusQualifier.UNTIL_TEST_PASSED ->
+            getDisqualifiedUntilTestPassed(details.disqualifiedUntil, dvlaUrls)
+
+        StatusQualifier.UNTIL_EXTENDED_TEST_PASSED ->
+            getDisqualifiedUntilExtendedTestPassed(details.disqualifiedUntil, dvlaUrls)
+
+        null -> getDisqualifiedNoQualifier(details.disqualifiedUntil, dvlaUrls)
+
+        else -> LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
+    }
+
+    // statusQualifier null (GOVUKAPP-4518)
+    // disqualifiedUntil: no date or today/future -> Disqualified, date in the past -> NotAvailable
+    private fun getDisqualifiedNoQualifier(
+        banEndDate: LocalDate?,
+        dvlaUrls: DvlaUrls?
+    ): LicenceSummaryUiState {
+        if (banEndDate.isInThePast()) {
+            return LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
+        }
+        val url = disqualificationsUrl(dvlaUrls)
+        return if (banEndDate == null) {
+            LicenceSummaryUiState.Disqualified(
+                description = AccessibleAnnotatedString(
+                    stringProvider.getString(R.string.licence_disqualified_no_qualifier_description)
+                ),
+                url = url
+            )
+        } else {
+            getDisqualifiedUntilDate(url, R.string.licence_disqualified_no_qualifier_description, banEndDate)
+        }
+    }
+
+    // statusQualifier UTP (until test passed)
+    // no date or date in past (GOVUKAPP-4522), date not in the past (GOVUKAPP-4519)
+    private fun getDisqualifiedUntilTestPassed(
+        banEndDate: LocalDate?,
+        dvlaUrls: DvlaUrls?
+    ): LicenceSummaryUiState.Disqualified {
+        val url = disqualifiedUntilTestPassedUrl(dvlaUrls)
+        return if (banEndDate == null || banEndDate.isInThePast()) {
+            LicenceSummaryUiState.Disqualified(
+                description = AccessibleAnnotatedString(
+                    stringProvider.getString(R.string.licence_disqualified_utp_description)
+                ),
+                url = url
+            )
+        } else {
+            getDisqualifiedUntilDate(url, R.string.licence_disqualified_utp_with_date_description, banEndDate)
+        }
+    }
+
+    // The only place that adds the "Until <date>" line and its "Disqualified until <date>" alt text
+    private fun getDisqualifiedUntilDate(
+        url: UrlModel,
+        bodyResId: Int,
+        banEndDate: LocalDate
+    ): LicenceSummaryUiState.Disqualified {
+        val date = banEndDate.toSummaryDisplayFormat()
+        val body = stringProvider.getString(bodyResId)
+        return LicenceSummaryUiState.Disqualified(
+            description = AccessibleAnnotatedString(
+                displayText = stringProvider
+                    .getString(R.string.licence_disqualified_until_date_description, date, body)
+                    .boldifySubstring(date),
+                altText = stringProvider
+                    .getString(R.string.licence_disqualified_until_date_alt_text, date, body)
+            ),
+            url = url
+        )
+    }
+
+    // statusQualifier 'Until extended test passed'
+    // AND disqualifiedUntil date not in the past (GOVUKAPP-4523)
+    private fun getDisqualifiedUntilExtendedTestPassed(
+        banEndDate: LocalDate?,
+        dvlaUrls: DvlaUrls?
+    ): LicenceSummaryUiState {
+        if (banEndDate == null || banEndDate.isInThePast()) {
+            return LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
+        }
+        return getDisqualifiedUntilDate(
+            disqualifiedUntilTestPassedUrl(dvlaUrls),
+            R.string.licence_disqualified_uetp_with_date_description,
+            banEndDate
+        )
+    }
 
     internal fun notAvailableUrl(
         dvlaUrls: DvlaUrls?
@@ -220,6 +310,10 @@ internal class LicenceSummaryMapper @Inject constructor(
     private fun disqualifiedUntilTestPassedUrl(
         dvlaUrls: DvlaUrls?
     ) = UrlModel(dvlaUrls?.disqualificationUntilTest?.takeIf { it.isNotBlank() } ?: Urls.GOV_UK_HOME)
+
+    private fun disqualificationsUrl(
+        dvlaUrls: DvlaUrls?
+    ) = UrlModel(dvlaUrls?.disqualifications?.takeIf { it.isNotBlank() } ?: Urls.GOV_UK_HOME)
 
     private fun getLicenceExpiringStyle(
         dvlaUrls: DvlaUrls?
