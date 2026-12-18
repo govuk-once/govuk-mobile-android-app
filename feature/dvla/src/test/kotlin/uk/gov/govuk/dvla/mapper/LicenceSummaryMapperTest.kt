@@ -36,6 +36,9 @@ class LicenceSummaryMapperTest {
         every {
             stringProvider.getString(R.string.licence_disqualified_utp_with_date_description, *anyVararg())
         } returns "UTP body"
+        every {
+            stringProvider.getString(R.string.licence_disqualified_uetp_with_date_description, *anyVararg())
+        } returns "UETP body"
     }
 
     private fun makeLicenceDetails(
@@ -82,15 +85,16 @@ class LicenceSummaryMapperTest {
     )
 
     private fun stubUntilDate(
-        banEndDate: LocalDate
+        banEndDate: LocalDate,
+        body: String = "UTP body"
     ): String {
         val date = banEndDate.toSummaryDisplayFormat()
         every {
-            stringProvider.getString(R.string.licence_disqualified_until_date_description, date, "UTP body")
-        } returns "Until $date\n\nUTP body"
+            stringProvider.getString(R.string.licence_disqualified_until_date_description, date, body)
+        } returns "Until $date\n\n$body"
         every {
-            stringProvider.getString(R.string.licence_disqualified_until_date_alt_text, date, "UTP body")
-        } returns "Disqualified until $date. UTP body"
+            stringProvider.getString(R.string.licence_disqualified_until_date_alt_text, date, body)
+        } returns "Disqualified until $date. $body"
         return date
     }
 
@@ -309,6 +313,56 @@ class LicenceSummaryMapperTest {
             makeLicenceDetails(status = LicenceStatus.VALID, statusQualifier = StatusQualifier.PHOTO_LICENCE_INVITATION_SENT),
             dvlaUrls
         )
+        assertTrue(result is LicenceSummaryUiState.NotAvailable)
+    }
+
+    @Test
+    fun `Given licence is disqualified until extended test passed with a future ban end date, then the date is bold with alt text`() {
+        val banEndDate = LocalDate.now().plusDays(1)
+        val date = stubUntilDate(banEndDate, "UETP body")
+
+        val result = disqualifiedLicence(
+            statusQualifier = StatusQualifier.UNTIL_EXTENDED_TEST_PASSED,
+            disqualifiedUntil = banEndDate
+        ) as LicenceSummaryUiState.Disqualified
+
+        assertEquals("Until $date\n\nUETP body", result.description.displayText.text)
+        assertEquals("Disqualified until $date. UETP body", result.description.altText)
+        val bold = result.description.displayText.spanStyles.single()
+        assertEquals(date, result.description.displayText.text.substring(bold.start, bold.end))
+        assertEquals(dvlaUrls.disqualificationUntilTest, result.url.originalUrl)
+    }
+
+    @Test
+    fun `Given licence is disqualified until extended test passed with a ban ending today, then result is Disqualified`() {
+        val banEndDate = LocalDate.now()
+        stubUntilDate(banEndDate, "UETP body")
+
+        val result = disqualifiedLicence(
+            statusQualifier = StatusQualifier.UNTIL_EXTENDED_TEST_PASSED,
+            disqualifiedUntil = banEndDate
+        )
+
+        assertTrue(result is LicenceSummaryUiState.Disqualified)
+    }
+
+    @Test
+    fun `Given licence is disqualified until extended test passed with no ban end date, then result is NotAvailable`() {
+        val result = disqualifiedLicence(
+            statusQualifier = StatusQualifier.UNTIL_EXTENDED_TEST_PASSED,
+            disqualifiedUntil = null
+        )
+
+        assertTrue(result is LicenceSummaryUiState.NotAvailable)
+    }
+
+    @Test
+    fun `Given licence is disqualified until extended test passed with a past ban end date, then result is NotAvailable`() {
+        val result = disqualifiedLicence(
+            statusQualifier = StatusQualifier.UNTIL_EXTENDED_TEST_PASSED,
+            disqualifiedUntil = LocalDate.now().minusDays(1)
+        )
+
         assertTrue(result is LicenceSummaryUiState.NotAvailable)
     }
 }

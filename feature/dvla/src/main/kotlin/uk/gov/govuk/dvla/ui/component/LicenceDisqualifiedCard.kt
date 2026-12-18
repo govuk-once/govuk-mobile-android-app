@@ -42,7 +42,7 @@ internal fun LicenceDisqualifiedCardPreview() {
 
 @PreviewLightDark
 @Composable
-internal fun LicenceDisqualifiedCardWithDatePreview() {
+internal fun LicenceDisqualifiedUntilTestCardWithDatePreview() {
     val date = "24 April 2026"
     GovUkTheme {
         LicenceDisqualifiedCard(
@@ -51,6 +51,24 @@ internal fun LicenceDisqualifiedCardWithDatePreview() {
                     R.string.licence_disqualified_until_date_description,
                     date,
                     stringResource(R.string.licence_disqualified_utp_with_date_description)
+                ).boldifySubstring(date)
+            ),
+            onClick = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+internal fun LicenceDisqualifiedUntilExtendedTestCardWithDatePreview() {
+    val date = "24 April 2026"
+    GovUkTheme {
+        LicenceDisqualifiedCard(
+            description = AccessibleAnnotatedString(
+                stringResource(
+                    R.string.licence_disqualified_until_date_description,
+                    date,
+                    stringResource(R.string.licence_disqualified_uetp_with_date_description)
                 ).boldifySubstring(date)
             ),
             onClick = {}
