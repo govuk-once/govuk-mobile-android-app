@@ -17,6 +17,7 @@ import uk.gov.govuk.dvla.domain.StatusQualifier
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState
 import uk.gov.govuk.dvla.ui.model.dvlaUrls
 import uk.gov.govuk.dvla.util.StringProvider
+import uk.gov.govuk.dvla.util.toSummaryDisplayFormat
 import uk.gov.govuk.govkit.browser.Urls
 
 class LicenceSummaryMapperTest {
@@ -29,6 +30,12 @@ class LicenceSummaryMapperTest {
         every { stringProvider.getString(any<Int>(), *anyVararg()) } returns ""
         every { stringProvider.getQuantityString(any(), any(), *anyVararg()) } returns ""
         every { stringProvider.getString(R.string.licence_id_footnote, *anyVararg()) } returns "This is not a valid form of identification"
+        every {
+            stringProvider.getString(R.string.licence_disqualified_utp_description, *anyVararg())
+        } returns "No date description"
+        every {
+            stringProvider.getString(R.string.licence_disqualified_utp_with_date_description, *anyVararg())
+        } returns "UTP body"
     }
 
     private fun makeLicenceDetails(
@@ -73,6 +80,19 @@ class LicenceSummaryMapperTest {
         ),
         urls
     )
+
+    private fun stubUntilDate(
+        banEndDate: LocalDate
+    ): String {
+        val date = banEndDate.toSummaryDisplayFormat()
+        every {
+            stringProvider.getString(R.string.licence_disqualified_until_date_description, date, "UTP body")
+        } returns "Until $date\n\nUTP body"
+        every {
+            stringProvider.getString(R.string.licence_disqualified_until_date_alt_text, date, "UTP body")
+        } returns "Disqualified until $date. UTP body"
+        return date
+    }
 
     @Test
     fun `Given licence status is valid, then result is Success and offencesAndPointsUrl is populated from dvlaUrls`() {
@@ -223,6 +243,7 @@ class LicenceSummaryMapperTest {
             dvlaUrls.disqualificationUntilTest,
             (result as LicenceSummaryUiState.Disqualified).url.originalUrl
         )
+        assertEquals("No date description", result.description.displayText.text)
     }
 
     @Test
@@ -257,6 +278,29 @@ class LicenceSummaryMapperTest {
             Urls.GOV_UK_HOME,
             (result as LicenceSummaryUiState.Disqualified).url.originalUrl
         )
+    }
+
+    @Test
+    fun `Given licence is disqualified until test passed with a ban ending today, then the description includes the date`() {
+        val banEndDate = LocalDate.now()
+        val date = stubUntilDate(banEndDate)
+
+        val result = disqualifiedLicence(disqualifiedUntil = banEndDate) as LicenceSummaryUiState.Disqualified
+
+        assertEquals("Until $date\n\nUTP body", result.description.displayText.text)
+    }
+
+    @Test
+    fun `Given licence is disqualified until test passed with a future ban end date, then the date is bold with alt text`() {
+        val banEndDate = LocalDate.now().plusDays(1)
+        val date = stubUntilDate(banEndDate)
+
+        val description = (disqualifiedLicence(disqualifiedUntil = banEndDate) as LicenceSummaryUiState.Disqualified).description
+
+        assertEquals("Until $date\n\nUTP body", description.displayText.text)
+        assertEquals("Disqualified until $date. UTP body", description.altText)
+        val bold = description.displayText.spanStyles.single()
+        assertEquals(date, description.displayText.text.substring(bold.start, bold.end))
     }
 
     @Test

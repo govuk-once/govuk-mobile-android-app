@@ -1,5 +1,7 @@
 package uk.gov.govuk.dvla.ui.model
 
+import uk.gov.govuk.design.ui.model.AccessibleAnnotatedString
+
 internal sealed interface UiState {
     data object Hidden : UiState
     data class Error(
@@ -40,6 +42,7 @@ internal sealed interface LicenceSummaryUiState {
         val url: UrlModel
     ) : LicenceSummaryUiState
     data class Disqualified(
+        val description: AccessibleAnnotatedString,
         val url: UrlModel
     ) : LicenceSummaryUiState
     data class Error(

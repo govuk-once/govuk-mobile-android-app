@@ -3,6 +3,7 @@ package uk.gov.govuk.dvla.mapper
 import java.time.LocalDate
 import javax.inject.Inject
 import uk.gov.govuk.config.data.remote.model.DvlaUrls
+import uk.gov.govuk.design.ui.model.AccessibleAnnotatedString
 import uk.gov.govuk.design.ui.model.AccessibleString
 import uk.gov.govuk.design.ui.model.StatusListItemIconStyle
 import uk.gov.govuk.dvla.R
@@ -20,6 +21,7 @@ import uk.gov.govuk.dvla.ui.model.StatusStyle
 import uk.gov.govuk.dvla.ui.model.StatusUiModel
 import uk.gov.govuk.dvla.ui.model.UrlModel
 import uk.gov.govuk.dvla.util.StringProvider
+import uk.gov.govuk.dvla.util.boldifySubstring
 import uk.gov.govuk.dvla.util.getNumberOfDaysWithinDayRangeAsPercentage
 import uk.gov.govuk.dvla.util.isDateWithinDayRange
 import uk.gov.govuk.dvla.util.isInThePast
@@ -60,8 +62,8 @@ internal class LicenceSummaryMapper @Inject constructor(
             return LicenceSummaryUiState.LicenceRevokedForMedicalReasons(reapplyUrl(dvlaUrls))
         }
 
-        if (details.isDisqualifiedUntilTestPassedWithNoDate()) {
-            return LicenceSummaryUiState.Disqualified(disqualifiedUntilTestPassedUrl(dvlaUrls))
+        if (details.licenceStatus == LicenceStatus.DISQUALIFIED) {
+            return getDisqualified(details, dvlaUrls)
         }
 
         if (details.licenceStatus != LicenceStatus.VALID && details.licenceStatus != LicenceStatus.EXPIRED) {
@@ -95,9 +97,50 @@ internal class LicenceSummaryMapper @Inject constructor(
         )
     }
 
-    private fun LicenceDetails.isDisqualifiedUntilTestPassedWithNoDate() = licenceStatus == LicenceStatus.DISQUALIFIED &&
-        statusQualifier == StatusQualifier.UNTIL_TEST_PASSED &&
-        (disqualifiedUntil == null || disqualifiedUntil.isInThePast())
+    private fun getDisqualified(
+        details: LicenceDetails,
+        dvlaUrls: DvlaUrls?
+    ): LicenceSummaryUiState = when (details.statusQualifier) {
+        StatusQualifier.UNTIL_TEST_PASSED ->
+            getDisqualifiedUntilTestPassed(details.disqualifiedUntil, dvlaUrls)
+        else -> LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
+    }
+
+    private fun getDisqualifiedUntilTestPassed(
+        banEndDate: LocalDate?,
+        dvlaUrls: DvlaUrls?
+    ): LicenceSummaryUiState.Disqualified {
+        val url = disqualifiedUntilTestPassedUrl(dvlaUrls)
+        return if (banEndDate == null || banEndDate.isInThePast()) {
+            LicenceSummaryUiState.Disqualified(
+                description = AccessibleAnnotatedString(
+                    stringProvider.getString(R.string.licence_disqualified_utp_description)
+                ),
+                url = url
+            )
+        } else {
+            getDisqualifiedUntilDate(url, R.string.licence_disqualified_utp_with_date_description, banEndDate)
+        }
+    }
+
+    private fun getDisqualifiedUntilDate(
+        url: UrlModel,
+        bodyResId: Int,
+        banEndDate: LocalDate
+    ): LicenceSummaryUiState.Disqualified {
+        val date = banEndDate.toSummaryDisplayFormat()
+        val body = stringProvider.getString(bodyResId)
+        return LicenceSummaryUiState.Disqualified(
+            description = AccessibleAnnotatedString(
+                displayText = stringProvider
+                    .getString(R.string.licence_disqualified_until_date_description, date, body)
+                    .boldifySubstring(date),
+                altText = stringProvider
+                    .getString(R.string.licence_disqualified_until_date_alt_text, date, body)
+            ),
+            url = url
+        )
+    }
 
     internal fun notAvailableUrl(
         dvlaUrls: DvlaUrls?
