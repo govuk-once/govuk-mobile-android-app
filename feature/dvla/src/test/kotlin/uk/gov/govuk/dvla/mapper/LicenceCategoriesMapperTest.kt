@@ -4,13 +4,16 @@ import io.mockk.every
 import io.mockk.mockk
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.domain.Entitlement
+import uk.gov.govuk.dvla.domain.EntitlementStatus
 import uk.gov.govuk.dvla.domain.EntitlementType
+import uk.gov.govuk.dvla.domain.LicenceStatus
 import uk.gov.govuk.dvla.domain.Restriction
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryGroupUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryLinkUiModel
@@ -45,16 +48,20 @@ class LicenceCategoriesMapperTest {
 
     private fun full(
         code: String
-    ) = Entitlement(code, EntitlementType.FULL)
+    ) = Entitlement(code, EntitlementType.FULL, EntitlementStatus.VALID)
     private fun provisional(
         code: String
-    ) = Entitlement(code, EntitlementType.PROVISIONAL)
+    ) = Entitlement(code, EntitlementType.PROVISIONAL, EntitlementStatus.VALID)
 
     private fun List<LicenceCategoryGroupUiModel>.codes() = flatMap { group -> group.categories.map { it.code } }
 
     @Test
     fun `Given full entitlements, then they appear under can drive with the group title`() {
-        val result = mapper.toUiModel(listOf(full("B"), full("BE")), dvlaUrls = null)
+        val result = mapper.toUiModel(
+            listOf(full("B"), full("BE")),
+            dvlaUrls = null,
+            LicenceStatus.VALID
+        )
 
         assertEquals(1, result.canDrive.size)
         assertEquals("Cars", result.canDrive.first().title)
@@ -64,7 +71,11 @@ class LicenceCategoriesMapperTest {
 
     @Test
     fun `Given provisional entitlements, then they appear under provisionally drive only`() {
-        val result = mapper.toUiModel(listOf(provisional("A")), dvlaUrls = null)
+        val result = mapper.toUiModel(
+            listOf(provisional("A")),
+            dvlaUrls = null,
+            LicenceStatus.VALID
+        )
 
         assertTrue(result.canDrive.isEmpty())
         assertEquals("Motorcycles", result.provisionallyDrive.first().title)
@@ -73,7 +84,11 @@ class LicenceCategoriesMapperTest {
 
     @Test
     fun `Given a category held as full and provisional, then it appears in both sections`() {
-        val result = mapper.toUiModel(listOf(full("A"), provisional("A")), dvlaUrls = null)
+        val result = mapper.toUiModel(
+            listOf(full("A"), provisional("A")),
+            dvlaUrls = null,
+            LicenceStatus.VALID
+        )
 
         assertEquals(listOf("A"), result.canDrive.codes())
         assertEquals(listOf("A"), result.provisionallyDrive.codes())
@@ -81,7 +96,11 @@ class LicenceCategoriesMapperTest {
 
     @Test
     fun `Given a group with no held categories, then the group is not included`() {
-        val result = mapper.toUiModel(listOf(full("P")), dvlaUrls = null)
+        val result = mapper.toUiModel(
+            listOf(full("P")),
+            dvlaUrls = null,
+            LicenceStatus.VALID
+        )
 
         assertEquals(1, result.canDrive.size)
         assertEquals(listOf("P"), result.canDrive.codes())
@@ -89,7 +108,11 @@ class LicenceCategoriesMapperTest {
 
     @Test
     fun `Given motorcycle entitlements, then A, A1 and A2 are listed in definition order`() {
-        val result = mapper.toUiModel(listOf(full("A2"), full("A"), full("A1")), dvlaUrls = null)
+        val result = mapper.toUiModel(
+            listOf(full("A2"), full("A"), full("A1")),
+            dvlaUrls = null,
+            LicenceStatus.VALID
+        )
 
         assertEquals(listOf("A", "A1", "A2"), result.canDrive.codes())
     }
@@ -97,7 +120,11 @@ class LicenceCategoriesMapperTest {
     @Test
     fun `Given large vehicle and bus entitlements, then they appear in their own groups`() {
         val result =
-            mapper.toUiModel(listOf(full("DE"), full("C"), full("CE"), full("D")), dvlaUrls = null)
+            mapper.toUiModel(
+                listOf(full("DE"), full("C"), full("CE"), full("D")),
+                dvlaUrls = null,
+                LicenceStatus.VALID
+            )
 
         assertEquals(listOf("Large vehicles", "Buses"), result.canDrive.map { it.title })
         assertEquals(listOf("C", "CE", "D", "DE"), result.canDrive.codes())
@@ -107,7 +134,8 @@ class LicenceCategoriesMapperTest {
     fun `Given other vehicle entitlements, then codes are displayed in defined order`() {
         val result = mapper.toUiModel(
             listOf(full("N"), full("M"), full("L"), full("K"), full("H"), full("G"), full("F")),
-            dvlaUrls = null
+            dvlaUrls = null,
+            LicenceStatus.VALID
         )
 
         assertEquals("Other vehicles", result.canDrive.first().title)
@@ -116,14 +144,22 @@ class LicenceCategoriesMapperTest {
 
     @Test
     fun `Given a lowercase category code, then it still matches`() {
-        val result = mapper.toUiModel(listOf(full("be")), dvlaUrls = null)
+        val result = mapper.toUiModel(
+            listOf(full("be")),
+            dvlaUrls = null,
+            LicenceStatus.VALID
+        )
 
         assertEquals(listOf("BE"), result.canDrive.codes())
     }
 
     @Test
     fun `Given a category that is not in the definitions, then it is not shown`() {
-        val result = mapper.toUiModel(listOf(full("ZZ"), full("B")), dvlaUrls = null)
+        val result = mapper.toUiModel(
+            listOf(full("ZZ"), full("B")),
+            dvlaUrls = null,
+            LicenceStatus.VALID
+        )
 
         assertEquals(listOf("B"), result.canDrive.codes())
     }
@@ -131,8 +167,9 @@ class LicenceCategoriesMapperTest {
     @Test
     fun `Given an entitlement with an unknown type, then it is not shown in either section`() {
         val result = mapper.toUiModel(
-            listOf(Entitlement("B", EntitlementType.UNKNOWN)),
-            dvlaUrls = null
+            listOf(Entitlement("B", EntitlementType.UNKNOWN, EntitlementStatus.VALID)),
+            dvlaUrls = null,
+            LicenceStatus.VALID
         )
 
         assertTrue(result.canDrive.isEmpty())
@@ -141,7 +178,11 @@ class LicenceCategoriesMapperTest {
 
     @Test
     fun `Given no entitlements, then both sections are empty`() {
-        val result = mapper.toUiModel(emptyList(), dvlaUrls = null)
+        val result = mapper.toUiModel(
+            emptyList(),
+            dvlaUrls = null,
+            LicenceStatus.VALID
+        )
 
         assertTrue(result.canDrive.isEmpty())
         assertTrue(result.provisionallyDrive.isEmpty())
@@ -149,7 +190,11 @@ class LicenceCategoriesMapperTest {
 
     @Test
     fun `Given dvlaUrls, then guidance links are mapped with their text and url`() {
-        val result = mapper.toUiModel(emptyList(), dvlaUrls)
+        val result = mapper.toUiModel(
+            emptyList(),
+            dvlaUrls,
+            LicenceStatus.VALID
+        )
 
         assertEquals(
             listOf(
@@ -163,7 +208,11 @@ class LicenceCategoriesMapperTest {
 
     @Test
     fun `Given dvlaUrls is null, then there are no guidance links`() {
-        val result = mapper.toUiModel(emptyList(), dvlaUrls = null)
+        val result = mapper.toUiModel(
+            emptyList(),
+            dvlaUrls = null,
+            LicenceStatus.VALID
+        )
 
         assertTrue(result.guidanceLinks.isEmpty())
     }
@@ -175,7 +224,8 @@ class LicenceCategoriesMapperTest {
                 full("F"), full("D"), full("D1"), full("C"), full("C1"),
                 full("B"), full("B1"), full("A"), full("P")
             ),
-            dvlaUrls = null
+            dvlaUrls = null,
+            LicenceStatus.VALID
         )
 
         assertEquals(
@@ -321,6 +371,7 @@ class LicenceCategoriesMapperTest {
             Entitlement(
                 categoryCode = "B",
                 categoryType = EntitlementType.FULL,
+                categoryStatus = EntitlementStatus.VALID,
                 categoryLegalLiteral = "Cars"
             )
         )
@@ -333,9 +384,40 @@ class LicenceCategoriesMapperTest {
             Entitlement(
                 categoryCode = "B",
                 categoryType = EntitlementType.PROVISIONAL,
+                categoryStatus = EntitlementStatus.VALID,
                 categoryLegalLiteral = "Cars"
             )
         )
         assertEquals("You can provisionally drive", result?.entitlementHeading)
+    }
+
+    @Test
+    fun `Given EXPIRED licence, disqualified FULL entitlements, then showCannotDriveEmptyState is true`() {
+        val result = mapper.toUiModel(
+            listOf(full("B").copy(categoryStatus = EntitlementStatus.DISQUALIFIED)),
+            dvlaUrls = null,
+            LicenceStatus.EXPIRED
+        )
+        assertTrue(result.showCannotDriveEmptyState)
+    }
+
+    @Test
+    fun `Given EXPIRED licence, non-disqualified FULL entitlements, then showCannotDriveEmptyState is false`() {
+        val result = mapper.toUiModel(
+            listOf(full("B").copy(categoryStatus = EntitlementStatus.VALID)),
+            dvlaUrls = null,
+            LicenceStatus.EXPIRED
+        )
+        assertFalse(result.showCannotDriveEmptyState)
+    }
+
+    @Test
+    fun `Given VALID licence, disqualified FULL entitlements, then showCannotDriveEmptyState is false`() {
+        val result = mapper.toUiModel(
+            listOf(full("B").copy(categoryStatus = EntitlementStatus.DISQUALIFIED)),
+            dvlaUrls = null,
+            LicenceStatus.VALID
+        )
+        assertFalse(result.showCannotDriveEmptyState)
     }
 }

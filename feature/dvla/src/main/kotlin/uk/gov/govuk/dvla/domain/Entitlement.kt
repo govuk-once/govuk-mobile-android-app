@@ -9,6 +9,7 @@ import uk.gov.govuk.dvla.remote.model.common.EntitlementType as RemoteEntitlemen
 data class Entitlement(
     val categoryCode: String,
     val categoryType: EntitlementType,
+    val categoryStatus: EntitlementStatus,
     val fromDate: LocalDate? = null,
     val expiryDate: LocalDate? = null,
     val restrictions: List<Restriction> = emptyList(),
@@ -32,6 +33,7 @@ internal fun RemoteEntitlement.toDomain(): Entitlement? = categoryCode?.let { co
         categoryType = categoryType.toDomain(),
         fromDate = fromDate.toLocalDateOrNull(),
         expiryDate = expiryDate.toLocalDateOrNull(),
+        categoryStatus = categoryStatus.toDomain(),
         restrictions = restrictions.orEmpty().mapNotNull { it.toDomain() },
         categoryLegalLiteral = categoryLegalLiteral.orEmpty()
     )

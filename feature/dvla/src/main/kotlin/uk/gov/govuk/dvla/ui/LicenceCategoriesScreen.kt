@@ -32,6 +32,7 @@ import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.domain.EntitlementType
 import uk.gov.govuk.dvla.ui.component.CategoryListItem
+import uk.gov.govuk.dvla.ui.component.NoDrivingCategoriesCard
 import uk.gov.govuk.dvla.ui.model.LicenceCategoriesUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryGroupUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryLinkUiModel
@@ -68,26 +69,30 @@ internal fun LicenceCategoriesScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            BodyRegularLabel(text = stringResource(R.string.licence_categories_intro))
+            if (categories.showCannotDriveEmptyState) {
+                NoDrivingCategoriesCard()
+            } else {
+                BodyRegularLabel(text = stringResource(R.string.licence_categories_intro))
 
-            ExtraLargeVerticalSpacer()
+                ExtraLargeVerticalSpacer()
 
-            CategorySection(
-                title = stringResource(R.string.licence_categories_can_drive_header),
-                groups = categories.canDrive,
-                onInfoClick = { code -> onCategoryInfoClick(code, EntitlementType.FULL) }
-            )
+                CategorySection(
+                    title = stringResource(R.string.licence_categories_can_drive_header),
+                    groups = categories.canDrive,
+                    onInfoClick = { code -> onCategoryInfoClick(code, EntitlementType.FULL) }
+                )
 
-            CategorySection(
-                title = stringResource(R.string.licence_categories_provisionally_drive_header),
-                groups = categories.provisionallyDrive,
-                onInfoClick = { code -> onCategoryInfoClick(code, EntitlementType.PROVISIONAL) }
-            )
+                CategorySection(
+                    title = stringResource(R.string.licence_categories_provisionally_drive_header),
+                    groups = categories.provisionallyDrive,
+                    onInfoClick = { code -> onCategoryInfoClick(code, EntitlementType.PROVISIONAL) }
+                )
 
-            Guidance(
-                links = categories.guidanceLinks,
-                onLinkClick = onGuidanceLinkClick
-            )
+                Guidance(
+                    links = categories.guidanceLinks,
+                    onLinkClick = onGuidanceLinkClick
+                )
+            }
 
             LargeVerticalSpacer()
         }
@@ -189,6 +194,27 @@ internal fun LicenceCategoriesScreenPreview() {
                         LicenceCategoryLinkUiModel("Vehicle weights explained", "https://www.gov.uk"),
                         LicenceCategoryLinkUiModel("Compare old and new categories", "https://www.gov.uk")
                     )
+                ),
+                onBack = {},
+                onPageView = {},
+                onCategoryInfoClick = { _, _ -> },
+                onGuidanceLinkClick = { _, _ -> }
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+internal fun LicenceCategoriesScreenEmptyStatePreview() {
+    GovUkTheme {
+        Box(modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.background)) {
+            LicenceCategoriesScreen(
+                categories = LicenceCategoriesUiModel(
+                    canDrive = listOf(),
+                    provisionallyDrive = listOf(),
+                    guidanceLinks = listOf(),
+                    showCannotDriveEmptyState = true
                 ),
                 onBack = {},
                 onPageView = {},

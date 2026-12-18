@@ -230,6 +230,7 @@
     <string name="licence_categories_link_compare">Compare old and new categories</string>
     <string name="licence_categories_link_weights">Vehicle weights explained</string>
     <string name="licence_categories_link_add_categories">Adding categories to your licence</string>
+    <string name="licence_categories_cannot_drive_empty_state">You cannot drive any vehicles</string>
     <string name="licence_category_detail_title">Category</string>
     <string name="licence_category_detail_valid_from">Valid from</string>
     <string name="licence_category_detail_valid_to">Valid to</string>
