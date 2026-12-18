@@ -106,3 +106,16 @@ internal fun LicenceDisqualifiedNoQualifierCardWithDatePreview() {
         )
     }
 }
+
+@PreviewLightDark
+@Composable
+internal fun LicenceDisqualifiedUntilExtendedTestCardPreview() {
+    GovUkTheme {
+        LicenceDisqualifiedCard(
+            description = AccessibleAnnotatedString(
+                stringResource(R.string.licence_disqualified_uetp_no_date_description)
+            ),
+            onClick = {}
+        )
+    }
+}
