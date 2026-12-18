@@ -38,6 +38,8 @@ import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
 import uk.gov.govuk.design.ui.model.HeaderDismissStyle
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dvla.R
+import uk.gov.govuk.dvla.ui.component.ExpiredIndicatorStyle
+import uk.gov.govuk.dvla.ui.component.LicenceCategoryExpiredIndicator
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryDetailUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryRestrictionUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceCategoryUiModel
@@ -75,6 +77,11 @@ internal fun LicenceCategoryDetailScreen(
                 modifier = Modifier.semantics { heading() }
             )
 
+            detail.status?.let {
+                Spacer(Modifier.height(GovUkTheme.spacing.medium))
+                LicenceCategoryExpiredIndicator(text = it, style = ExpiredIndicatorStyle.DETAIL)
+            }
+
             Spacer(Modifier.height(48.dp))
 
             BodyRegularLabel(
@@ -109,7 +116,7 @@ internal fun LicenceCategoryDetailScreen(
                 }
             }
 
-            // you can drive
+            // entitlement
             detail.entitlementDescription?.let {
                 Spacer(Modifier.height(48.dp))
                 SectionHeadingLabel(title3 = detail.entitlementHeading)
@@ -223,6 +230,40 @@ internal fun LicenceCategoryDetailScreenPreview() {
                     ),
                     entitlementHeading = "You can drive",
                     entitlementDescription = "Minibuses with a trailer, within the weight limits for this category."
+                ),
+                onBack = {},
+                onPageView = {}
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+internal fun LicenceCategoryDetailScreenExpiredPreview() {
+    GovUkTheme {
+        Box(modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.background)) {
+            LicenceCategoryDetailScreen(
+                detail = LicenceCategoryDetailUiModel(
+                    title = "Minibuses",
+                    category = LicenceCategoryUiModel("D1E", R.drawable.ic_licence_cat_d1e),
+                    expiryIndicator = null,
+                    validFrom = "21 December 1990",
+                    validTo = "23 May 2043",
+                    restrictions = listOf(
+                        LicenceCategoryRestrictionUiModel(
+                            "101",
+                            "Not for Hire or reward as an example of a long restriction sentence"
+                        ),
+                        LicenceCategoryRestrictionUiModel("119", "Weight limit does not apply")
+                    ),
+                    entitlementHeading = "About this category",
+                    entitlementDescription = "Vehicles with no more than 16 passenger seats and driver and " +
+                        "with a maximum length not exceeding 8 metres with a trailer over 750 kg, provided " +
+                        "that the Maximum Authorised Mass (MAM) of the combination formed does not exceed " +
+                        "12,000 kg if 'valid from' date shown on the licence is on or after 19 January 2013. " +
+                        "If date shown is before 19 January 2013 not limited to 8 m restriction",
+                    status = "Expired"
                 ),
                 onBack = {},
                 onPageView = {}

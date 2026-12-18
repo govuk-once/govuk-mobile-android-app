@@ -8,6 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import uk.gov.govuk.dvla.remote.model.Entitlement as RemoteEntitlement
 import uk.gov.govuk.dvla.remote.model.LicenceResponse
+import uk.gov.govuk.dvla.remote.model.common.EntitlementStatus as RemoteEntitlementStatus
 import uk.gov.govuk.dvla.remote.model.common.EntitlementType as RemoteEntitlementType
 import uk.gov.govuk.dvla.remote.model.common.LicenceStatus as RemoteLicenceStatus
 import uk.gov.govuk.dvla.remote.model.common.LicenceType as RemoteLicenceType
@@ -29,6 +30,7 @@ class LicenceMapperTest {
                 RemoteEntitlement(
                     categoryCode = "B",
                     categoryType = RemoteEntitlementType.FULL,
+                    categoryStatus = RemoteEntitlementStatus.VALID,
                     fromDate = null,
                     expiryDate = null,
                     restrictions = null,
@@ -37,6 +39,7 @@ class LicenceMapperTest {
                 RemoteEntitlement(
                     categoryCode = "A",
                     categoryType = RemoteEntitlementType.PROVISIONAL,
+                    categoryStatus = RemoteEntitlementStatus.VALID,
                     fromDate = null,
                     expiryDate = null,
                     restrictions = null,
@@ -60,8 +63,8 @@ class LicenceMapperTest {
         assertEquals("Ms Anna Ornella Arenö", domainModel.fullName)
         assertEquals(
             listOf(
-                Entitlement("B", EntitlementType.FULL),
-                Entitlement("A", EntitlementType.PROVISIONAL)
+                Entitlement("B", EntitlementType.FULL, EntitlementStatus.VALID),
+                Entitlement("A", EntitlementType.PROVISIONAL, EntitlementStatus.VALID)
             ),
             domainModel.entitlements
         )

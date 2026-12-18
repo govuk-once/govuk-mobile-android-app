@@ -15,7 +15,8 @@ internal data class LicenceCategoryGroupUiModel(
 
 internal data class LicenceCategoryUiModel(
     val code: String,
-    @DrawableRes val icon: Int? = null
+    @DrawableRes val icon: Int? = null,
+    val status: String? = null
 )
 
 internal data class LicenceCategoryLinkUiModel(
@@ -31,7 +32,8 @@ internal data class LicenceCategoryDetailUiModel(
     val validTo: String?,
     val restrictions: List<LicenceCategoryRestrictionUiModel>,
     val entitlementHeading: String,
-    val entitlementDescription: String?
+    val entitlementDescription: String?,
+    val status: String? = null
 )
 
 internal data class LicenceCategoryRestrictionUiModel(

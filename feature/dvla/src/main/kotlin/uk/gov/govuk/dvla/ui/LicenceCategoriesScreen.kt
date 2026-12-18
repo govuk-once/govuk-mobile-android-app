@@ -52,7 +52,11 @@ internal fun LicenceCategoriesScreen(
         onPageView(title)
     }
 
-    Column(modifier = modifier.safeDrawingPadding().fillMaxWidth()) {
+    Column(
+        modifier = modifier
+            .safeDrawingPadding()
+            .fillMaxWidth()
+    ) {
         FullScreenHeader(dismissStyle = HeaderDismissStyle.Back(onBack))
 
         Column(
@@ -167,10 +171,21 @@ internal fun LicenceCategoriesScreenPreview() {
                             )
                         ),
                         LicenceCategoryGroupUiModel(
+                            "Motorcycles",
+                            listOf(LicenceCategoryUiModel("A", R.drawable.ic_licence_cat_a, status = "Expired"))
+                        ),
+                        LicenceCategoryGroupUiModel(
                             "Cars",
                             listOf(
                                 LicenceCategoryUiModel("B", R.drawable.ic_licence_cat_b),
                                 LicenceCategoryUiModel("BE", R.drawable.ic_licence_cat_be)
+                            )
+                        ),
+                        LicenceCategoryGroupUiModel(
+                            "Medium-sized vehicles",
+                            listOf(
+                                LicenceCategoryUiModel("C1", R.drawable.ic_licence_cat_c1, status = "Expired"),
+                                LicenceCategoryUiModel("C1E", R.drawable.ic_licence_cat_c1e, status = "Expired")
                             )
                         ),
                         LicenceCategoryGroupUiModel(
