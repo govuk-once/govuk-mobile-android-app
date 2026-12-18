@@ -14,7 +14,10 @@ internal data class PersonalDetails(
 )
 
 internal fun CoreBioResponse.toDomainModel(): PersonalDetails = PersonalDetails(
-    name = listOfNotNull(data.firstName, data.middleName, data.lastName).joinToString(" ").takeIf(String::isNotBlank),
+    name = listOfNotNull(data.firstName, data.middleName, data.lastName)
+        .filter(String::isNotBlank)
+        .joinToString(" ")
+        .takeIf(String::isNotBlank),
     dateOfBirth = data.dob.takeIf(String::isNotBlank)
 )
 

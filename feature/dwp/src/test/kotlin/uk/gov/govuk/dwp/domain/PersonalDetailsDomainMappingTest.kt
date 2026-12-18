@@ -13,4 +13,12 @@ class PersonalDetailsDomainMappingTest {
             CoreBioResponse(data = BioData("1978-01-05", "Jane", "Doe", "Ann")).toDomainModel()
         )
     }
+
+    @Test
+    fun `omits blank middle name when building full name`() {
+        assertEquals(
+            PersonalDetails(name = "Sarah Philips", dateOfBirth = "1978-01-05"),
+            CoreBioResponse(data = BioData("1978-01-05", "Sarah", "Philips", "")).toDomainModel()
+        )
+    }
 }
