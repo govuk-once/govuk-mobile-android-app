@@ -56,14 +56,18 @@ import uk.gov.govuk.design.ui.component.Title3BoldLabel
 import uk.gov.govuk.design.ui.component.Title3RegularLabel
 import uk.gov.govuk.design.ui.model.ButtonColours
 import uk.gov.govuk.design.ui.theme.GovUkTheme
+import uk.gov.govuk.dwp.AwardDetailsUiState
+import uk.gov.govuk.dwp.BenefitTypesUiState
+import uk.gov.govuk.dwp.BenefitsViewModel
 import uk.gov.govuk.dwp.PersonalDetailsUiState
 import uk.gov.govuk.dwp.PersonalDetailsViewModel
 import uk.gov.govuk.dwp.R
+import uk.gov.govuk.dwp.data.remote.model.AwardBenefit
+import uk.gov.govuk.dwp.data.remote.model.AwardData
+import uk.gov.govuk.dwp.data.remote.model.AwardDetailsResponse
+import uk.gov.govuk.dwp.data.remote.model.BenefitTypeResponse
+import uk.gov.govuk.dwp.data.remote.model.Payment
 import uk.gov.govuk.dwp.ui.component.UniversalCreditCard
-import uk.gov.govuk.dwp.util.benefitFrequencyContentItem
-import uk.gov.govuk.dwp.util.convert
-import uk.gov.govuk.dwp.util.getBenefitLink
-import uk.gov.govuk.dwp.util.latestUpcomingPayments
 import uk.gov.govuk.dwp.util.toDistanceInWordsFormat
 
 @Composable
@@ -73,22 +77,36 @@ internal fun CurrentPaymentsRoute(
     launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val viewModel: PersonalDetailsViewModel = hiltViewModel()
-    val personalDetailsState by viewModel.uiState.collectAsStateWithLifecycle()
+    val personalDetailsViewModel: PersonalDetailsViewModel = hiltViewModel()
+    val personalDetailsState by personalDetailsViewModel.uiState.collectAsStateWithLifecycle()
     val personalDetailsName = (personalDetailsState as? PersonalDetailsUiState.Success)?.details?.name
-    val benefitUrl = getBenefitLink("UC")
 
-    CurrentPaymentsScreen(
-        onPaymentHistoryClick = onPaymentHistoryClick,
-        personalDetailsName = personalDetailsName,
-        onPersonalDetailsClick = onPersonalDetailsClick,
-        onUrlClick = benefitUrl?.let { url -> { launchBrowser(url) } },
-        modifier = modifier
-    )
+    val benefitsViewModel: BenefitsViewModel = hiltViewModel()
+    val benefitTypesState by benefitsViewModel.benefitTypesState.collectAsStateWithLifecycle()
+    val awardDetailsState by benefitsViewModel.awardDetailsState.collectAsStateWithLifecycle()
+
+    val awardDetails = (awardDetailsState as? AwardDetailsUiState.Loaded)?.awardDetails
+    val benefitTypes = (benefitTypesState as? BenefitTypesUiState.Loaded)?.benefitTypes
+
+    if (awardDetails != null && benefitTypes != null) {
+        val benefitType = benefitTypes.find { it.code.equals("UC", ignoreCase = true) }
+
+        CurrentPaymentsScreen(
+            awardDetails = awardDetails,
+            benefitTypes = benefitTypes,
+            onPaymentHistoryClick = onPaymentHistoryClick,
+            personalDetailsName = personalDetailsName,
+            onPersonalDetailsClick = onPersonalDetailsClick,
+            onUrlClick = benefitType?.url?.let { url -> { launchBrowser(url) } },
+            modifier = modifier
+        )
+    }
 }
 
 @Composable
 internal fun CurrentPaymentsScreen(
+    awardDetails: AwardDetailsResponse,
+    benefitTypes: List<BenefitTypeResponse>,
     onPaymentHistoryClick: (String) -> Unit,
     personalDetailsName: String?,
     onPersonalDetailsClick: () -> Unit,
@@ -118,21 +136,22 @@ internal fun CurrentPaymentsScreen(
                     )
                 }
 
-                val latestUpcomingPayments = latestUpcomingPayments().data.upcoming
-                val benefitFrequency = benefitFrequencyContentItem()
-
-                for (payment in latestUpcomingPayments.data) {
+                for (payment in awardDetails.data.upcoming.data) {
                     item {
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            val benefitName = payment.amountsPerBenefitCode.first().benefitName
-                            val frequency = benefitFrequency[benefitName] ?: ""
+                        val benefitCode = payment.amountsPerBenefitCode.first().benefitShortName
+                        val benefitType = benefitTypes.find {
+                            it.code.equals(benefitCode, ignoreCase = true)
+                        }
+                        val benefitName = benefitType?.name.orEmpty()
+                        val benefitFrequency = benefitType?.frequency.orEmpty()
 
+                        Row(modifier = Modifier.fillMaxWidth()) {
                             PaymentCard(
                                 benefitName = benefitName,
-                                frequency = frequency,
-                                amount = payment.amount,
+                                benefitFrequency = benefitFrequency,
+                                amount = payment.amount.toString(),
                                 dueDate = LocalDate.parse(payment.dueDate), // Format: YYYY-MM-DD
-                                benefitCode = payment.amountsPerBenefitCode.first().benefitShortName,
+                                benefitCode = benefitCode,
                                 onPaymentHistoryClick = onPaymentHistoryClick
                             )
                         }
@@ -203,8 +222,8 @@ internal fun BenefitsToggleSwitch(
 @Composable
 internal fun PaymentCard(
     benefitName: String,
-    frequency: String,
-    amount: Double,
+    benefitFrequency: String,
+    amount: String,
     dueDate: LocalDate,
     benefitCode: String,
     onPaymentHistoryClick: (String) -> Unit,
@@ -217,7 +236,7 @@ internal fun PaymentCard(
         )
     ) {
         PaymentHeader(text = benefitName)
-        PaymentFrequency(text = frequency)
+        PaymentFrequency(text = benefitFrequency)
         PaymentAmount(amount = amount)
         PaymentDate(dueDate = dueDate)
         PaymentHistory(onClick = { onPaymentHistoryClick(benefitCode) })
@@ -345,11 +364,11 @@ private fun PaymentFrequency(
 
 @Composable
 private fun PaymentAmount(
-    amount: Double,
+    amount: String,
     modifier: Modifier = Modifier
 ) {
     Title3BoldLabel(
-        text = "£${amount.convert()}",
+        text = "£$amount",
         color = GovUkTheme.colourScheme.textAndIcons.primary,
         modifier = modifier.padding(start = GovUkTheme.spacing.medium, end = GovUkTheme.spacing.medium, top = GovUkTheme.spacing.large)
     )
@@ -406,11 +425,35 @@ private fun PaymentHistory(
     }
 }
 
+private fun awardDetailsResponse(): AwardDetailsResponse = AwardDetailsResponse(
+    status = "",
+    statusCode = "",
+    data = AwardData(
+        lastIssued = Payment(
+            status = "",
+            statusCode = "",
+            data = emptyList()
+        ),
+        upcoming = Payment(
+            status = "",
+            statusCode = "",
+            data = emptyList()
+        ),
+        awardDetail = AwardBenefit(
+            status = "",
+            statusCode = "",
+            data = emptyList()
+        )
+    )
+)
+
 @PreviewLightDark
 @Composable
 internal fun CurrentPaymentsScreenPreview() {
     GovUkTheme {
         CurrentPaymentsScreen(
+            awardDetails = awardDetailsResponse(),
+            benefitTypes = emptyList(),
             onPaymentHistoryClick = {},
             personalDetailsName = null,
             onPersonalDetailsClick = {},

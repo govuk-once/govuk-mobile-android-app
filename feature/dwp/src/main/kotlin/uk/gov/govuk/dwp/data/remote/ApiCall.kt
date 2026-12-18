@@ -28,6 +28,7 @@ private suspend fun <T> safeBenefitsApiCall(
             ?: BenefitsResult.Error()
 
         response.code() == 404 -> BenefitsResult.NotFound()
+
         else -> BenefitsResult.Error()
     }
 } catch (e: CancellationException) {

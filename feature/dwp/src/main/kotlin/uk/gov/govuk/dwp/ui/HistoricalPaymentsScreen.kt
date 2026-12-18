@@ -40,22 +40,22 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uk.gov.govuk.design.ui.component.BodyBoldLabel
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
 import uk.gov.govuk.design.ui.component.FullScreenHeader
 import uk.gov.govuk.design.ui.component.ListDivider
 import uk.gov.govuk.design.ui.model.HeaderDismissStyle
 import uk.gov.govuk.design.ui.theme.GovUkTheme
+import uk.gov.govuk.dwp.BenefitTypesUiState
+import uk.gov.govuk.dwp.BenefitsViewModel
+import uk.gov.govuk.dwp.PaymentsQueryUiState
 import uk.gov.govuk.dwp.R
 import uk.gov.govuk.dwp.data.remote.model.PaymentsQueryData
 import uk.gov.govuk.dwp.ui.component.BenefitLinkCard
-import uk.gov.govuk.dwp.util.benefitFrequencyContentItem
 import uk.gov.govuk.dwp.util.convert
-import uk.gov.govuk.dwp.util.getBenefitLink
-import uk.gov.govuk.dwp.util.historicalPayments
-import uk.gov.govuk.dwp.util.latestUpcomingPayments
 import uk.gov.govuk.dwp.util.paginatePaymentHistory
-import uk.gov.govuk.dwp.util.resolveBenefitName
 
 @Composable
 internal fun HistoricalPaymentsRoute(
@@ -64,29 +64,34 @@ internal fun HistoricalPaymentsRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val paymentHistory = remember { historicalPayments().data }
-    val benefitName = remember(benefitCode, paymentHistory) {
-        resolveBenefitName(benefitCode, latestUpcomingPayments().data.upcoming.data, paymentHistory)
-    }
-    val frequency = remember(benefitName) { benefitFrequencyContentItem()[benefitName].orEmpty() }
-    val benefitUrl = getBenefitLink(benefitCode)
+    val viewModel: BenefitsViewModel = hiltViewModel()
+    val benefitTypesState by viewModel.benefitTypesState.collectAsStateWithLifecycle()
+    val paymentsQueryState by viewModel.paymentsQueryState.collectAsStateWithLifecycle()
 
-    HistoricalPaymentsScreen(
-        benefitCode = benefitCode,
-        benefitName = benefitName,
-        frequency = frequency,
-        onUrlClick = benefitUrl?.let { url -> { launchBrowser(url) } },
-        onBack = onBack,
-        paymentHistory = paymentHistory,
-        modifier = modifier
-    )
+    val paymentHistory = (paymentsQueryState as? PaymentsQueryUiState.Loaded)
+        ?.paymentsQuery?.data.orEmpty()
+    val benefitTypes = (benefitTypesState as? BenefitTypesUiState.Loaded)?.benefitTypes
+
+    if (benefitTypes != null) {
+        val benefitType = benefitTypes.find { it.code.equals(benefitCode, ignoreCase = true) }
+
+        HistoricalPaymentsScreen(
+            benefitCode = benefitCode,
+            benefitName = benefitType?.name.orEmpty(),
+            benefitFrequency = benefitType?.frequency.orEmpty(),
+            onUrlClick = benefitType?.url?.let { url -> { launchBrowser(url) } },
+            onBack = onBack,
+            paymentHistory = paymentHistory,
+            modifier = modifier
+        )
+    }
 }
 
 @Composable
 internal fun HistoricalPaymentsScreen(
     benefitCode: String,
     benefitName: String,
-    frequency: String,
+    benefitFrequency: String,
     onUrlClick: (() -> Unit)?,
     onBack: () -> Unit,
     paymentHistory: List<PaymentsQueryData>,
@@ -130,8 +135,8 @@ internal fun HistoricalPaymentsScreen(
             )
         ) {
             BodyRegularLabel(text = stringResource(R.string.dwp_history_payment_type, benefitLabel))
-            if (frequency.isNotBlank()) {
-                BodyRegularLabel(text = frequency)
+            if (benefitFrequency.isNotBlank()) {
+                BodyRegularLabel(text = benefitFrequency)
             }
         }
 
@@ -153,7 +158,7 @@ internal fun HistoricalPaymentsScreen(
                 items(currentPayments) { payment ->
                     PaymentHistoryRow {
                         payment.translatedDueDate?.let { BodyRegularLabel(it, modifier = Modifier.weight(1f)) }
-                        BodyRegularLabel("£${payment.awardAmount.toDouble().convert()}", textAlign = TextAlign.End)
+                        BodyRegularLabel("£${payment.amount.toDouble().convert()}", textAlign = TextAlign.End)
                     }
                 }
                 if (pageCount > 1) {
@@ -287,7 +292,7 @@ internal fun HistoricalPaymentsScreenPreview() {
         HistoricalPaymentsScreen(
             benefitCode = "PIP",
             benefitName = "Personal Independence Payment",
-            frequency = "Usually every 4 weeks",
+            benefitFrequency = "Usually every 4 weeks",
             onUrlClick = {},
             onBack = {},
             paymentHistory = emptyList()
