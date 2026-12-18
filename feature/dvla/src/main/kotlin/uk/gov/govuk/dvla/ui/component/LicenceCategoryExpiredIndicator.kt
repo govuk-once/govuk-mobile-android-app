@@ -20,22 +20,23 @@ internal fun LicenceCategoryExpiredIndicator(
     text: String,
     style: ExpiredIndicatorStyle,
     modifier: Modifier = Modifier,
-    color: Color = GovUkTheme.colourScheme.textAndIcons.primary
+    contentColour: Color = GovUkTheme.colourScheme.textAndIcons.primary,
+    dotColour: Color = GovUkTheme.colourScheme.surfaces.statusIndicatorExpired
 ) {
     Row(modifier = modifier) {
         Box(
             modifier = Modifier
                 .alignBy { it.measuredHeight }
                 .size(12.dp)
-                .background(GovUkTheme.colourScheme.surfaces.statusIndicatorExpired, CircleShape)
+                .background(dotColour, CircleShape)
         )
         Spacer(Modifier.width(6.dp))
 
         val labelModifier = Modifier.alignByBaseline()
         when (style) {
-            ExpiredIndicatorStyle.DETAIL -> BodyBoldLabel(text = text, color = color, modifier = labelModifier)
+            ExpiredIndicatorStyle.DETAIL -> BodyBoldLabel(text = text, color = contentColour, modifier = labelModifier)
             ExpiredIndicatorStyle.CATEGORIES_LIST ->
-                CalloutRegularLabel(text = text, color = color, modifier = labelModifier)
+                CalloutRegularLabel(text = text, color = contentColour, modifier = labelModifier)
         }
     }
 }

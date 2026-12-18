@@ -109,11 +109,12 @@ internal fun CategoryListItem(
 
             // expired indicator
             category.status?.let {
-                Spacer(Modifier.height(GovUkTheme.spacing.medium))
+                Spacer(Modifier.height(12.dp))
                 LicenceCategoryExpiredIndicator(
                     text = it,
                     style = ExpiredIndicatorStyle.CATEGORIES_LIST,
-                    color = colours.content
+                    contentColour = colours.content,
+                    dotColour = colours.statusIndicator
                 )
             }
         }
@@ -132,13 +133,15 @@ private fun resolveCategoryListItemColours(
     CategoryListItemColours(
         background = GovUkTheme.colourScheme.surfaces.focused,
         content = focusedContent,
-        infoIcon = focusedContent
+        infoIcon = focusedContent,
+        statusIndicator = focusedContent
     )
 } else {
     CategoryListItemColours(
         background = Color.Transparent,
         content = GovUkTheme.colourScheme.textAndIcons.primary,
-        infoIcon = GovUkTheme.colourScheme.textAndIcons.link
+        infoIcon = GovUkTheme.colourScheme.textAndIcons.link,
+        statusIndicator = GovUkTheme.colourScheme.surfaces.statusIndicatorExpired
     )
 }
 
