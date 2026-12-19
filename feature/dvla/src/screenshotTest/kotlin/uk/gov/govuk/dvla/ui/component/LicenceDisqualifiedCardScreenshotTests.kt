@@ -53,4 +53,11 @@ internal class LicenceDisqualifiedCardScreenshotTests {
     fun LicenceDisqualifiedForLifeCardScreenshots() {
         LicenceDisqualifiedForLifeCardPreview()
     }
+
+    @PreviewTest
+    @PreviewLightDark
+    @Composable
+    fun LicenceDisqualifiedPendingSentenceCardScreenshots() {
+        LicenceDisqualifiedPendingSentenceCardPreview()
+    }
 }

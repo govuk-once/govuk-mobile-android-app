@@ -48,6 +48,9 @@ class LicenceSummaryMapperTest {
         every {
             stringProvider.getString(R.string.licence_disqualified_for_life_description, *anyVararg())
         } returns "For life description"
+        every {
+            stringProvider.getString(R.string.licence_disqualified_pending_sentence_description, *anyVararg())
+        } returns "Pending sentence description"
     }
 
     private fun makeLicenceDetails(
@@ -451,7 +454,7 @@ class LicenceSummaryMapperTest {
 
     @Test
     fun `Given an unsupported status qualifier, then result is NotAvailable`() {
-        val result = disqualifiedLicence(statusQualifier = StatusQualifier.PENDING_SENTENCE)
+        val result = disqualifiedLicence(statusQualifier = StatusQualifier.SHORT_PERIOD_DISQUALIFICATION)
 
         assertTrue(result is LicenceSummaryUiState.NotAvailable)
     }
@@ -461,6 +464,17 @@ class LicenceSummaryMapperTest {
         val result = disqualifiedLicence(statusQualifier = StatusQualifier.FOR_LIFE) as LicenceSummaryUiState.Disqualified
 
         assertEquals("For life description", result.description.displayText.text)
+        assertNull(result.description.altText)
+        assertEquals(dvlaUrls.disqualifications, result.url.originalUrl)
+    }
+
+    @Test
+    fun `Given disqualified pending sentence, then result is Disqualified with the disqualifications url`() {
+        val result = disqualifiedLicence(
+            statusQualifier = StatusQualifier.PENDING_SENTENCE
+        ) as LicenceSummaryUiState.Disqualified
+
+        assertEquals("Pending sentence description", result.description.displayText.text)
         assertNull(result.description.altText)
         assertEquals(dvlaUrls.disqualifications, result.url.originalUrl)
     }

@@ -132,3 +132,16 @@ internal fun LicenceDisqualifiedForLifeCardPreview() {
         )
     }
 }
+
+@PreviewLightDark
+@Composable
+internal fun LicenceDisqualifiedPendingSentenceCardPreview() {
+    GovUkTheme {
+        LicenceDisqualifiedCard(
+            description = AccessibleAnnotatedString(
+                stringResource(R.string.licence_disqualified_pending_sentence_description)
+            ),
+            onClick = {}
+        )
+    }
+}

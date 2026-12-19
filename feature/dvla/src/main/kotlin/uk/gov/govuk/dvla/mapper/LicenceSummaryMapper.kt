@@ -109,6 +109,8 @@ internal class LicenceSummaryMapper @Inject constructor(
 
         StatusQualifier.FOR_LIFE -> getDisqualifiedForLife(dvlaUrls)
 
+        StatusQualifier.PENDING_SENTENCE -> getDisqualifiedPendingSentence(dvlaUrls)
+
         null -> getDisqualifiedNoQualifier(details.disqualifiedUntil, dvlaUrls)
 
         else -> LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
@@ -200,6 +202,16 @@ internal class LicenceSummaryMapper @Inject constructor(
     ) = LicenceSummaryUiState.Disqualified(
         description = AccessibleAnnotatedString(
             stringProvider.getString(R.string.licence_disqualified_for_life_description)
+        ),
+        url = disqualificationsUrl(dvlaUrls)
+    )
+
+    // statusQualifier 'Pending sentence' (GOVUKAPP-4538)
+    private fun getDisqualifiedPendingSentence(
+        dvlaUrls: DvlaUrls?
+    ) = LicenceSummaryUiState.Disqualified(
+        description = AccessibleAnnotatedString(
+            stringProvider.getString(R.string.licence_disqualified_pending_sentence_description)
         ),
         url = disqualificationsUrl(dvlaUrls)
     )
