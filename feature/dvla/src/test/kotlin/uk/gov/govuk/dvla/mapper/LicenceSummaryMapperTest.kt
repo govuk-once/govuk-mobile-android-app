@@ -45,6 +45,9 @@ class LicenceSummaryMapperTest {
         every {
             stringProvider.getString(R.string.licence_disqualified_uetp_no_date_description, *anyVararg())
         } returns "UETP no date description"
+        every {
+            stringProvider.getString(R.string.licence_disqualified_for_life_description, *anyVararg())
+        } returns "For life description"
     }
 
     private fun makeLicenceDetails(
@@ -448,8 +451,17 @@ class LicenceSummaryMapperTest {
 
     @Test
     fun `Given an unsupported status qualifier, then result is NotAvailable`() {
-        val result = disqualifiedLicence(statusQualifier = StatusQualifier.FOR_LIFE)
+        val result = disqualifiedLicence(statusQualifier = StatusQualifier.PENDING_SENTENCE)
 
         assertTrue(result is LicenceSummaryUiState.NotAvailable)
+    }
+
+    @Test
+    fun `Given disqualified for life, then result is Disqualified with the disqualifications url`() {
+        val result = disqualifiedLicence(statusQualifier = StatusQualifier.FOR_LIFE) as LicenceSummaryUiState.Disqualified
+
+        assertEquals("For life description", result.description.displayText.text)
+        assertNull(result.description.altText)
+        assertEquals(dvlaUrls.disqualifications, result.url.originalUrl)
     }
 }

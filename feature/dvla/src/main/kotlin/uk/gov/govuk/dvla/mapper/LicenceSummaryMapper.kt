@@ -107,6 +107,8 @@ internal class LicenceSummaryMapper @Inject constructor(
         StatusQualifier.UNTIL_EXTENDED_TEST_PASSED ->
             getDisqualifiedUntilExtendedTestPassed(details.disqualifiedUntil, dvlaUrls)
 
+        StatusQualifier.FOR_LIFE -> getDisqualifiedForLife(dvlaUrls)
+
         null -> getDisqualifiedNoQualifier(details.disqualifiedUntil, dvlaUrls)
 
         else -> LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
@@ -191,6 +193,16 @@ internal class LicenceSummaryMapper @Inject constructor(
             getDisqualifiedUntilDate(url, R.string.licence_disqualified_uetp_with_date_description, banEndDate)
         }
     }
+
+    // statusQualifier 'For life' (GOVUKAPP-4530)
+    private fun getDisqualifiedForLife(
+        dvlaUrls: DvlaUrls?
+    ) = LicenceSummaryUiState.Disqualified(
+        description = AccessibleAnnotatedString(
+            stringProvider.getString(R.string.licence_disqualified_for_life_description)
+        ),
+        url = disqualificationsUrl(dvlaUrls)
+    )
 
     internal fun notAvailableUrl(
         dvlaUrls: DvlaUrls?
