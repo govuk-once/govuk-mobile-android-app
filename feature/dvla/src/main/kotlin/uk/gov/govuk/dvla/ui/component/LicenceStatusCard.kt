@@ -29,8 +29,7 @@ internal fun LicenceStatusCard(
     titleBackground: Color = GovUkTheme.colourScheme.surfaces.cardDefault,
     titleTextColor: Color = GovUkTheme.colourScheme.textAndIcons.primary,
     titleDrawDivider: Boolean = true,
-    linkText: String? = null,
-    onLinkClick: (text: String) -> Unit = {}
+    footer: LicenceStatusCardFooter? = null
 ) = LicenceStatusCard(
     title = title,
     description = AccessibleAnnotatedString(description),
@@ -38,8 +37,7 @@ internal fun LicenceStatusCard(
     titleBackground = titleBackground,
     titleTextColor = titleTextColor,
     titleDrawDivider = titleDrawDivider,
-    linkText = linkText,
-    onLinkClick = onLinkClick
+    footer = footer
 )
 
 @Composable
@@ -50,8 +48,7 @@ internal fun LicenceStatusCard(
     titleBackground: Color = GovUkTheme.colourScheme.surfaces.cardDefault,
     titleTextColor: Color = GovUkTheme.colourScheme.textAndIcons.primary,
     titleDrawDivider: Boolean = true,
-    linkText: String? = null,
-    onLinkClick: (text: String) -> Unit = {}
+    footer: LicenceStatusCardFooter? = null
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -77,7 +74,7 @@ internal fun LicenceStatusCard(
             )
         }
 
-        CardListItem(isFirst = false, isLast = linkText == null) {
+        CardListItem(isFirst = false, isLast = false) {
             BodyRegularLabel(
                 text = description.displayText,
                 modifier = Modifier
@@ -89,15 +86,32 @@ internal fun LicenceStatusCard(
             )
         }
 
-        linkText?.let { text ->
-            ExternalLinkListItem(
-                title = text,
-                onClick = { onLinkClick(text) },
+        when (footer) {
+            is LicenceStatusCardFooter.Link -> ExternalLinkListItem(
+                title = footer.text,
+                onClick = { footer.onClick(footer.text) },
                 isFirst = false,
                 isLast = true
             )
+            is LicenceStatusCardFooter.Text -> CardListItem(isFirst = false, isLast = true) {
+                BodyRegularLabel(
+                    text = footer.text,
+                    modifier = Modifier.padding(GovUkTheme.spacing.medium)
+                )
+            }
+            null -> Unit
         }
     }
+}
+
+internal sealed interface LicenceStatusCardFooter {
+    data class Link(
+        val text: String,
+        val onClick: (text: String) -> Unit
+    ) : LicenceStatusCardFooter
+    data class Text(
+        val text: String
+    ) : LicenceStatusCardFooter
 }
 
 @PreviewLightDark
@@ -107,7 +121,7 @@ private fun LicenceStatusCardPreview() {
         LicenceStatusCard(
             title = "No licence",
             description = "You do not hold a driving licence issued in England, Scotland or Wales",
-            linkText = "Visit GOV.UK"
+            footer = LicenceStatusCardFooter.Link(text = "Visit GOV.UK", onClick = {})
         )
     }
 }
@@ -119,6 +133,18 @@ private fun LicenceStatusCardWithoutLinkPreview() {
         LicenceStatusCard(
             title = "No licence",
             description = "You do not hold a driving licence issued in England, Scotland or Wales"
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun LicenceStatusCardWithTextFooterPreview() {
+    GovUkTheme {
+        LicenceStatusCard(
+            title = "Disqualified",
+            description = "You cannot drive until your ban ends.",
+            footer = LicenceStatusCardFooter.Text("55 days remaining")
         )
     }
 }

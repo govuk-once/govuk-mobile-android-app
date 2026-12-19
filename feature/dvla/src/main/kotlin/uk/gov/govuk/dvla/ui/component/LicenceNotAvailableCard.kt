@@ -15,8 +15,7 @@ internal fun LicenceNotAvailableCard(
     LicenceStatusCard(
         title = stringResource(R.string.licence_not_available_title),
         description = stringResource(R.string.licence_not_available_description),
-        linkText = stringResource(R.string.licence_not_available_link_text),
-        onLinkClick = onClick,
+        footer = LicenceStatusCardFooter.Link(stringResource(R.string.licence_not_available_link_text), onClick),
         modifier = modifier
     )
 }

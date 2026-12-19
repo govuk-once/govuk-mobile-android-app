@@ -18,11 +18,10 @@ internal fun LicenceDisqualifiedCard(
     LicenceStatusCard(
         title = stringResource(R.string.licence_disqualified_title),
         description = description,
-        linkText = stringResource(R.string.licence_disqualified_link_text),
         titleBackground = GovUkTheme.colourScheme.textAndIcons.primary,
         titleTextColor = GovUkTheme.colourScheme.surfaces.cardDefault,
         titleDrawDivider = false,
-        onLinkClick = onClick,
+        footer = LicenceStatusCardFooter.Link(stringResource(R.string.licence_disqualified_link_text), onClick),
         modifier = modifier
     )
 }

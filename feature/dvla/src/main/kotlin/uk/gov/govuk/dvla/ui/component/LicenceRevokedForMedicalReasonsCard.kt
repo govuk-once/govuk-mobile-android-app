@@ -15,11 +15,10 @@ internal fun LicenceRevokedForMedicalReasonsCard(
     LicenceStatusCard(
         title = stringResource(R.string.licence_revoked_medical_title),
         description = stringResource(R.string.licence_revoked_medical_description),
-        linkText = stringResource(R.string.licence_revoked_medical_link_text),
         titleBackground = GovUkTheme.colourScheme.textAndIcons.primary,
         titleTextColor = GovUkTheme.colourScheme.surfaces.cardDefault,
         titleDrawDivider = false,
-        onLinkClick = onClick,
+        footer = LicenceStatusCardFooter.Link(stringResource(R.string.licence_revoked_medical_link_text), onClick),
         modifier = modifier
     )
 }
