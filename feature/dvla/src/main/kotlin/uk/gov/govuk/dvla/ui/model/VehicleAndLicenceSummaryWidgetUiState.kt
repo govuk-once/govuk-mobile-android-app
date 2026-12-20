@@ -45,6 +45,10 @@ internal sealed interface LicenceSummaryUiState {
         val description: AccessibleAnnotatedString,
         val url: UrlModel
     ) : LicenceSummaryUiState
+    data class ShortTermDisqualified(
+        val description: AccessibleAnnotatedString,
+        val daysRemaining: String
+    ) : LicenceSummaryUiState
     data class Error(
         val fallbackUrl: UrlModel
     ) : LicenceSummaryUiState

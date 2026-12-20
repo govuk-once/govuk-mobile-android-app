@@ -111,13 +111,16 @@ internal class LicenceSummaryMapper @Inject constructor(
 
         StatusQualifier.PENDING_SENTENCE -> getDisqualifiedPendingSentence(dvlaUrls)
 
+        StatusQualifier.SHORT_PERIOD_DISQUALIFICATION ->
+            getShortTermDisqualified(details.disqualifiedUntil, dvlaUrls)
+
         null -> getDisqualifiedNoQualifier(details.disqualifiedUntil, dvlaUrls)
 
         else -> LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
     }
 
     // statusQualifier null (GOVUKAPP-4518)
-    // disqualifiedUntil: no date or today/future -> Disqualified, date in the past -> NotAvailable
+// disqualifiedUntil: no date or today/future -> Disqualified, date in the past -> NotAvailable
     private fun getDisqualifiedNoQualifier(
         banEndDate: LocalDate?,
         dvlaUrls: DvlaUrls?
@@ -125,76 +128,43 @@ internal class LicenceSummaryMapper @Inject constructor(
         if (banEndDate.isInThePast()) {
             return LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
         }
-        val url = disqualificationsUrl(dvlaUrls)
-        return if (banEndDate == null) {
-            LicenceSummaryUiState.Disqualified(
-                description = AccessibleAnnotatedString(
-                    stringProvider.getString(R.string.licence_disqualified_no_qualifier_description)
-                ),
-                url = url
-            )
-        } else {
-            getDisqualifiedUntilDate(url, R.string.licence_disqualified_no_qualifier_description, banEndDate)
-        }
+        return LicenceSummaryUiState.Disqualified(
+            description = if (banEndDate == null) {
+                AccessibleAnnotatedString(stringProvider.getString(R.string.licence_disqualified_no_qualifier_description))
+            } else {
+                getUntilDateDescription(R.string.licence_disqualified_no_qualifier_description, banEndDate)
+            },
+            url = disqualificationsUrl(dvlaUrls)
+        )
     }
 
-    // statusQualifier UTP (until test passed)
-    // no date or date in past (GOVUKAPP-4522), date not in the past (GOVUKAPP-4519)
+    // statusQualifier 'Until test passed'
+// no date or date in past (GOVUKAPP-4522), date not in the past (GOVUKAPP-4519)
     private fun getDisqualifiedUntilTestPassed(
         banEndDate: LocalDate?,
         dvlaUrls: DvlaUrls?
-    ): LicenceSummaryUiState.Disqualified {
-        val url = disqualifiedUntilTestPassedUrl(dvlaUrls)
-        return if (banEndDate == null || banEndDate.isInThePast()) {
-            LicenceSummaryUiState.Disqualified(
-                description = AccessibleAnnotatedString(
-                    stringProvider.getString(R.string.licence_disqualified_utp_description)
-                ),
-                url = url
-            )
+    ) = LicenceSummaryUiState.Disqualified(
+        description = if (banEndDate == null || banEndDate.isInThePast()) {
+            AccessibleAnnotatedString(stringProvider.getString(R.string.licence_disqualified_utp_description))
         } else {
-            getDisqualifiedUntilDate(url, R.string.licence_disqualified_utp_with_date_description, banEndDate)
-        }
-    }
-
-    // The only place that adds the "Until <date>" line and its "Disqualified until <date>" alt text
-    private fun getDisqualifiedUntilDate(
-        url: UrlModel,
-        bodyResId: Int,
-        banEndDate: LocalDate
-    ): LicenceSummaryUiState.Disqualified {
-        val date = banEndDate.toSummaryDisplayFormat()
-        val body = stringProvider.getString(bodyResId)
-        return LicenceSummaryUiState.Disqualified(
-            description = AccessibleAnnotatedString(
-                displayText = stringProvider
-                    .getString(R.string.licence_disqualified_until_date_description, date, body)
-                    .boldifySubstring(date),
-                altText = stringProvider
-                    .getString(R.string.licence_disqualified_until_date_alt_text, date, body)
-            ),
-            url = url
-        )
-    }
+            getUntilDateDescription(R.string.licence_disqualified_utp_with_date_description, banEndDate)
+        },
+        url = disqualifiedUntilTestPassedUrl(dvlaUrls)
+    )
 
     // statusQualifier 'Until extended test passed'
     // no date or date in past (GOVUKAPP-4526), date not in the past (GOVUKAPP-4523)
     private fun getDisqualifiedUntilExtendedTestPassed(
         banEndDate: LocalDate?,
         dvlaUrls: DvlaUrls?
-    ): LicenceSummaryUiState.Disqualified {
-        val url = disqualifiedUntilTestPassedUrl(dvlaUrls)
-        return if (banEndDate == null || banEndDate.isInThePast()) {
-            LicenceSummaryUiState.Disqualified(
-                description = AccessibleAnnotatedString(
-                    stringProvider.getString(R.string.licence_disqualified_uetp_no_date_description)
-                ),
-                url = url
-            )
+    ) = LicenceSummaryUiState.Disqualified(
+        description = if (banEndDate == null || banEndDate.isInThePast()) {
+            AccessibleAnnotatedString(stringProvider.getString(R.string.licence_disqualified_uetp_no_date_description))
         } else {
-            getDisqualifiedUntilDate(url, R.string.licence_disqualified_uetp_with_date_description, banEndDate)
-        }
-    }
+            getUntilDateDescription(R.string.licence_disqualified_uetp_with_date_description, banEndDate)
+        },
+        url = disqualifiedUntilTestPassedUrl(dvlaUrls)
+    )
 
     // statusQualifier 'For life' (GOVUKAPP-4530)
     private fun getDisqualifiedForLife(
@@ -215,6 +185,40 @@ internal class LicenceSummaryMapper @Inject constructor(
         ),
         url = disqualificationsUrl(dvlaUrls)
     )
+
+    // statusQualifier 'Short period disqualification' (GOVUKAPP-4527)
+    // date in the future or today -> countdown, no date or date in the past -> NotAvailable
+    private fun getShortTermDisqualified(
+        banEndDate: LocalDate?,
+        dvlaUrls: DvlaUrls?
+    ): LicenceSummaryUiState {
+        if (banEndDate == null || banEndDate.isInThePast()) {
+            return LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
+        }
+        return LicenceSummaryUiState.ShortTermDisqualified(
+            description = getUntilDateDescription(R.string.licence_disqualified_short_term_description, banEndDate),
+            daysRemaining = stringProvider.resolveDaysUntil(
+                banEndDate,
+                R.string.licence_disqualified_short_term_ends_today,
+                R.plurals.licence_disqualified_short_term_days_remaining
+            )
+        )
+    }
+
+    private fun getUntilDateDescription(
+        bodyResId: Int,
+        banEndDate: LocalDate
+    ): AccessibleAnnotatedString {
+        val date = banEndDate.toSummaryDisplayFormat()
+        val body = stringProvider.getString(bodyResId)
+        return AccessibleAnnotatedString(
+            displayText = stringProvider
+                .getString(R.string.licence_disqualified_until_date_description, date, body)
+                .boldifySubstring(date),
+            altText = stringProvider
+                .getString(R.string.licence_disqualified_until_date_alt_text, date, body)
+        )
+    }
 
     internal fun notAvailableUrl(
         dvlaUrls: DvlaUrls?
