@@ -105,3 +105,42 @@ internal fun LicenceDisqualifiedNoQualifierCardWithDatePreview() {
         )
     }
 }
+
+@PreviewLightDark
+@Composable
+internal fun LicenceDisqualifiedUntilExtendedTestCardPreview() {
+    GovUkTheme {
+        LicenceDisqualifiedCard(
+            description = AccessibleAnnotatedString(
+                stringResource(R.string.licence_disqualified_uetp_no_date_description)
+            ),
+            onClick = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+internal fun LicenceDisqualifiedForLifeCardPreview() {
+    GovUkTheme {
+        LicenceDisqualifiedCard(
+            description = AccessibleAnnotatedString(
+                stringResource(R.string.licence_disqualified_for_life_description)
+            ),
+            onClick = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+internal fun LicenceDisqualifiedPendingSentenceCardPreview() {
+    GovUkTheme {
+        LicenceDisqualifiedCard(
+            description = AccessibleAnnotatedString(
+                stringResource(R.string.licence_disqualified_pending_sentence_description)
+            ),
+            onClick = {}
+        )
+    }
+}
