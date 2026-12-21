@@ -51,6 +51,15 @@ class LicenceSummaryMapperTest {
         every {
             stringProvider.getString(R.string.licence_disqualified_pending_sentence_description, *anyVararg())
         } returns "Pending sentence description"
+        every {
+            stringProvider.getString(R.string.licence_disqualified_short_term_description, *anyVararg())
+        } returns "Short term body"
+        every {
+            stringProvider.getQuantityString(R.plurals.licence_disqualified_short_term_days_remaining, any(), *anyVararg())
+        } answers {
+            val days = secondArg<Int>()
+            if (days == 1) "1 day remaining" else "$days days remaining"
+        }
     }
 
     private fun makeLicenceDetails(
@@ -454,7 +463,7 @@ class LicenceSummaryMapperTest {
 
     @Test
     fun `Given an unsupported status qualifier, then result is NotAvailable`() {
-        val result = disqualifiedLicence(statusQualifier = StatusQualifier.SHORT_PERIOD_DISQUALIFICATION)
+        val result = disqualifiedLicence(statusQualifier = StatusQualifier.FOR_REASSESSMENT_ONLY)
 
         assertTrue(result is LicenceSummaryUiState.NotAvailable)
     }
@@ -477,5 +486,43 @@ class LicenceSummaryMapperTest {
         assertEquals("Pending sentence description", result.description.displayText.text)
         assertNull(result.description.altText)
         assertEquals(dvlaUrls.disqualifications, result.url.originalUrl)
+    }
+
+    @Test
+    fun `Given short term disqualification with a future ban end date, then the date and countdown are shown`() {
+        val banEndDate = LocalDate.now().plusDays(55)
+        val date = stubUntilDate(banEndDate, "Short term body")
+
+        val result = disqualifiedLicence(
+            statusQualifier = StatusQualifier.SHORT_PERIOD_DISQUALIFICATION,
+            disqualifiedUntil = banEndDate
+        ) as LicenceSummaryUiState.ShortTermDisqualified
+
+        assertEquals("Until $date\n\nShort term body", result.description.displayText.text)
+        assertEquals("Disqualified until $date. Short term body", result.description.altText)
+        assertEquals("56 days remaining", result.daysRemaining)
+    }
+
+    @Test
+    fun `Given short term disqualification ending today, then the countdown says 1 day remaining`() {
+        val banEndDate = LocalDate.now()
+        stubUntilDate(banEndDate, "Short term body")
+
+        val result = disqualifiedLicence(
+            statusQualifier = StatusQualifier.SHORT_PERIOD_DISQUALIFICATION,
+            disqualifiedUntil = banEndDate
+        ) as LicenceSummaryUiState.ShortTermDisqualified
+
+        assertEquals("1 day remaining", result.daysRemaining)
+    }
+
+    @Test
+    fun `Given short term disqualification with no ban end date, then result is NotAvailable`() {
+        val result = disqualifiedLicence(
+            statusQualifier = StatusQualifier.SHORT_PERIOD_DISQUALIFICATION,
+            disqualifiedUntil = null
+        )
+
+        assertTrue(result is LicenceSummaryUiState.NotAvailable)
     }
 }

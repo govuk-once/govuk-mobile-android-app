@@ -261,9 +261,21 @@ internal fun LicenceViewContent(
 ) {
     when (licenceState) {
         is LicenceSummaryUiState.Loading -> VehiclesAndLicenceSummaryLoading(modifier)
+
         is LicenceSummaryUiState.Error -> LicenceSummaryError(onClick = { text ->
             launchBrowser(text, licenceState.fallbackUrl)
         })
+
+        is LicenceSummaryUiState.Success -> {
+            LicenceSummarySuccess(
+                launchBrowser = launchBrowser,
+                licenceSummary = licenceState.licence,
+                onMenuItemClick = onMenuItemClick,
+                onLicenceNumberLongClick = { onLicenceNumberLongClick(licenceState.licence.licenceNumber) },
+                onCategoriesClick = onCategoriesClick,
+                modifier = modifier
+            )
+        }
 
         is LicenceSummaryUiState.NotAvailable -> LicenceNotAvailableCard(
             onClick = { text -> launchBrowser(text, licenceState.url) },
@@ -281,16 +293,11 @@ internal fun LicenceViewContent(
             modifier = modifier
         )
 
-        is LicenceSummaryUiState.Success -> {
-            LicenceSummarySuccess(
-                launchBrowser = launchBrowser,
-                licenceSummary = licenceState.licence,
-                onMenuItemClick = onMenuItemClick,
-                onLicenceNumberLongClick = { onLicenceNumberLongClick(licenceState.licence.licenceNumber) },
-                onCategoriesClick = onCategoriesClick,
-                modifier = modifier
-            )
-        }
+        is LicenceSummaryUiState.ShortTermDisqualified -> LicenceDisqualifiedCard(
+            description = licenceState.description,
+            footerText = licenceState.daysRemaining,
+            modifier = modifier
+        )
 
         LicenceSummaryUiState.NoLicence -> NoLicenceCard(modifier = modifier)
     }

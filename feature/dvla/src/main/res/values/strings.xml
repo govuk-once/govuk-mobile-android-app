@@ -100,6 +100,11 @@
     <string name="licence_disqualified_uetp_no_date_description">You cannot drive until you get a new provisional licence. You must then pass an extended driving test to get a full licence.</string>
     <string name="licence_disqualified_for_life_description">You’re banned from driving for life.</string>
     <string name="licence_disqualified_pending_sentence_description">You cannot drive until your ban ends.\n\nThe court will decide how long the ban lasts based on how serious they think the offence is.</string>
+    <string name="licence_disqualified_short_term_description">You cannot drive until your ban ends.</string>
+    <plurals name="licence_disqualified_short_term_days_remaining">
+        <item quantity="one">1 day remaining</item>
+        <item quantity="other">%d days remaining</item>
+    </plurals>
 
     <string name="menu_register_to_you">Register to you</string>
     <string name="menu_register_to_you_alt_text">Register vehicle to you</string>
