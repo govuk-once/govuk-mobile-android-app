@@ -42,6 +42,15 @@ class LicenceSummaryMapperTest {
         every {
             stringProvider.getString(R.string.licence_disqualified_no_qualifier_description, *anyVararg())
         } returns "No qualifier body"
+        every {
+            stringProvider.getString(R.string.licence_disqualified_uetp_no_date_description, *anyVararg())
+        } returns "UETP no date description"
+        every {
+            stringProvider.getString(R.string.licence_disqualified_for_life_description, *anyVararg())
+        } returns "For life description"
+        every {
+            stringProvider.getString(R.string.licence_disqualified_pending_sentence_description, *anyVararg())
+        } returns "Pending sentence description"
     }
 
     private fun makeLicenceDetails(
@@ -368,23 +377,26 @@ class LicenceSummaryMapperTest {
     }
 
     @Test
-    fun `Given licence is disqualified until extended test passed with no ban end date, then result is NotAvailable`() {
+    fun `Given until extended test passed and no ban end date, then result is Disqualified with the no date description`() {
         val result = disqualifiedLicence(
             statusQualifier = StatusQualifier.UNTIL_EXTENDED_TEST_PASSED,
             disqualifiedUntil = null
-        )
+        ) as LicenceSummaryUiState.Disqualified
 
-        assertTrue(result is LicenceSummaryUiState.NotAvailable)
+        assertEquals("UETP no date description", result.description.displayText.text)
+        assertNull(result.description.altText)
+        assertEquals(dvlaUrls.disqualificationUntilTest, result.url.originalUrl)
     }
 
     @Test
-    fun `Given licence is disqualified until extended test passed with a past ban end date, then result is NotAvailable`() {
+    fun `Given until extended test passed and a past ban end date, then result is Disqualified with the no date description`() {
         val result = disqualifiedLicence(
             statusQualifier = StatusQualifier.UNTIL_EXTENDED_TEST_PASSED,
             disqualifiedUntil = LocalDate.now().minusDays(1)
-        )
+        ) as LicenceSummaryUiState.Disqualified
 
-        assertTrue(result is LicenceSummaryUiState.NotAvailable)
+        assertEquals("UETP no date description", result.description.displayText.text)
+        assertNull(result.description.altText)
     }
 
     @Test
@@ -442,8 +454,28 @@ class LicenceSummaryMapperTest {
 
     @Test
     fun `Given an unsupported status qualifier, then result is NotAvailable`() {
-        val result = disqualifiedLicence(statusQualifier = StatusQualifier.FOR_LIFE)
+        val result = disqualifiedLicence(statusQualifier = StatusQualifier.SHORT_PERIOD_DISQUALIFICATION)
 
         assertTrue(result is LicenceSummaryUiState.NotAvailable)
+    }
+
+    @Test
+    fun `Given disqualified for life, then result is Disqualified with the disqualifications url`() {
+        val result = disqualifiedLicence(statusQualifier = StatusQualifier.FOR_LIFE) as LicenceSummaryUiState.Disqualified
+
+        assertEquals("For life description", result.description.displayText.text)
+        assertNull(result.description.altText)
+        assertEquals(dvlaUrls.disqualifications, result.url.originalUrl)
+    }
+
+    @Test
+    fun `Given disqualified pending sentence, then result is Disqualified with the disqualifications url`() {
+        val result = disqualifiedLicence(
+            statusQualifier = StatusQualifier.PENDING_SENTENCE
+        ) as LicenceSummaryUiState.Disqualified
+
+        assertEquals("Pending sentence description", result.description.displayText.text)
+        assertNull(result.description.altText)
+        assertEquals(dvlaUrls.disqualifications, result.url.originalUrl)
     }
 }
