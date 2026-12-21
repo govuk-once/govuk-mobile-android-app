@@ -431,6 +431,21 @@ class AnalyticsClient @Inject constructor(
         )
     }
 
+    fun userScroll(
+        text: String,
+        section: String,
+        type: String
+    ) {
+        logEvent(
+            "user_scroll",
+            mapOf(
+                "text" to text,
+                "section" to section,
+                "type" to type
+            )
+        )
+    }
+
     fun logException(
         exception: Exception
     ) {

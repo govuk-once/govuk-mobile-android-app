@@ -16,10 +16,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +43,8 @@ import uk.gov.govuk.config.data.local.model.HomeWidget
 import uk.gov.govuk.design.ui.component.LargeVerticalSpacer
 import uk.gov.govuk.design.ui.component.MediumVerticalSpacer
 import uk.gov.govuk.design.ui.component.RunOnceLaunchedEffect
+import uk.gov.govuk.design.ui.model.LocalSectionHeadingVisibility
+import uk.gov.govuk.design.ui.model.SectionHeadingVisibility
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.home.HomeViewModel
 import uk.gov.govuk.home.R
@@ -58,6 +62,8 @@ internal fun HomeRoute(
     HomeScreen(
         widgets = widgets,
         onPageView = { viewModel.onPageView(homeWidgets) },
+        onHeaderScrolledTo = viewModel::onHeaderScrolledTo,
+        onCrownScrolledTo = viewModel::onCrownScrolledTo,
         modifier = modifier,
         headerWidget = headerWidget
     )
@@ -67,6 +73,8 @@ internal fun HomeRoute(
 private fun HomeScreen(
     widgets: List<@Composable (Modifier) -> Unit>,
     onPageView: () -> Unit,
+    onHeaderScrolledTo: (text: String) -> Unit,
+    onCrownScrolledTo: () -> Unit,
     modifier: Modifier = Modifier,
     headerWidget: (@Composable (Modifier) -> Unit)? = null
 ) {
@@ -108,51 +116,59 @@ private fun HomeScreen(
         val iconHeight = 38.dp
         val viewport = remember { LayoutBoundsHolder() }
         var showIcon by remember { mutableStateOf(false) }
+        val listState = rememberLazyListState()
+        val currentOnHeaderScrolledTo by rememberUpdatedState(onHeaderScrolledTo)
+        val headingVisibility = remember(viewport) {
+            SectionHeadingVisibility(viewport) { text -> currentOnHeaderScrolledTo(text) }
+        }
 
-        LazyColumn(
-            modifier = Modifier
-                .layoutBounds(viewport)
-                .padding(horizontal = GovUkTheme.spacing.medium),
-            state = rememberLazyListState()
-        ) {
-            items(widgets) { widget ->
-                LargeVerticalSpacer()
-                widget(
-                    Modifier
-                        .fillMaxWidth()
-                        .animateItem()
-                )
-            }
-            item {
-                LargeVerticalSpacer()
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(iconHeight)
-                        .onVisibilityChanged(
-                            viewportBounds = viewport
-                        ) { visible ->
-                            showIcon = visible
-                        }
-                ) {
-                    AnimateIcon(
-                        showIcon,
-                        {
-                            Icon(
-                                painter = painterResource(id = uk.gov.govuk.design.R.drawable.crown),
-                                contentDescription = null,
-                                tint = GovUkTheme.colourScheme.textAndIcons.logoCrown,
-                                modifier = Modifier
-                                    .height(iconHeight)
-                            )
-                        }
+        CompositionLocalProvider(LocalSectionHeadingVisibility provides headingVisibility) {
+            LazyColumn(
+                modifier = Modifier
+                    .layoutBounds(viewport)
+                    .padding(horizontal = GovUkTheme.spacing.medium),
+                state = listState
+            ) {
+                items(widgets) { widget ->
+                    LargeVerticalSpacer()
+                    widget(
+                        Modifier
+                            .fillMaxWidth()
+                            .animateItem()
                     )
                 }
-            }
-            item {
-                Spacer(modifier = Modifier.height(64.dp))
+                item {
+                    LargeVerticalSpacer()
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(iconHeight)
+                            .onVisibilityChanged(
+                                viewportBounds = viewport
+                            ) { visible ->
+                                showIcon = visible
+                                if (visible && listState.canScrollBackward) onCrownScrolledTo()
+                            }
+                    ) {
+                        AnimateIcon(
+                            showIcon,
+                            {
+                                Icon(
+                                    painter = painterResource(id = uk.gov.govuk.design.R.drawable.crown),
+                                    contentDescription = null,
+                                    tint = GovUkTheme.colourScheme.textAndIcons.logoCrown,
+                                    modifier = Modifier
+                                        .height(iconHeight)
+                                )
+                            }
+                        )
+                    }
+                }
+                item {
+                    Spacer(modifier = Modifier.height(64.dp))
+                }
             }
         }
     }
@@ -174,6 +190,6 @@ private fun HomeScreen(
 @Composable
 internal fun HomePreview() {
     GovUkTheme {
-        HomeScreen(listOf(), {}, Modifier)
+        HomeScreen(listOf(), {}, {}, {}, Modifier)
     }
 }

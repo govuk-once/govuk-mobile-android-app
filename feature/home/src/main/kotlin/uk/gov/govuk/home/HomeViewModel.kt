@@ -11,13 +11,41 @@ import uk.gov.govuk.config.data.local.model.toAnalyticsItems
 
 @HiltViewModel
 internal class HomeViewModel @Inject constructor(
-    private val analyticsClient: AnalyticsClient
+    private val analyticsClient: AnalyticsClient,
+    private val scrollSession: HomeScrollSession
 ) : ViewModel() {
 
     companion object {
         private const val SCREEN_CLASS = "HomeScreen"
         private const val SCREEN_NAME = "Homepage"
         private const val TITLE = "Homepage"
+        private const val SCROLL_SECTION = "Home"
+        private const val SCROLL_TYPE_HEADER = "header"
+        private const val SCROLL_TYPE_CROWN = "crown"
+        private const val SCROLL_TEXT_CROWN = "crown"
+    }
+
+    fun onHeaderScrolledTo(
+        text: String
+    ) {
+        userScroll(text = text, type = SCROLL_TYPE_HEADER)
+    }
+
+    fun onCrownScrolledTo() {
+        userScroll(text = SCROLL_TEXT_CROWN, type = SCROLL_TYPE_CROWN)
+    }
+
+    private fun userScroll(
+        text: String,
+        type: String
+    ) {
+        if (scrollSession.markSent("$type:$text")) {
+            analyticsClient.userScroll(
+                text = text,
+                section = SCROLL_SECTION,
+                type = type
+            )
+        }
     }
 
     fun onPageView(

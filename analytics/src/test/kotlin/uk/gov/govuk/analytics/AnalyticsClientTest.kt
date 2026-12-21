@@ -855,6 +855,26 @@ class AnalyticsClientTest {
     }
 
     @Test
+    fun `Given a user scroll, then log event`() {
+        analyticsClient.userScroll(
+            text = "text",
+            section = "section",
+            type = "type"
+        )
+
+        verify {
+            analyticsCoordinator.logEvent(
+                "user_scroll",
+                mapOf(
+                    "text" to "text",
+                    "section" to "section",
+                    "type" to "type"
+                )
+            )
+        }
+    }
+
+    @Test
     fun `Given a deep link event, When the app has the deep link, then log event`() {
         analyticsClient.deepLinkEvent(true, "url")
 
