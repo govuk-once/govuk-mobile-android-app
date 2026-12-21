@@ -129,8 +129,8 @@ private fun BenefitsPaymentsContent(
     val benefitUrl = benefitType?.url
 
     Column(modifier = modifier) {
-        for (payment in awardDetails.data.upcoming.data) {
-            val benefitCode = payment.amountsPerBenefitCode.first().benefitShortName
+        for (payment in awardDetails.upcoming?.data.orEmpty()) {
+            val benefitCode = payment.amountsPerBenefitCode.firstOrNull()?.benefitShortName ?: continue
             val benefitType = benefitTypes.find {
                 it.code.equals(benefitCode, ignoreCase = true)
             }

@@ -3,7 +3,7 @@ package uk.gov.govuk.dwp.util
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import uk.gov.govuk.dwp.data.remote.model.PaymentsQueryData
+import uk.gov.govuk.dwp.data.remote.model.PaymentsQueryResponse
 
 class PaymentHistoryTest {
     @Test
@@ -45,7 +45,7 @@ class PaymentHistoryTest {
     private fun payment(
         benefitCode: String,
         dueDate: String
-    ) = PaymentsQueryData(
+    ) = PaymentsQueryResponse(
         deductionAmount = "0",
         awardAmount = "500",
         benefitName = "",

@@ -42,6 +42,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import uk.gov.govuk.data.extension.toLocalDateOrNull
 import uk.gov.govuk.design.ui.component.BodyBoldLabel
 import uk.gov.govuk.design.ui.component.BodyRegularLabel
 import uk.gov.govuk.design.ui.component.FullScreenHeader
@@ -52,10 +53,11 @@ import uk.gov.govuk.dwp.BenefitTypesUiState
 import uk.gov.govuk.dwp.BenefitsViewModel
 import uk.gov.govuk.dwp.PaymentsQueryUiState
 import uk.gov.govuk.dwp.R
-import uk.gov.govuk.dwp.data.remote.model.PaymentsQueryData
+import uk.gov.govuk.dwp.data.remote.model.PaymentsQueryResponse
 import uk.gov.govuk.dwp.ui.component.BenefitLinkCard
 import uk.gov.govuk.dwp.util.convert
 import uk.gov.govuk.dwp.util.paginatePaymentHistory
+import uk.gov.govuk.dwp.util.toSummaryDisplayFormat
 
 @Composable
 internal fun HistoricalPaymentsRoute(
@@ -69,7 +71,7 @@ internal fun HistoricalPaymentsRoute(
     val paymentsQueryState by viewModel.paymentsQueryState.collectAsStateWithLifecycle()
 
     val paymentHistory = (paymentsQueryState as? PaymentsQueryUiState.Loaded)
-        ?.paymentsQuery?.data.orEmpty()
+        ?.paymentsQuery.orEmpty()
     val benefitTypes = (benefitTypesState as? BenefitTypesUiState.Loaded)?.benefitTypes
 
     if (benefitTypes != null) {
@@ -94,7 +96,7 @@ internal fun HistoricalPaymentsScreen(
     benefitFrequency: String,
     onUrlClick: (() -> Unit)?,
     onBack: () -> Unit,
-    paymentHistory: List<PaymentsQueryData>,
+    paymentHistory: List<PaymentsQueryResponse>,
     modifier: Modifier = Modifier
 ) {
     val pages = remember(benefitCode, paymentHistory) {
@@ -157,7 +159,10 @@ internal fun HistoricalPaymentsScreen(
                 }
                 items(currentPayments) { payment ->
                     PaymentHistoryRow {
-                        payment.translatedDueDate?.let { BodyRegularLabel(it, modifier = Modifier.weight(1f)) }
+                        BodyRegularLabel(
+                            payment.dueDate.toLocalDateOrNull()?.toSummaryDisplayFormat() ?: "",
+                            modifier = Modifier.weight(1f)
+                        )
                         BodyRegularLabel("£${payment.amount.toDouble().convert()}", textAlign = TextAlign.End)
                     }
                 }

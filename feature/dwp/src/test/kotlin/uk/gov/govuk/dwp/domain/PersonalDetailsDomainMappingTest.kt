@@ -3,7 +3,6 @@ package uk.gov.govuk.dwp.domain
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import uk.gov.govuk.dwp.data.remote.model.BioData
 import uk.gov.govuk.dwp.data.remote.model.CoreBioResponse
 
 class PersonalDetailsDomainMappingTest {
@@ -12,7 +11,7 @@ class PersonalDetailsDomainMappingTest {
         assertEquals(
             PersonalDetails(name = "Jane Ann Doe", dateOfBirth = LocalDate.of(1978, 1, 5)),
             toDomainModel(
-                CoreBioResponse(data = BioData("1978-01-05", "Jane", "Doe", "Ann")),
+                CoreBioResponse(dob = "1978-01-05", firstName = "Jane", lastName = "Doe", middleName = "Ann"),
                 preferences = null,
                 nino = null
             )
@@ -24,7 +23,7 @@ class PersonalDetailsDomainMappingTest {
         assertEquals(
             PersonalDetails(name = "Sarah Philips", dateOfBirth = LocalDate.of(1978, 1, 5)),
             toDomainModel(
-                CoreBioResponse(data = BioData("1978-01-05", "Sarah", "Philips", "")),
+                CoreBioResponse(dob = "1978-01-05", firstName = "Sarah", lastName = "Philips", middleName = ""),
                 preferences = null,
                 nino = null
             )

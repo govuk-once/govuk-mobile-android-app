@@ -63,7 +63,6 @@ import uk.gov.govuk.dwp.PersonalDetailsUiState
 import uk.gov.govuk.dwp.PersonalDetailsViewModel
 import uk.gov.govuk.dwp.R
 import uk.gov.govuk.dwp.data.remote.model.AwardBenefit
-import uk.gov.govuk.dwp.data.remote.model.AwardData
 import uk.gov.govuk.dwp.data.remote.model.AwardDetailsResponse
 import uk.gov.govuk.dwp.data.remote.model.BenefitTypeResponse
 import uk.gov.govuk.dwp.data.remote.model.Payment
@@ -136,9 +135,10 @@ internal fun CurrentPaymentsScreen(
                     )
                 }
 
-                for (payment in awardDetails.data.upcoming.data) {
+                for (payment in awardDetails.upcoming?.data.orEmpty()) {
                     item {
-                        val benefitCode = payment.amountsPerBenefitCode.first().benefitShortName
+                        val benefitCode = payment.amountsPerBenefitCode.firstOrNull()?.benefitShortName
+                        if (benefitCode == null) return@item
                         val benefitType = benefitTypes.find {
                             it.code.equals(benefitCode, ignoreCase = true)
                         }
@@ -428,22 +428,20 @@ private fun PaymentHistory(
 private fun awardDetailsResponse(): AwardDetailsResponse = AwardDetailsResponse(
     status = "",
     statusCode = "",
-    data = AwardData(
-        lastIssued = Payment(
-            status = "",
-            statusCode = "",
-            data = emptyList()
-        ),
-        upcoming = Payment(
-            status = "",
-            statusCode = "",
-            data = emptyList()
-        ),
-        awardDetail = AwardBenefit(
-            status = "",
-            statusCode = "",
-            data = emptyList()
-        )
+    lastIssued = Payment(
+        status = "",
+        statusCode = "",
+        data = emptyList()
+    ),
+    upcoming = Payment(
+        status = "",
+        statusCode = "",
+        data = emptyList()
+    ),
+    awardDetail = AwardBenefit(
+        status = "",
+        statusCode = "",
+        data = emptyList()
     )
 )
 

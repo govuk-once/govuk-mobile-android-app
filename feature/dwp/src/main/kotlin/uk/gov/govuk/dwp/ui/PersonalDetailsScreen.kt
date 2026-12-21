@@ -53,7 +53,12 @@ internal fun PersonalDetailsScreen(
         details.name?.let { stringResource(R.string.dwp_full_name) to it },
         details.dateOfBirth?.let { stringResource(R.string.dwp_date_of_birth) to it },
         details.nationalInsuranceNumber?.let { stringResource(R.string.dwp_nino) to it },
-        details.address.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.dwp_home_address) to it.joinToString("\n") },
+        details.address
+            .flatMap { it.split(',') }
+            .map(String::trim)
+            .filter(String::isNotEmpty)
+            .takeIf { it.isNotEmpty() }
+            ?.let { stringResource(R.string.dwp_home_address) to it.joinToString("\n") },
         details.mobilePhone?.let { stringResource(R.string.dwp_mobile_phone) to it },
         details.email?.let { stringResource(R.string.dwp_email_address) to it }
     )

@@ -15,9 +15,6 @@ import org.junit.Before
 import org.junit.Test
 import uk.gov.govuk.dwp.data.BenefitsRepo
 import uk.gov.govuk.dwp.data.remote.BenefitsResult
-import uk.gov.govuk.dwp.data.remote.model.BioData
-import uk.gov.govuk.dwp.data.remote.model.CitizenIdentifier
-import uk.gov.govuk.dwp.data.remote.model.CitizenPreferenceData
 import uk.gov.govuk.dwp.data.remote.model.CitizenPreferenceResponse
 import uk.gov.govuk.dwp.data.remote.model.CoreBioResponse
 import uk.gov.govuk.dwp.data.remote.model.NinoResponse
@@ -41,21 +38,19 @@ class PersonalDetailsViewModelTest {
     @Test
     fun `loads and maps successful personal data`() = runTest(dispatcher) {
         coEvery { repo.getCoreBio() } returns BenefitsResult.Success(
-            CoreBioResponse(data = BioData("1978-01-05", "Jane", "Doe"))
+            CoreBioResponse(dob = "1978-01-05", firstName = "Jane", lastName = "Doe")
         )
         coEvery { repo.getCitizenPreference() } returns BenefitsResult.Success(
             CitizenPreferenceResponse(
-                CitizenPreferenceData(
-                    mobileNumbers = listOf("07700900457"),
-                    landlineNumbers = emptyList(),
-                    emailAddresses = listOf("jane@example.com"),
-                    correspondenceIsResidential = true,
-                    correspondenceAddresses = listOf("101 Street", "London", "SE23 6FH"),
-                    reasonableAdjustments = emptyList()
-                )
+                mobileNumbers = listOf("07700900457"),
+                landlineNumbers = emptyList(),
+                emailAddresses = listOf("jane@example.com"),
+                correspondenceIsResidential = true,
+                correspondenceAddresses = listOf("101 Street", "London", "SE23 6FH"),
+                reasonableAdjustments = emptyList()
             )
         )
-        coEvery { repo.getNino() } returns BenefitsResult.Success(NinoResponse(CitizenIdentifier("NINO", "AB 12 34 56 C")))
+        coEvery { repo.getNino() } returns BenefitsResult.Success(NinoResponse(type = "NINO", identifier = "AB 12 34 56 C"))
 
         val viewModel = PersonalDetailsViewModel(repo, mapper)
         assertEquals(PersonalDetailsUiState.Loading, viewModel.uiState.value)
@@ -91,7 +86,7 @@ class PersonalDetailsViewModelTest {
     @Test
     fun `keeps successful fields when other personal data requests fail`() = runTest(dispatcher) {
         coEvery { repo.getCoreBio() } returns BenefitsResult.Success(
-            CoreBioResponse(data = BioData("1978-01-05", "Jane", "Doe"))
+            CoreBioResponse(dob = "1978-01-05", firstName = "Jane", lastName = "Doe")
         )
         coEvery { repo.getCitizenPreference() } returns BenefitsResult.Error()
         coEvery { repo.getNino() } returns BenefitsResult.DeviceOffline()

@@ -33,7 +33,7 @@ internal sealed interface AwardDetailsUiState {
 internal sealed interface PaymentsQueryUiState {
     data object Loading : PaymentsQueryUiState
     data class Loaded(
-        val paymentsQuery: PaymentsQueryResponse
+        val paymentsQuery: List<PaymentsQueryResponse>
     ) : PaymentsQueryUiState
     data object Error : PaymentsQueryUiState
 }

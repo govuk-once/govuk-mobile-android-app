@@ -5,5 +5,8 @@ import com.google.gson.annotations.SerializedName
 data class CoreBioResponse(
     @SerializedName("status") val status: String? = null,
     @SerializedName("statusCode") val statusCode: Int? = null,
-    @SerializedName("data") val data: BioData
+    @SerializedName("dob") val dob: String? = null,
+    @SerializedName("firstName") val firstName: String? = null,
+    @SerializedName("lastName") val lastName: String? = null,
+    @SerializedName("middleName") val middleName: String? = null
 )

@@ -20,15 +20,15 @@ internal fun toDomainModel(
     preferences: CitizenPreferenceResponse?,
     nino: NinoResponse?
 ): PersonalDetails = PersonalDetails(
-    name = bio?.data?.let { data ->
-        listOfNotNull(data.firstName, data.middleName, data.lastName)
+    name = bio?.let { response ->
+        listOfNotNull(response.firstName, response.middleName, response.lastName)
             .filter(String::isNotBlank)
             .joinToString(" ")
             .takeIf(String::isNotBlank)
     },
-    dateOfBirth = bio?.data?.dob?.takeIf(String::isNotBlank)?.toLocalDateOrNull(),
-    nationalInsuranceNumber = nino?.data?.identifier?.takeIf(String::isNotBlank),
-    address = preferences?.data?.correspondenceAddresses.orEmpty().filter(String::isNotBlank),
-    mobilePhone = preferences?.data?.mobileNumbers?.firstOrNull(String::isNotBlank),
-    email = preferences?.data?.emailAddresses?.firstOrNull(String::isNotBlank)
+    dateOfBirth = bio?.dob?.takeIf(String::isNotBlank)?.toLocalDateOrNull(),
+    nationalInsuranceNumber = nino?.identifier?.takeIf(String::isNotBlank),
+    address = preferences?.correspondenceAddresses.orEmpty().filter(String::isNotBlank),
+    mobilePhone = preferences?.mobileNumbers?.firstOrNull(String::isNotBlank),
+    email = preferences?.emailAddresses?.firstOrNull(String::isNotBlank)
 )
