@@ -172,6 +172,7 @@ internal fun LicenceDisqualifiedPendingSentenceCardPreview() {
 @Composable
 internal fun LicenceDisqualifiedShortTermCardPreview() {
     val date = "24 April 2026"
+    val daysRemaining = 55
     GovUkTheme {
         LicenceDisqualifiedCard(
             description = AccessibleAnnotatedString(
@@ -183,8 +184,8 @@ internal fun LicenceDisqualifiedShortTermCardPreview() {
             ),
             footerText = pluralStringResource(
                 R.plurals.licence_disqualified_short_term_days_remaining,
-                55,
-                55
+                daysRemaining,
+                daysRemaining
             )
         )
     }
