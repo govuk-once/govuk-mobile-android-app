@@ -101,7 +101,6 @@
     <string name="licence_disqualified_for_life_description">You’re banned from driving for life.</string>
     <string name="licence_disqualified_pending_sentence_description">You cannot drive until your ban ends.\n\nThe court will decide how long the ban lasts based on how serious they think the offence is.</string>
     <string name="licence_disqualified_short_term_description">You cannot drive until your ban ends.</string>
-    <string name="licence_disqualified_short_term_ends_today">Ends today</string>
     <plurals name="licence_disqualified_short_term_days_remaining">
         <item quantity="one">1 day remaining</item>
         <item quantity="other">%d days remaining</item>

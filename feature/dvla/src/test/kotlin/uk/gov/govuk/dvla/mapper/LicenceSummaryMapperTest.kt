@@ -55,11 +55,11 @@ class LicenceSummaryMapperTest {
             stringProvider.getString(R.string.licence_disqualified_short_term_description, *anyVararg())
         } returns "Short term body"
         every {
-            stringProvider.getString(R.string.licence_disqualified_short_term_ends_today, *anyVararg())
-        } returns "Ends today"
-        every {
             stringProvider.getQuantityString(R.plurals.licence_disqualified_short_term_days_remaining, any(), *anyVararg())
-        } answers { "${secondArg<Int>()} days remaining" }
+        } answers {
+            val days = secondArg<Int>()
+            if (days == 1) "1 day remaining" else "$days days remaining"
+        }
     }
 
     private fun makeLicenceDetails(
@@ -500,11 +500,11 @@ class LicenceSummaryMapperTest {
 
         assertEquals("Until $date\n\nShort term body", result.description.displayText.text)
         assertEquals("Disqualified until $date. Short term body", result.description.altText)
-        assertEquals("55 days remaining", result.daysRemaining)
+        assertEquals("56 days remaining", result.daysRemaining)
     }
 
     @Test
-    fun `Given short term disqualification ending today, then the countdown says ends today`() {
+    fun `Given short term disqualification ending today, then the countdown says 1 day remaining`() {
         val banEndDate = LocalDate.now()
         stubUntilDate(banEndDate, "Short term body")
 
@@ -513,7 +513,7 @@ class LicenceSummaryMapperTest {
             disqualifiedUntil = banEndDate
         ) as LicenceSummaryUiState.ShortTermDisqualified
 
-        assertEquals("Ends today", result.daysRemaining)
+        assertEquals("1 day remaining", result.daysRemaining)
     }
 
     @Test

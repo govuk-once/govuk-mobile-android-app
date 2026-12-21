@@ -22,6 +22,7 @@ import uk.gov.govuk.dvla.ui.model.StatusUiModel
 import uk.gov.govuk.dvla.ui.model.UrlModel
 import uk.gov.govuk.dvla.util.StringProvider
 import uk.gov.govuk.dvla.util.boldifySubstring
+import uk.gov.govuk.dvla.util.getNumberOfDaysFromNow
 import uk.gov.govuk.dvla.util.getNumberOfDaysWithinDayRangeAsPercentage
 import uk.gov.govuk.dvla.util.isDateWithinDayRange
 import uk.gov.govuk.dvla.util.isInThePast
@@ -195,12 +196,14 @@ internal class LicenceSummaryMapper @Inject constructor(
         if (banEndDate == null || banEndDate.isInThePast()) {
             return LicenceSummaryUiState.NotAvailable(notAvailableUrl(dvlaUrls))
         }
+        // ban includes the end date, today counts as a remaining day
+        val daysRemaining = banEndDate.getNumberOfDaysFromNow() + 1
         return LicenceSummaryUiState.ShortTermDisqualified(
             description = getUntilDateDescription(R.string.licence_disqualified_short_term_description, banEndDate),
-            daysRemaining = stringProvider.resolveDaysUntil(
-                banEndDate,
-                R.string.licence_disqualified_short_term_ends_today,
-                R.plurals.licence_disqualified_short_term_days_remaining
+            daysRemaining = stringProvider.getQuantityString(
+                R.plurals.licence_disqualified_short_term_days_remaining,
+                daysRemaining,
+                daysRemaining
             )
         )
     }
