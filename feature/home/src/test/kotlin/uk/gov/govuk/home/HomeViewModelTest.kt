@@ -18,7 +18,7 @@ class HomeViewModelTest {
 
     @Test
     fun `Given a page view, and the user has opted into chat, then log analytics`() {
-        val viewModel = HomeViewModel(analyticsClient)
+        val viewModel = HomeViewModel(analyticsClient, HomeScrollSession())
 
         viewModel.onPageView(emptyList())
 
@@ -33,7 +33,7 @@ class HomeViewModelTest {
 
     @Test
     fun `Given a page view, and the user has opted out of chat, then log analytics`() {
-        val viewModel = HomeViewModel(analyticsClient)
+        val viewModel = HomeViewModel(analyticsClient, HomeScrollSession())
 
         viewModel.onPageView(emptyList())
 
@@ -48,7 +48,7 @@ class HomeViewModelTest {
 
     @Test
     fun `Given a page view, and there is a screen banner, then log analytics`() {
-        val viewModel = HomeViewModel(analyticsClient)
+        val viewModel = HomeViewModel(analyticsClient, HomeScrollSession())
 
         val homeWidgets = listOf<HomeWidget>(
             HomeWidget.Promo(
@@ -93,7 +93,7 @@ class HomeViewModelTest {
 
     @Test
     fun `Given a page view, and there are promo banners, then log analytics`() {
-        val viewModel = HomeViewModel(analyticsClient)
+        val viewModel = HomeViewModel(analyticsClient, HomeScrollSession())
 
         val homeWidgets = listOf(
             HomeWidget.Banner(
@@ -153,7 +153,7 @@ class HomeViewModelTest {
 
     @Test
     fun `Given a page view, and there are no promo banners, then do not log analytics`() {
-        val viewModel = HomeViewModel(analyticsClient)
+        val viewModel = HomeViewModel(analyticsClient, HomeScrollSession())
 
         val homeWidgets = emptyList<HomeWidget>()
 
@@ -171,6 +171,65 @@ class HomeViewModelTest {
             analyticsClient.viewItemListEvent(
                 ecommerceEvent = any()
             )
+        }
+    }
+
+    @Test
+    fun `Given a header is scrolled to, then log a user scroll event`() {
+        val viewModel = HomeViewModel(analyticsClient, HomeScrollSession())
+
+        viewModel.onHeaderScrolledTo("Topics")
+
+        verify(exactly = 1) {
+            analyticsClient.userScroll(text = "Topics", section = "Home", type = "header")
+        }
+    }
+
+    @Test
+    fun `Given the crown is scrolled to, then log a user scroll event`() {
+        val viewModel = HomeViewModel(analyticsClient, HomeScrollSession())
+
+        viewModel.onCrownScrolledTo()
+
+        verify(exactly = 1) {
+            analyticsClient.userScroll(text = "crown", section = "Home", type = "crown")
+        }
+    }
+
+    @Test
+    fun `Given a header is scrolled to more than once in a session, then only log it once`() {
+        val session = HomeScrollSession()
+
+        HomeViewModel(analyticsClient, session).onHeaderScrolledTo("Topics")
+        HomeViewModel(analyticsClient, session).onHeaderScrolledTo("Topics")
+
+        verify(exactly = 1) {
+            analyticsClient.userScroll(text = "Topics", section = "Home", type = "header")
+        }
+    }
+
+    @Test
+    fun `Given the crown is scrolled to more than once in a session, then only log it once`() {
+        val viewModel = HomeViewModel(analyticsClient, HomeScrollSession())
+
+        viewModel.onCrownScrolledTo()
+        viewModel.onCrownScrolledTo()
+
+        verify(exactly = 1) {
+            analyticsClient.userScroll(text = "crown", section = "Home", type = "crown")
+        }
+    }
+
+    @Test
+    fun `Given different headers are scrolled to, then log each of them`() {
+        val viewModel = HomeViewModel(analyticsClient, HomeScrollSession())
+
+        viewModel.onHeaderScrolledTo("Topics")
+        viewModel.onHeaderScrolledTo("Your local services")
+
+        verify(exactly = 1) {
+            analyticsClient.userScroll(text = "Topics", section = "Home", type = "header")
+            analyticsClient.userScroll(text = "Your local services", section = "Home", type = "header")
         }
     }
 }
