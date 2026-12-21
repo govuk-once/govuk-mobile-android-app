@@ -168,6 +168,7 @@ internal fun LicenceDisqualifiedPendingSentenceCardPreview() {
     }
 }
 
+@Suppress("MagicNumber")
 @PreviewLightDark
 @Composable
 internal fun LicenceDisqualifiedShortTermCardPreview() {
