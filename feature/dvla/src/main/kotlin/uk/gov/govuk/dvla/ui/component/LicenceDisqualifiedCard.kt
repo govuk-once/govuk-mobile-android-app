@@ -189,5 +189,3 @@ internal fun LicenceDisqualifiedShortTermCardPreview() {
         )
     }
 }
-
-// TODO GOVUKAPP-4527 preview for 'until today' needed?
