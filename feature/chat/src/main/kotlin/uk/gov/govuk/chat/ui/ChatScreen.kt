@@ -52,9 +52,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -69,6 +67,7 @@ import uk.gov.govuk.chat.ChatViewModel
 import uk.gov.govuk.chat.R
 import uk.gov.govuk.chat.domain.Analytics
 import uk.gov.govuk.chat.ui.component.ChatEntry
+import uk.gov.govuk.chat.ui.component.ChatHeader
 import uk.gov.govuk.chat.ui.component.ChatInput
 import uk.gov.govuk.chat.ui.component.IntroMessages
 import uk.gov.govuk.chat.ui.component.rememberWidthAwareLazyListState
@@ -78,7 +77,6 @@ import uk.gov.govuk.design.ui.component.BodyRegularLabel
 import uk.gov.govuk.design.ui.component.InfoAlert
 import uk.gov.govuk.design.ui.component.RunOnceLaunchedEffect
 import uk.gov.govuk.design.ui.component.SmallHorizontalSpacer
-import uk.gov.govuk.design.ui.component.Title2BoldLabel
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.govkit.accessibility.isTalkBackEnabled
 
@@ -247,6 +245,7 @@ internal fun ChatScreen(
         }
     }
     val chatEntries = uiState.chatEntries.toList() + listOfNotNull(pendingChatEntry)
+    val isWelcomeVisible = uiState.isWelcomeVisible && chatEntries.isEmpty()
     val animationDelay = 500
     val coroutineScope = rememberCoroutineScope()
     var showPiiErrorDialog by remember { mutableStateOf(false) }
@@ -287,24 +286,16 @@ internal fun ChatScreen(
                     .padding(horizontal = GovUkTheme.spacing.medium)
             ) {
                 item {
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        Title2BoldLabel(
-                            text = stringResource(R.string.bot_header_text),
-                            modifier = Modifier
-                                .padding(vertical = GovUkTheme.spacing.medium)
-                                .weight(1f)
-                                .focusRequester(headerFocusRequester)
-                                .focusable()
-                                .semantics { heading() },
-                            textAlign = TextAlign.Center
-                        )
-                    }
+                    ChatHeader(
+                        isWelcomeVisible = isWelcomeVisible,
+                        focusRequester = headerFocusRequester
+                    )
                 }
 
                 item {
                     val privacyNoticeLinkText = stringResource(R.string.privacy_notice_footer_link_text)
                     IntroMessages(
-                        isWelcomeVisible = uiState.isWelcomeVisible && chatEntries.isEmpty(),
+                        isWelcomeVisible = isWelcomeVisible,
                         isPromptVisible = uiState.question.isEmpty() && !isImeVisible && !uiState.isLoading,
                         onExampleQuestionsViewed = analyticsEvents.onExampleQuestionsViewed,
                         onExampleQuestionClicked = { question, index ->
