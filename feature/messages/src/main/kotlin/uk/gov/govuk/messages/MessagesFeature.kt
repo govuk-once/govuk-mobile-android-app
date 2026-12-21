@@ -6,10 +6,10 @@ interface MessagesFeature {
 
     /**
      * The unread count from the most recent fetch, however old, kept in step with local changes
-     * such as mark as read. Null when nothing has been fetched since the last [clear]. Never makes
-     * a network call.
+     * such as mark as read, with the message's ID when exactly one is unread. Null when nothing
+     * has been fetched since the last [clear]. Never makes a network call.
      */
-    val unreadCount: Flow<Int?>
+    val unreadSummary: Flow<UnreadSummary?>
 
     /**
      * Returns the number of unread notifications, or null if the count
@@ -37,3 +37,12 @@ interface MessagesFeature {
      */
     fun clear()
 }
+
+/**
+ * How many messages are unread, and [singleUnreadId] when exactly one is, so Home can open it
+ * directly (NOT-682).
+ */
+data class UnreadSummary(
+    val count: Int,
+    val singleUnreadId: String?
+)

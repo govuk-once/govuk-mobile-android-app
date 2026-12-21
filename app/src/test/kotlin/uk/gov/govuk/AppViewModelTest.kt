@@ -15,6 +15,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -51,6 +52,7 @@ import uk.gov.govuk.data.model.Result.Success
 import uk.gov.govuk.dvla.data.DvlaRepo
 import uk.gov.govuk.login.data.LoginRepo
 import uk.gov.govuk.messages.MessagesFeature
+import uk.gov.govuk.messages.UnreadSummary
 import uk.gov.govuk.notifications.data.NotificationsRepo
 import uk.gov.govuk.search.SearchFeature
 import uk.gov.govuk.terms.data.TermsAcceptanceState
@@ -100,7 +102,7 @@ class AppViewModelTest {
         every { flagRepo.isTopicsEnabled() } returns false
         every { flagRepo.isNotificationsEnabled() } returns false
         every { dvlaRepo.linkState } returns MutableStateFlow(ServiceLinkStatus.UNLINKED)
-        every { messagesFeature.unreadCount } returns MutableStateFlow(null)
+        every { messagesFeature.unreadSummary } returns MutableStateFlow(null)
 
         viewModel = AppViewModel(
             timeoutManager,
@@ -1257,13 +1259,22 @@ class AppViewModelTest {
     private fun createViewModelWithUnreadCount(
         unreadCount: MutableStateFlow<Int?>
     ): AppViewModel {
-        every { messagesFeature.unreadCount } returns unreadCount
-        return AppViewModel(
-            timeoutManager, appRepo, loginRepo, termsRepo, configRepo, flagRepo, authRepo, topicsFeature,
-            localFeature, searchFeature, visited, chatFeature, analyticsClient, notificationsRepo, dvlaRepo, identityRepo, messagesFeature,
-            context
-        )
+        every { messagesFeature.unreadSummary } returns unreadCount.map { count -> count?.let { UnreadSummary(it, null) } }
+        return createAppViewModel()
     }
+
+    private fun createViewModelWithUnreadSummary(
+        unreadSummary: MutableStateFlow<UnreadSummary?>
+    ): AppViewModel {
+        every { messagesFeature.unreadSummary } returns unreadSummary
+        return createAppViewModel()
+    }
+
+    private fun createAppViewModel() = AppViewModel(
+        timeoutManager, appRepo, loginRepo, termsRepo, configRepo, flagRepo, authRepo, topicsFeature,
+        localFeature, searchFeature, visited, chatFeature, analyticsClient, notificationsRepo, dvlaRepo, identityRepo, messagesFeature,
+        context
+    )
 
     @Test
     fun `Given messages are enabled and there are unread messages, When init, then the unread messages widget follows every banner and leads the other widgets`() {
@@ -1336,6 +1347,35 @@ class AppViewModelTest {
         runTest {
             val homeWidgets = viewModel.homeWidgets.first { it != null }!!
             assertFalse(homeWidgets.any { it is HomeWidget.UnreadMessages })
+        }
+    }
+
+    @Test
+    fun `Given exactly one unread message, When init, then the unread messages widget carries its ID`() {
+        every { flagRepo.isMessagesEnabled() } returns true
+
+        val viewModel = createViewModelWithUnreadSummary(MutableStateFlow(UnreadSummary(1, "message-1")))
+
+        runTest {
+            assertTrue(viewModel.homeWidgets.value!!.contains(HomeWidget.UnreadMessages(1, "message-1")))
+        }
+    }
+
+    @Test
+    fun `Given Home is visible, When a different message is the only unread one, then the unread messages widget keeps its ID with its count until Home is left`() {
+        every { flagRepo.isMessagesEnabled() } returns true
+        val unreadSummary = MutableStateFlow<UnreadSummary?>(UnreadSummary(1, "message-1"))
+
+        val viewModel = createViewModelWithUnreadSummary(unreadSummary)
+
+        runTest {
+            viewModel.onHomeVisibilityChanged(true)
+
+            unreadSummary.value = UnreadSummary(1, "message-2")
+            assertTrue(viewModel.homeWidgets.value!!.contains(HomeWidget.UnreadMessages(1, "message-1")))
+
+            viewModel.onHomeVisibilityChanged(false)
+            assertTrue(viewModel.homeWidgets.value!!.contains(HomeWidget.UnreadMessages(1, "message-2")))
         }
     }
 

@@ -12,9 +12,13 @@ internal class DefaultMessagesFeature @Inject constructor(
     private val messagesRepo: MessagesRepo
 ) : MessagesFeature {
 
-    override val unreadCount: Flow<Int?>
+    override val unreadSummary: Flow<UnreadSummary?>
         get() = messagesRepo.messages
-            .map { messages -> messages?.count { it.isUnread } }
+            .map { messages ->
+                messages?.filter { it.isUnread }?.let { unread ->
+                    UnreadSummary(count = unread.size, singleUnreadId = unread.singleOrNull()?.id)
+                }
+            }
             .distinctUntilChanged()
 
     override suspend fun getUnreadCount(): Int? = when (val result = messagesRepo.getMessages()) {

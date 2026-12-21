@@ -10,6 +10,7 @@ import uk.gov.govuk.config.data.remote.model.PromoBanner
 import uk.gov.govuk.govkit.browser.Urls
 import uk.gov.govuk.home.navigation.HOME_CONTAINER_ROUTE
 import uk.gov.govuk.messages.navigation.MESSAGES_ROUTE
+import uk.gov.govuk.messages.navigation.navigateToMessagesDetail
 import uk.gov.govuk.settings.navigation.SETTINGS_GRAPH_ROUTE
 import uk.gov.govuk.topics.navigation.navigateToTopic
 import uk.gov.govuk.topics.navigation.navigateToTopicsEdit
@@ -57,7 +58,7 @@ internal fun homeWidgets(
                         count = it.count,
                         onClick = {
                             onWidgetClick(messagesTitle, null)
-                            navController.navigateToMessagesInSettingsTab()
+                            navController.navigateToMessagesInSettingsTab(it.singleUnreadId)
                         },
                         modifier = modifier
                     )
@@ -180,9 +181,12 @@ internal fun homeWidgets(
 
 /**
  * Opens Messages on the Settings tab, as though the user had gone there themselves, so back from
- * Messages lands on Settings rather than Home.
+ * Messages lands on Settings rather than Home. With [messageId] (exactly one unread, NOT-682) it
+ * also opens that message on top of the list, as iOS does, so back goes message, list, Settings.
  */
-private fun NavHostController.navigateToMessagesInSettingsTab() {
+private fun NavHostController.navigateToMessagesInSettingsTab(
+    messageId: String?
+) {
     // The same tab switch as the bottom nav, except it starts Settings afresh rather than
     // restoring wherever the user left it, so Messages always sits directly on top of Settings
     navigate(SETTINGS_GRAPH_ROUTE) {
@@ -194,4 +198,5 @@ private fun NavHostController.navigateToMessagesInSettingsTab() {
     navigate(MESSAGES_ROUTE) {
         launchSingleTop = true
     }
+    messageId?.let { navigateToMessagesDetail(it) }
 }

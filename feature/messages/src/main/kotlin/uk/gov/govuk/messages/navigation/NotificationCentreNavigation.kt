@@ -61,5 +61,11 @@ fun NavController.navigateToMessages() {
 fun NavController.navigateToMessagesDetail(
     message: Notification
 ) {
-    navigate("$MESSAGES_DETAIL_ROUTE/${message.id}")
+    navigateToMessagesDetail(message.id)
+}
+
+fun NavController.navigateToMessagesDetail(
+    messageId: String
+) {
+    navigate("$MESSAGES_DETAIL_ROUTE/$messageId")
 }

@@ -59,14 +59,14 @@ class DefaultMessagesFeatureTest {
     }
 
     @Test
-    fun `unreadCount is null when nothing has been fetched`() = runTest {
+    fun `unreadSummary is null when nothing has been fetched`() = runTest {
         every { messagesRepo.messages } returns flowOf(null)
 
-        assertNull(feature.unreadCount.first())
+        assertNull(feature.unreadSummary.first())
     }
 
     @Test
-    fun `unreadCount counts the unread messages from the last fetch`() = runTest {
+    fun `unreadSummary counts the unread messages from the last fetch, with no ID when more than one is unread`() = runTest {
         val metadata = Notification.Metadata(Notification.Metadata.Sender("test"))
         every { messagesRepo.messages } returns flowOf(
             listOf(
@@ -76,7 +76,30 @@ class DefaultMessagesFeatureTest {
             )
         )
 
-        assertEquals(2, feature.unreadCount.first())
+        assertEquals(UnreadSummary(count = 2, singleUnreadId = null), feature.unreadSummary.first())
+    }
+
+    @Test
+    fun `unreadSummary carries the ID when exactly one message is unread`() = runTest {
+        val metadata = Notification.Metadata(Notification.Metadata.Sender("test"))
+        every { messagesRepo.messages } returns flowOf(
+            listOf(
+                Notification("1", "T", "B", "READ", "2024-01-01T00:00:00Z", metadata = metadata),
+                Notification("2", "T", "B", "UNREAD", "2024-01-01T00:00:00Z", metadata = metadata)
+            )
+        )
+
+        assertEquals(UnreadSummary(count = 1, singleUnreadId = "2"), feature.unreadSummary.first())
+    }
+
+    @Test
+    fun `unreadSummary counts zero with no ID when every message is read`() = runTest {
+        val metadata = Notification.Metadata(Notification.Metadata.Sender("test"))
+        every { messagesRepo.messages } returns flowOf(
+            listOf(Notification("1", "T", "B", "READ", "2024-01-01T00:00:00Z", metadata = metadata))
+        )
+
+        assertEquals(UnreadSummary(count = 0, singleUnreadId = null), feature.unreadSummary.first())
     }
 
     @Test

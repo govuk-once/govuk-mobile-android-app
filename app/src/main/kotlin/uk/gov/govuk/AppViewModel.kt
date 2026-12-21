@@ -35,6 +35,7 @@ import uk.gov.govuk.data.model.Result.Success
 import uk.gov.govuk.dvla.data.DvlaRepo
 import uk.gov.govuk.login.data.LoginRepo
 import uk.gov.govuk.messages.MessagesFeature
+import uk.gov.govuk.messages.UnreadSummary
 import uk.gov.govuk.notifications.data.NotificationsRepo
 import uk.gov.govuk.notifications.navigation.NOTIFICATIONS_CONSENT_ON_NEXT_ROUTE
 import uk.gov.govuk.search.SearchFeature
@@ -75,8 +76,10 @@ internal class AppViewModel @Inject constructor(
 
     private val isHomeVisible = MutableStateFlow(false)
 
-    // The unread count Home draws its banner from. See trackHomeUnreadCount().
-    private val homeUnreadCount = MutableStateFlow<Int?>(null)
+    // The unread count Home draws its banner from, with the ID it opens when exactly one message
+    // is unread. Held together, so the banner can't open a different message than it counts.
+    // See trackHomeUnreadCount().
+    private val homeUnreadSummary = MutableStateFlow<UnreadSummary?>(null)
 
     enum class TimeoutEvent {
         WARNING,
@@ -113,14 +116,14 @@ internal class AppViewModel @Inject constructor(
     }
 
     /**
-     * Keeps [homeUnreadCount] in step with the messages cache, except while Home is on screen.
+     * Keeps [homeUnreadSummary] in step with the messages cache, except while Home is on screen.
      * Home then keeps the count it appeared with, so the unread banner never appears or
      * disappears in front of the user. Changes made meanwhile show the next time Home appears.
      */
     private suspend fun trackHomeUnreadCount() {
-        combine(messagesFeature.unreadCount, isHomeVisible) { count, isVisible -> count to isVisible }
+        combine(messagesFeature.unreadSummary, isHomeVisible) { summary, isVisible -> summary to isVisible }
             .filterNot { (_, isVisible) -> isVisible }
-            .collect { (count, _) -> homeUnreadCount.value = count }
+            .collect { (summary, _) -> homeUnreadSummary.value = summary }
     }
 
     /**
@@ -188,9 +191,9 @@ internal class AppViewModel @Inject constructor(
                     combine(
                         appRepo.suppressedHomeWidgets,
                         analyticsClient.isAnalyticsEnabledFlow,
-                        homeUnreadCount
-                    ) { suppressedWidgets, isAnalyticsEnabled, unreadCount ->
-                        updateHomeWidgets(suppressedWidgets, isAnalyticsEnabled, unreadCount)
+                        homeUnreadSummary
+                    ) { suppressedWidgets, isAnalyticsEnabled, unreadSummary ->
+                        updateHomeWidgets(suppressedWidgets, isAnalyticsEnabled, unreadSummary)
                     }.collect()
                 }
             }
@@ -303,7 +306,7 @@ internal class AppViewModel @Inject constructor(
     private fun updateHomeWidgets(
         suppressedWidgets: Set<String>,
         isAnalyticsEnabled: Boolean,
-        unreadMessagesCount: Int?
+        unreadSummary: UnreadSummary?
     ) {
         viewModelScope.launch {
             with(flagRepo) {
@@ -335,8 +338,8 @@ internal class AppViewModel @Inject constructor(
                 // Matches iOS: after every banner, and first of the other widgets. Only added
                 // when there's something unread, because Home spaces out every widget in its
                 // list, even one that draws nothing.
-                if (isMessagesEnabled() && unreadMessagesCount != null && unreadMessagesCount > 0) {
-                    widgets.add(HomeWidget.UnreadMessages(unreadMessagesCount))
+                if (isMessagesEnabled() && unreadSummary != null && unreadSummary.count > 0) {
+                    widgets.add(HomeWidget.UnreadMessages(unreadSummary.count, unreadSummary.singleUnreadId))
                 }
 
                 if (isTopicsEnabled()) {
