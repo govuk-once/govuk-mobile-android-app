@@ -157,20 +157,20 @@ internal fun CurrentPaymentsScreen(
                         }
                     }
                     item {
-                        Spacer(Modifier.height(24.dp))
+                        Spacer(Modifier.height(GovUkTheme.spacing.large))
                     }
                 }
 
                 if (onUrlClick != null) {
                     item {
                         UniversalCreditCard(onUrlClick = onUrlClick)
-                        Spacer(Modifier.height(24.dp))
+                        Spacer(Modifier.height(GovUkTheme.spacing.large))
                     }
                 }
 
                 item {
                     PersonalDetailsCard(personalDetailsName, onPersonalDetailsClick)
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(GovUkTheme.spacing.large))
                 }
             }
         }
@@ -460,37 +460,5 @@ internal fun CurrentPaymentsScreenPreview() {
             onUrlClick = { },
             modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.background)
         )
-    }
-}
-
-@Composable
-internal fun PersonalDetailsCard(
-    name: String?,
-    onClick: () -> Unit
-) {
-    Column(Modifier.fillMaxWidth()) {
-        Title3BoldLabel(text = stringResource(R.string.dwp_personal_details))
-        Spacer(Modifier.height(12.dp))
-        Card(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick),
-            colors = CardDefaults.cardColors(containerColor = GovUkTheme.colourScheme.surfaces.cardDefault)
-        ) {
-            Column(Modifier.padding(horizontal = 16.dp)) {
-                BodyRegularLabel(text = name ?: "", modifier = Modifier.padding(vertical = 16.dp))
-                ListDivider()
-                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BodyRegularLabel(
-                        text = stringResource(R.string.dwp_view_personal_details),
-                        modifier = Modifier.weight(1f),
-                        color = GovUkTheme.colourScheme.textAndIcons.link
-                    )
-                    Icon(
-                        painterResource(R.drawable.outline_keyboard_arrow_right_24),
-                        contentDescription = null,
-                        tint = GovUkTheme.colourScheme.textAndIcons.link
-                    )
-                }
-            }
-        }
     }
 }

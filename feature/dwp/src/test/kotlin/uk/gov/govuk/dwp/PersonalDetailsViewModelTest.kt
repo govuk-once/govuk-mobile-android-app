@@ -65,7 +65,7 @@ class PersonalDetailsViewModelTest {
             PersonalDetailsUiState.Success(
                 PersonalDetailsUiModel(
                     name = "Jane Doe",
-                    dateOfBirth = "1978-01-05",
+                    dateOfBirth = "5 January 1978",
                     nationalInsuranceNumber = "AB 12 34 56 C",
                     address = listOf("101 Street", "London", "SE23 6FH"),
                     mobilePhone = "07700900457",
@@ -101,7 +101,7 @@ class PersonalDetailsViewModelTest {
 
         assertEquals(
             PersonalDetailsUiState.Success(
-                PersonalDetailsUiModel(name = "Jane Doe", dateOfBirth = "1978-01-05")
+                PersonalDetailsUiModel(name = "Jane Doe", dateOfBirth = "5 January 1978")
             ),
             viewModel.uiState.value
         )

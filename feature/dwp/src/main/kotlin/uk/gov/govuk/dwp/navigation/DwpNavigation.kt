@@ -72,3 +72,7 @@ fun NavController.navigateToHistoricalPayments(
 ) {
     navigate("$HISTORICAL_PAYMENTS_BASE_ROUTE/${Uri.encode(benefitCode)}") { launchSingleTop = true }
 }
+
+fun NavController.navigateToPersonalDetails() {
+    navigate(PERSONAL_DETAILS_ROUTE) { launchSingleTop = true }
+}

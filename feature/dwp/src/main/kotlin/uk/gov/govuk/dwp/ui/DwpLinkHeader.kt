@@ -13,12 +13,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import uk.gov.govuk.data.identity.model.ServiceLinkStatus
 import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
+import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dwp.AwardDetailsUiState
 import uk.gov.govuk.dwp.BenefitTypesUiState
 import uk.gov.govuk.dwp.BenefitsViewModel
@@ -151,15 +151,15 @@ private fun BenefitsPaymentsContent(
                     onPaymentHistoryClick = onPaymentHistoryClick
                 )
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(GovUkTheme.spacing.large))
         }
 
         if (!benefitUrl.isNullOrEmpty()) {
             UniversalCreditCard(onUrlClick = { launchBrowser(benefitUrl) })
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(GovUkTheme.spacing.large))
         }
 
         PersonalDetailsCard(name = personalName, onClick = onPersonalDetailsClick)
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(GovUkTheme.spacing.large))
     }
 }

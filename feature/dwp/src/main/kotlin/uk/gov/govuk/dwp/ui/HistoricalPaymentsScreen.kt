@@ -176,7 +176,7 @@ internal fun HistoricalPaymentsScreen(
                         )
                     }
                 } else {
-                    item { Spacer(Modifier.height(24.dp)) }
+                    item { Spacer(Modifier.height(GovUkTheme.spacing.large)) }
                 }
             }
 
@@ -191,7 +191,7 @@ internal fun HistoricalPaymentsScreen(
             }
 
             item {
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(GovUkTheme.spacing.large))
             }
         }
     }

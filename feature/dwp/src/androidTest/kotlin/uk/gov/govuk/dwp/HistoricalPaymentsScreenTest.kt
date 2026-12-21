@@ -20,7 +20,6 @@ import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dwp.data.remote.model.PaymentsQueryData
 import uk.gov.govuk.dwp.ui.HistoricalPaymentsRoute
 import uk.gov.govuk.dwp.ui.HistoricalPaymentsScreen
-import uk.gov.govuk.dwp.util.historicalPayments
 
 class HistoricalPaymentsScreenTest {
     @get:Rule
@@ -139,7 +138,7 @@ class HistoricalPaymentsScreenTest {
                 HistoricalPaymentsScreen(
                     benefitCode = code,
                     benefitName = if (code == "DLA") "Disability Living Allowance" else "State Pension",
-                    frequency = "Usually every 4 weeks",
+                    benefitFrequency = "Usually every 4 weeks",
                     onUrlClick = {},
                     onBack = {},
                     paymentHistory = paymentHistory()
@@ -152,7 +151,16 @@ class HistoricalPaymentsScreenTest {
         benefitCode: String,
         count: Int
     ): List<PaymentsQueryData> {
-        val sample = historicalPayments().data.first { it.benefitShortName == benefitCode }
+        val sample = PaymentsQueryData(
+            deductionAmount = "0",
+            awardAmount = "150.00",
+            benefitName = if (benefitCode == "DLA") "Disability Living Allowance" else "State Pension",
+            benefitShortName = benefitCode,
+            amount = "150.00",
+            status = "PAID",
+            dueDate = "2026-10-01",
+            translatedDueDate = "1 October 2026"
+        )
         return (1..count).map { day ->
             sample.copy(
                 dueDate = "2026-10-${day.toString().padStart(2, '0')}",

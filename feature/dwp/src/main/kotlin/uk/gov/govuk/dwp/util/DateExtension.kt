@@ -39,3 +39,5 @@ fun LocalDate.toDistanceInWordsFormat(
 
     return "${date.format(dayMonthYearFormatter)} ($timeFrame)"
 }
+
+internal fun LocalDate.toSummaryDisplayFormat(): String = format(dayMonthYearFormatter)

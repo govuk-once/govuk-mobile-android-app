@@ -4,12 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import uk.gov.govuk.dwp.data.BenefitsRepo
 import uk.gov.govuk.dwp.data.remote.BenefitsResult
-import uk.gov.govuk.dwp.domain.plus
 import uk.gov.govuk.dwp.domain.toDomainModel
 import uk.gov.govuk.dwp.mapper.PersonalDetailsMapper
 import uk.gov.govuk.dwp.ui.model.PersonalDetailsUiModel
@@ -36,25 +36,27 @@ internal class PersonalDetailsViewModel @Inject constructor(
 
     private fun fetchPersonalDetails() {
         viewModelScope.launch {
-            val bioDetails = when (val bio = benefitsRepo.getCoreBio()) {
-                is BenefitsResult.Success -> bio.value.toDomainModel()
+            val bioRequest = async { benefitsRepo.getCoreBio() }
+            val preferencesRequest = async { benefitsRepo.getCitizenPreference() }
+            val ninoRequest = async { benefitsRepo.getNino() }
+
+            val bio = when (val result = bioRequest.await()) {
+                is BenefitsResult.Success -> result.value
                 is BenefitsResult.NotFound, is BenefitsResult.DeviceOffline, is BenefitsResult.Error -> null
             }
-            val contactDetails = when (val preferences = benefitsRepo.getCitizenPreference()) {
-                is BenefitsResult.Success -> preferences.value.toDomainModel()
+            val preferences = when (val result = preferencesRequest.await()) {
+                is BenefitsResult.Success -> result.value
                 is BenefitsResult.NotFound, is BenefitsResult.DeviceOffline, is BenefitsResult.Error -> null
             }
-            val ninoDetails = when (val nino = benefitsRepo.getNino()) {
-                is BenefitsResult.Success -> nino.value.toDomainModel()
+            val nino = when (val result = ninoRequest.await()) {
+                is BenefitsResult.Success -> result.value
                 is BenefitsResult.NotFound, is BenefitsResult.DeviceOffline, is BenefitsResult.Error -> null
             }
 
-            val details = listOfNotNull(bioDetails, contactDetails, ninoDetails)
-                .reduceOrNull { combined, next -> combined + next }
-            _uiState.value = if (details == null) {
+            _uiState.value = if (bio == null && preferences == null && nino == null) {
                 PersonalDetailsUiState.Error
             } else {
-                PersonalDetailsUiState.Success(mapper.toUiModel(details))
+                PersonalDetailsUiState.Success(mapper.toUiModel(toDomainModel(bio, preferences, nino)))
             }
         }
     }

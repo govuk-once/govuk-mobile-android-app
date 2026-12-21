@@ -91,6 +91,7 @@ import uk.gov.govuk.dwp.navigation.dwpGraph
 import uk.gov.govuk.dwp.navigation.navigateToCurrentPayments
 import uk.gov.govuk.dwp.navigation.navigateToDwpLinkIntro
 import uk.gov.govuk.dwp.navigation.navigateToHistoricalPayments
+import uk.gov.govuk.dwp.navigation.navigateToPersonalDetails
 import uk.gov.govuk.dwp.ui.DwpLinkHeader
 import uk.gov.govuk.govkit.browser.Urls
 import uk.gov.govuk.govkit.browser.rememberBrowserLauncher
@@ -744,7 +745,7 @@ private fun GovUkNavHost(
                                     onActionClick = { navController.navigateToDwpLinkIntro() },
                                     onShowTopicContent = onShowTopicContent,
                                     onPaymentHistoryClick = navController::navigateToHistoricalPayments,
-                                    onPersonalDetailsClick = { navController.navigate(PERSONAL_DETAILS_ROUTE) },
+                                    onPersonalDetailsClick = navController::navigateToPersonalDetails,
                                     launchBrowser = { url ->
                                         browserLauncher.launch(url) { showBrowserNotFoundAlert = true }
                                     }

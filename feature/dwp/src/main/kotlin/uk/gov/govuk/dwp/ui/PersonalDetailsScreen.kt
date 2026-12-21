@@ -7,11 +7,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -34,6 +37,8 @@ internal fun PersonalDetailsRoute(
 ) {
     val viewModel: PersonalDetailsViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // TODO: Loading and Error states both fall back to an empty model and user would see a blank screen, we need loading/error screen.
     val details = (state as? PersonalDetailsUiState.Success)?.details ?: PersonalDetailsUiModel()
     PersonalDetailsScreen(details = details, onBack = onBack, modifier = modifier)
 }
@@ -62,13 +67,20 @@ internal fun PersonalDetailsScreen(
         LazyColumn(
             Modifier.fillMaxWidth().padding(horizontal = GovUkTheme.spacing.medium)
         ) {
-            items(rows) { (label, value) ->
+            itemsIndexed(rows) { index, (label, value) ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
                     BodyBoldLabel(text = label)
                     Spacer(Modifier.height(4.dp))
-                    BodyRegularLabel(text = value)
+                    BodyRegularLabel(
+                        text = value,
+                        modifier = Modifier.semantics {
+                            text = AnnotatedString(value.replace('\n', ' '))
+                        }
+                    )
                 }
-                ListDivider()
+                if (index < rows.lastIndex) {
+                    ListDivider()
+                }
             }
         }
     }

@@ -9,7 +9,6 @@ import uk.gov.govuk.dwp.data.remote.model.CitizenPreferenceResponse
 import uk.gov.govuk.dwp.data.remote.model.CoreBioResponse
 import uk.gov.govuk.dwp.data.remote.model.NinoResponse
 import uk.gov.govuk.dwp.domain.PersonalDetails
-import uk.gov.govuk.dwp.domain.plus
 import uk.gov.govuk.dwp.domain.toDomainModel
 import uk.gov.govuk.dwp.ui.model.PersonalDetailsUiModel
 
@@ -18,24 +17,27 @@ class PersonalDetailsMapperTest {
 
     @Test
     fun `maps profile response models to personal details UI model`() {
-        val bio = CoreBioResponse(data = BioData("1978-01-05", "Jane", "Doe", "Ann")).toDomainModel()
-        val contact = CitizenPreferenceResponse(
-            CitizenPreferenceData(
-                mobileNumbers = listOf("07700900457"),
-                landlineNumbers = emptyList(),
-                emailAddresses = listOf("jane.doe@example.com"),
-                correspondenceIsResidential = true,
-                correspondenceAddresses = listOf("101 Street", "London", "SE23 6FH", ""),
-                reasonableAdjustments = emptyList()
+        val actual = mapper.toUiModel(
+            toDomainModel(
+                bio = CoreBioResponse(data = BioData("1978-01-05", "Jane", "Doe", "Ann")),
+                preferences = CitizenPreferenceResponse(
+                    CitizenPreferenceData(
+                        mobileNumbers = listOf("07700900457"),
+                        landlineNumbers = emptyList(),
+                        emailAddresses = listOf("jane.doe@example.com"),
+                        correspondenceIsResidential = true,
+                        correspondenceAddresses = listOf("101 Street", "London", "SE23 6FH", ""),
+                        reasonableAdjustments = emptyList()
+                    )
+                ),
+                nino = NinoResponse(CitizenIdentifier("NINO", "AB 12 34 56 C"))
             )
-        ).toDomainModel()
-        val identifier = NinoResponse(CitizenIdentifier("NINO", "AB 12 34 56 C")).toDomainModel()
-        val actual = mapper.toUiModel(bio + contact + identifier)
+        )
 
         assertEquals(
             PersonalDetailsUiModel(
                 name = "Jane Ann Doe",
-                dateOfBirth = "1978-01-05",
+                dateOfBirth = "5 January 1978",
                 nationalInsuranceNumber = "AB 12 34 56 C",
                 address = listOf("101 Street", "London", "SE23 6FH"),
                 mobilePhone = "07700900457",

@@ -1,6 +1,6 @@
 package uk.gov.govuk.dwp.ui.model
 
-data class PersonalDetailsUiModel(
+internal data class PersonalDetailsUiModel(
     val name: String? = null,
     val dateOfBirth: String? = null,
     val nationalInsuranceNumber: String? = null,
