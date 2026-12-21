@@ -61,11 +61,11 @@ fun FullScreenHeader(
     dismissStyle: HeaderDismissStyle = HeaderDismissStyle.None,
     actionStyle: HeaderActionStyle = HeaderActionStyle.None
 ) {
-    val dismissFocusRequester = remember { FocusRequester() }
+    val focusRequester = remember { FocusRequester() }
 
     LifecycleResumeEffect(Unit) {
-        if (dismissStyle is HeaderDismissStyle.DismissButton) {
-            dismissFocusRequester.requestFocus()
+        if (dismissStyle != HeaderDismissStyle.None || actionStyle != HeaderActionStyle.None) {
+            focusRequester.requestFocus()
         }
         onPauseOrDispose { }
     }
@@ -75,7 +75,7 @@ fun FullScreenHeader(
         text = text,
         dismissStyle = dismissStyle,
         actionStyle = actionStyle,
-        dismissFocusRequester = dismissFocusRequester
+        focusRequester = focusRequester
     )
 }
 
@@ -86,11 +86,11 @@ fun ChildPageHeader(
     dismissStyle: HeaderDismissStyle = HeaderDismissStyle.None,
     actionStyle: HeaderActionStyle = HeaderActionStyle.None
 ) {
-    val dismissFocusRequester = remember { FocusRequester() }
+    val focusRequester = remember { FocusRequester() }
 
     LifecycleResumeEffect(Unit) {
-        if (dismissStyle is HeaderDismissStyle.DismissButton) {
-            dismissFocusRequester.requestFocus()
+        if (dismissStyle != HeaderDismissStyle.None || actionStyle != HeaderActionStyle.None) {
+            focusRequester.requestFocus()
         }
         onPauseOrDispose { }
     }
@@ -103,7 +103,7 @@ fun ChildPageHeader(
         titleColour = GovUkTheme.colourScheme.textAndIcons.header,
         dismissStyle = dismissStyle,
         actionStyle = actionStyle,
-        dismissFocusRequester = dismissFocusRequester
+        focusRequester = focusRequester
     )
 }
 
@@ -131,7 +131,7 @@ private fun Header(
     titleColour: Color = GovUkTheme.colourScheme.textAndIcons.primary,
     dismissStyle: HeaderDismissStyle = HeaderDismissStyle.None,
     actionStyle: HeaderActionStyle = HeaderActionStyle.None,
-    dismissFocusRequester: FocusRequester? = null
+    focusRequester: FocusRequester? = null
 ) {
     Column(
         modifier
@@ -156,7 +156,7 @@ private fun Header(
                         altText = stringResource(dismissStyle.altText),
                         onClick = dismissStyle.onClick,
                         defaultContentColour = actionColour,
-                        modifier = dismissFocusRequester
+                        modifier = focusRequester
                             ?.let { Modifier.focusRequester(it) }
                             ?: Modifier
                     )
@@ -167,7 +167,12 @@ private fun Header(
 
                         HeaderTextButton(
                             actionStyle = actionStyle,
-                            actionColour = actionColour
+                            actionColour = actionColour,
+                            modifier = if (!hasDismissButton) {
+                                focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
+                            } else {
+                                Modifier
+                            }
                         )
                     }
                     is HeaderActionStyle.OverflowActionButton -> {
@@ -175,7 +180,14 @@ private fun Header(
 
                         OverflowButton(
                             onClick = actionStyle.onClick,
-                            modifier = Modifier.padding(end = GovUkTheme.spacing.medium),
+                            modifier = Modifier.padding(end = GovUkTheme.spacing.medium)
+                                .then(
+                                    if (!hasDismissButton) {
+                                        focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
+                                    } else {
+                                        Modifier
+                                    }
+                                ),
                             altText = actionStyle.altText,
                             background = actionColour
                         )
@@ -201,7 +213,8 @@ private fun Header(
 @Composable
 private fun HeaderTextButton(
     actionStyle: HeaderActionStyle.TextActionButton,
-    actionColour: Color
+    actionColour: Color,
+    modifier: Modifier = Modifier
 ) {
     val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
@@ -213,6 +226,7 @@ private fun HeaderTextButton(
     }
 
     TextButton(
+        modifier = modifier,
         onClick = actionStyle.onClick,
         interactionSource = interactionSource,
         colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
