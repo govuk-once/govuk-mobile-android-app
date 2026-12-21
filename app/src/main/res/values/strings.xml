@@ -78,4 +78,9 @@
     <string name="quarterly_feedback_title">Give feedback</string>
     <string name="quarterly_feedback_id">govuk_quarterly_survey</string>
     <string name="quarterly_feedback_trigger">Qualtrics quarterly survey</string>
+
+    <plurals name="unread_messages_banner_title">
+        <item quantity="one">You have %d unread message</item>
+        <item quantity="other">You have %d unread messages</item>
+    </plurals>
 </resources>

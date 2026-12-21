@@ -37,6 +37,7 @@ import uk.gov.govuk.data.model.Result
 import uk.gov.govuk.data.user.UserRepo
 import uk.gov.govuk.data.user.model.User
 import uk.gov.govuk.login.data.LoginRepo
+import uk.gov.govuk.messages.MessagesFeature
 import uk.gov.govuk.notifications.data.NotificationsRepo
 import uk.gov.govuk.terms.data.TermsRepo
 
@@ -52,6 +53,7 @@ class LoginViewModelTest {
     private val user = mockk<User>(relaxed = true)
     private val flagRepo = mockk<FlagRepo>(relaxed = true)
     private val termsRepo = mockk<TermsRepo>(relaxed = true)
+    private val messagesFeature = mockk<MessagesFeature>(relaxed = true)
     private val analyticsClient = mockk<AnalyticsClient>(relaxed = true)
     private val activity = mockk<FragmentActivity>(relaxed = true)
     private val dispatcher = UnconfinedTestDispatcher()
@@ -70,6 +72,7 @@ class LoginViewModelTest {
             userRepo,
             flagRepo,
             termsRepo,
+            messagesFeature,
             analyticsClient
         )
     }
@@ -644,6 +647,150 @@ class LoginViewModelTest {
             coVerify(exactly = 0) {
                 termsRepo.termsAccepted(any())
             }
+        }
+    }
+
+    private fun givenBiometricLogin() {
+        every { authRepo.isUserSignedIn() } returns true
+        coEvery { loginRepo.getRefreshTokenExpiryDate() } returns null
+        coEvery { loginRepo.getRefreshTokenIssuedAtDate() } returns null
+        coEvery { authRepo.refreshTokens(any(), any()) } returns flowOf(Loading, Success)
+    }
+
+    @Test
+    fun `Given messages are enabled, when biometric login is successful, then fetch messages before emitting login event`() {
+        givenBiometricLogin()
+        every { flagRepo.isMessagesEnabled() } returns true
+
+        runTest {
+            val events = mutableListOf<LoginEvent>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.loginCompleted.toList(events)
+            }
+            viewModel.init(activity)
+
+            coVerify(exactly = 1) { messagesFeature.refresh() }
+            assertTrue(events.first() is LoginEvent.BiometricLogin)
+        }
+    }
+
+    @Test
+    fun `Given messages are enabled, when web login is successful, then fetch messages before emitting login event`() {
+        coEvery { authRepo.handleAuthResponse(any()) } returns true
+        every { flagRepo.isMessagesEnabled() } returns true
+
+        runTest {
+            val events = mutableListOf<LoginEvent>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.loginCompleted.toList(events)
+            }
+            viewModel.onAuthResponse(null)
+
+            coVerify(exactly = 1) { messagesFeature.refresh() }
+            assertTrue(events.first() is LoginEvent.WebLogin)
+        }
+    }
+
+    @Test
+    fun `Given messages are disabled, when login is successful, then do not fetch messages`() {
+        coEvery { authRepo.handleAuthResponse(any()) } returns true
+        every { flagRepo.isMessagesEnabled() } returns false
+
+        runTest {
+            val events = mutableListOf<LoginEvent>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.loginCompleted.toList(events)
+            }
+            viewModel.onAuthResponse(null)
+
+            coVerify(exactly = 0) { messagesFeature.refresh() }
+            assertTrue(events.first() is LoginEvent.WebLogin)
+        }
+    }
+
+    @Test
+    fun `Given messages are enabled, when login is successful, then wait for the messages fetch before emitting login event`() {
+        coEvery { authRepo.handleAuthResponse(any()) } returns true
+        every { flagRepo.isMessagesEnabled() } returns true
+        coEvery { messagesFeature.refresh() } coAnswers {
+            delay(1000)
+            2
+        }
+
+        runTest {
+            val events = mutableListOf<LoginEvent>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.loginCompleted.toList(events)
+            }
+            viewModel.onAuthResponse(null)
+
+            assertTrue(events.isEmpty())
+
+            advanceUntilIdle()
+
+            assertTrue(events.first() is LoginEvent.WebLogin)
+        }
+    }
+
+    @Test
+    fun `Given flex and messages are enabled, when login is successful, then fetch messages while the user api call is in flight`() {
+        coEvery { authRepo.handleAuthResponse(any()) } returns true
+        every { flagRepo.isFlexEnabled() } returns true
+        every { flagRepo.isMessagesEnabled() } returns true
+        coEvery { userRepo.initUser() } coAnswers {
+            delay(1000)
+            Result.Success(user)
+        }
+
+        runTest {
+            viewModel.onAuthResponse(null)
+
+            coVerify(exactly = 1) { messagesFeature.refresh() }
+            coVerify(exactly = 0) { notificationsRepo.login() }
+
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { notificationsRepo.login() }
+        }
+    }
+
+    @Test
+    fun `Given flex and messages are enabled, when the messages fetch fails, then emit login event and do not log a user api error`() {
+        coEvery { authRepo.handleAuthResponse(any()) } returns true
+        every { flagRepo.isFlexEnabled() } returns true
+        every { flagRepo.isMessagesEnabled() } returns true
+        coEvery { userRepo.initUser() } returns Result.Success(user)
+        coEvery { messagesFeature.refresh() } returns null
+
+        runTest {
+            val events = mutableListOf<LoginEvent>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.loginCompleted.toList(events)
+            }
+            viewModel.onAuthResponse(null)
+
+            assertTrue(events.first() is LoginEvent.WebLogin)
+            coVerify(exactly = 1) { notificationsRepo.login() }
+            verify(exactly = 0) { analyticsClient.logException(any()) }
+        }
+    }
+
+    @Test
+    fun `Given flex and messages are enabled, when the user api call fails, then still fetch messages`() {
+        coEvery { authRepo.handleAuthResponse(any()) } returns true
+        every { flagRepo.isFlexEnabled() } returns true
+        every { flagRepo.isMessagesEnabled() } returns true
+        coEvery { userRepo.initUser() } returns Result.Error()
+
+        runTest {
+            val events = mutableListOf<LoginEvent>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.loginCompleted.toList(events)
+            }
+            viewModel.onAuthResponse(null)
+
+            coVerify(exactly = 1) { messagesFeature.refresh() }
+            assertTrue(events.first() is LoginEvent.WebLogin)
         }
     }
 }

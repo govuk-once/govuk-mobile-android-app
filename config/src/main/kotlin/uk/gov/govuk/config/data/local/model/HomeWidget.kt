@@ -12,6 +12,9 @@ sealed interface HomeWidget {
     data class Chat(
         val chatBanner: ChatBanner
     ) : HomeWidget
+    data class UnreadMessages(
+        val count: Int
+    ) : HomeWidget
     data object Search : HomeWidget
     data object RecentActivity : HomeWidget
     data object Topics : HomeWidget

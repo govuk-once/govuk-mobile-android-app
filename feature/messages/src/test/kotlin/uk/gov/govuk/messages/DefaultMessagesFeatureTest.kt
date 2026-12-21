@@ -2,9 +2,14 @@ package uk.gov.govuk.messages
 
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
@@ -50,6 +55,67 @@ class DefaultMessagesFeatureTest {
 
         coVerify(exactly = 1) {
             messagesRepo.updateMessage("msg-123", UpdateNotificationRequestBody.Status.READ)
+        }
+    }
+
+    @Test
+    fun `unreadCount is null when nothing has been fetched`() = runTest {
+        every { messagesRepo.messages } returns flowOf(null)
+
+        assertNull(feature.unreadCount.first())
+    }
+
+    @Test
+    fun `unreadCount counts the unread messages from the last fetch`() = runTest {
+        val metadata = Notification.Metadata(Notification.Metadata.Sender("test"))
+        every { messagesRepo.messages } returns flowOf(
+            listOf(
+                Notification("1", "T", "B", "UNREAD", "2024-01-01T00:00:00Z", metadata = metadata),
+                Notification("2", "T", "B", "READ", "2024-01-01T00:00:00Z", metadata = metadata),
+                Notification("3", "T", "B", "DELIVERED", "2024-01-01T00:00:00Z", metadata = metadata)
+            )
+        )
+
+        assertEquals(2, feature.unreadCount.first())
+    }
+
+    @Test
+    fun `refresh clears the cache before fetching`() = runTest {
+        coEvery { messagesRepo.getMessages() } returns Result.Success(emptyList())
+
+        feature.refresh()
+
+        coVerifyOrder {
+            messagesRepo.clear()
+            messagesRepo.getMessages()
+        }
+    }
+
+    @Test
+    fun `refresh returns the unread count`() = runTest {
+        val metadata = Notification.Metadata(Notification.Metadata.Sender("test"))
+        coEvery { messagesRepo.getMessages() } returns Result.Success(
+            listOf(
+                Notification("1", "T", "B", "UNREAD", "2024-01-01T00:00:00Z", metadata = metadata)
+            )
+        )
+
+        assertEquals(1, feature.refresh())
+    }
+
+    @Test
+    fun `refresh returns null when the fetch fails`() = runTest {
+        coEvery { messagesRepo.getMessages() } returns Result.Error()
+
+        assertNull(feature.refresh())
+    }
+
+    @Test
+    fun `clear clears the repo`() {
+        feature.clear()
+
+        verify(exactly = 1) {
+            messagesRepo.clear()
         }
     }
 }

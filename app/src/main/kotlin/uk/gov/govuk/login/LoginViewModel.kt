@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Date
 import javax.inject.Inject
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -23,6 +24,7 @@ import uk.gov.govuk.data.model.Result
 import uk.gov.govuk.data.model.Result.Success
 import uk.gov.govuk.data.user.UserRepo
 import uk.gov.govuk.login.data.LoginRepo
+import uk.gov.govuk.messages.MessagesFeature
 import uk.gov.govuk.notifications.data.NotificationsRepo
 import uk.gov.govuk.terms.data.TermsRepo
 
@@ -44,6 +46,7 @@ internal class LoginViewModel @Inject constructor(
     private val userRepo: UserRepo,
     private val flagRepo: FlagRepo,
     private val termsRepo: TermsRepo,
+    private val messagesFeature: MessagesFeature,
     private val analyticsClient: AnalyticsClient
 ) : ViewModel() {
 
@@ -127,7 +130,25 @@ internal class LoginViewModel @Inject constructor(
         }
     }
 
+    // Runs while the loading screen is showing, so Home has the unread count when it first draws
+    // and the unread banner never pops in. The two calls run side by side and neither's failure
+    // stops the other.
     private suspend fun attemptUserInitialisation() {
+        coroutineScope {
+            launch { initUser() }
+            launch { fetchMessages() }
+        }
+    }
+
+    private suspend fun fetchMessages() {
+        if (flagRepo.isMessagesEnabled()) {
+            // refresh() clears the cache first, so a failed fetch can't leave the previous
+            // user's messages behind for Home to show
+            messagesFeature.refresh()
+        }
+    }
+
+    private suspend fun initUser() {
         if (flagRepo.isFlexEnabled()) {
             when (val result = userRepo.initUser()) {
                 is Result.AuthError<*> -> logUserInitFailure("Auth error")

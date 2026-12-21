@@ -12,6 +12,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -364,6 +365,130 @@ class MessagesRepoTest {
 
         coVerify(exactly = 1) {
             api.deleteNotification("1")
+        }
+    }
+
+    // Messages flow
+
+    @Test
+    fun `Messages is null before anything is fetched`() = runTest {
+        assertNull(messagesRepo.messages.first())
+    }
+
+    @Test
+    fun `Messages emits the fetched messages`() = runTest {
+        coEvery { api.getNotifications() } returns getAllResponse
+        coEvery { getAllResponse.isSuccessful } returns true
+        coEvery { getAllResponse.body() } returns mockMessages
+
+        messagesRepo.getMessages()
+
+        assertEquals(mockMessages, messagesRepo.messages.first())
+    }
+
+    @Test
+    fun `Messages is null when the fetch fails`() = runTest {
+        coEvery { api.getNotifications() } returns getAllResponse
+        coEvery { getAllResponse.isSuccessful } returns false
+
+        messagesRepo.getMessages()
+
+        assertNull(messagesRepo.messages.first())
+    }
+
+    @Test
+    fun `Messages keeps the last fetched messages after the cache has expired`() = runTest {
+        coEvery { api.getNotifications() } returns getAllResponse
+        coEvery { getAllResponse.isSuccessful } returns true
+        coEvery { getAllResponse.body() } returns mockMessages
+
+        messagesRepo.getMessages()
+
+        every { mockDateProvider.date } returns Instant.now().plus(60, ChronoUnit.SECONDS)
+
+        assertEquals(mockMessages, messagesRepo.messages.first())
+    }
+
+    @Test
+    fun `Messages reflects a message marked as read`() = runTest {
+        coEvery { api.getNotifications() } returns getAllResponse
+        coEvery { getAllResponse.isSuccessful } returns true
+        coEvery { getAllResponse.body() } returns mockMessages
+
+        messagesRepo.getMessages()
+        messagesRepo.updateMessage("1", UpdateNotificationRequestBody.Status.READ)
+
+        val messages = messagesRepo.messages.first()!!
+        assertEquals(false, messages.first { it.id == "1" }.isUnread)
+    }
+
+    @Test
+    fun `Messages reflects a message marked as unread`() = runTest {
+        coEvery { api.getNotifications() } returns getAllResponse
+        coEvery { getAllResponse.isSuccessful } returns true
+        coEvery { getAllResponse.body() } returns mockMessages
+
+        messagesRepo.getMessages()
+        messagesRepo.updateMessage("1", UpdateNotificationRequestBody.Status.READ)
+        messagesRepo.updateMessage("1", UpdateNotificationRequestBody.Status.UNREAD)
+
+        val messages = messagesRepo.messages.first()!!
+        assertEquals(true, messages.first { it.id == "1" }.isUnread)
+    }
+
+    @Test
+    fun `Messages reflects a deleted message`() = runTest {
+        coEvery { api.getNotifications() } returns getAllResponse
+        coEvery { getAllResponse.isSuccessful } returns true
+        coEvery { getAllResponse.body() } returns mockMessages
+
+        messagesRepo.getMessages()
+        messagesRepo.deleteMessage("1")
+
+        val messages = messagesRepo.messages.first()!!
+        assertTrue(messages.none { it.id == "1" })
+    }
+
+    // Clear
+
+    @Test
+    fun `Clear empties messages`() = runTest {
+        coEvery { api.getNotifications() } returns getAllResponse
+        coEvery { getAllResponse.isSuccessful } returns true
+        coEvery { getAllResponse.body() } returns mockMessages
+
+        messagesRepo.getMessages()
+        messagesRepo.clear()
+
+        assertNull(messagesRepo.messages.first())
+    }
+
+    @Test
+    fun `Get notifications does not cache a fetch that was in flight when the cache was cleared`() = runTest {
+        coEvery { api.getNotifications() } coAnswers {
+            messagesRepo.clear()
+            getAllResponse
+        }
+        coEvery { getAllResponse.isSuccessful } returns true
+        coEvery { getAllResponse.body() } returns mockMessages
+
+        messagesRepo.getMessages()
+
+        assertNull(messagesRepo.messages.first())
+    }
+
+    @Test
+    fun `Get notifications performs API call after clear even when the cache had not expired`() = runTest {
+        coEvery { api.getNotifications() } returns getAllResponse
+        coEvery { getAllResponse.isSuccessful } returns true
+        coEvery { getAllResponse.body() } returns mockMessages
+
+        messagesRepo.getMessages()
+        messagesRepo.clear()
+        messagesRepo.getMessages()
+
+        coVerify(exactly = 2) {
+            api.getNotifications()
         }
     }
 }

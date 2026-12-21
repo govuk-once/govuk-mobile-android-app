@@ -227,6 +227,11 @@ private fun BottomNavScaffold(
     val currentNavParentRoute = navBackStackEntry?.destination?.parent?.route
     val currentRoute = navBackStackEntry?.destination?.route
 
+    val isHomeVisible = currentRoute == HOME_GRAPH_START_DESTINATION
+    LaunchedEffect(isHomeVisible) {
+        viewModel.onHomeVisibilityChanged(isHomeVisible)
+    }
+
     // status & system nav bars flags
     val isMessagesDetailRoute = currentNavParentRoute == MESSAGES_GRAPH_ROUTE &&
         currentRoute != MESSAGES_ROUTE // Cleaner than trying to work around the Detail route having a path parameter, but still not ideal
