@@ -25,7 +25,9 @@ internal class HomeViewModel @Inject constructor(
         private const val SCROLL_TEXT_CROWN = "crown"
     }
 
-    fun onHeaderScrolledTo(text: String) {
+    fun onHeaderScrolledTo(
+        text: String
+    ) {
         userScroll(text = text, type = SCROLL_TYPE_HEADER)
     }
 
@@ -33,7 +35,10 @@ internal class HomeViewModel @Inject constructor(
         userScroll(text = SCROLL_TEXT_CROWN, type = SCROLL_TYPE_CROWN)
     }
 
-    private fun userScroll(text: String, type: String) {
+    private fun userScroll(
+        text: String,
+        type: String
+    ) {
         if (scrollSession.markSent("$type:$text")) {
             analyticsClient.userScroll(
                 text = text,

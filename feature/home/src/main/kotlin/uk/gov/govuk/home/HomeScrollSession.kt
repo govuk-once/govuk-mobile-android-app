@@ -7,5 +7,7 @@ import javax.inject.Singleton
 internal class HomeScrollSession @Inject constructor() {
     private val sent = mutableSetOf<String>()
 
-    fun markSent(key: String): Boolean = sent.add(key)
+    fun markSent(
+        key: String
+    ): Boolean = sent.add(key)
 }
