@@ -61,14 +61,7 @@ fun FullScreenHeader(
     dismissStyle: HeaderDismissStyle = HeaderDismissStyle.None,
     actionStyle: HeaderActionStyle = HeaderActionStyle.None
 ) {
-    val focusRequester = remember { FocusRequester() }
-
-    LifecycleResumeEffect(Unit) {
-        if (dismissStyle != HeaderDismissStyle.None || actionStyle != HeaderActionStyle.None) {
-            focusRequester.requestFocus()
-        }
-        onPauseOrDispose { }
-    }
+    val focusRequester = headerFocusRequester(dismissStyle, actionStyle)
 
     Header(
         modifier = modifier,
@@ -86,14 +79,7 @@ fun ChildPageHeader(
     dismissStyle: HeaderDismissStyle = HeaderDismissStyle.None,
     actionStyle: HeaderActionStyle = HeaderActionStyle.None
 ) {
-    val focusRequester = remember { FocusRequester() }
-
-    LifecycleResumeEffect(Unit) {
-        if (dismissStyle != HeaderDismissStyle.None || actionStyle != HeaderActionStyle.None) {
-            focusRequester.requestFocus()
-        }
-        onPauseOrDispose { }
-    }
+    val focusRequester = headerFocusRequester(dismissStyle, actionStyle)
 
     Header(
         modifier = modifier,
@@ -114,12 +100,31 @@ fun ModalHeader(
     dismissStyle: HeaderDismissStyle = HeaderDismissStyle.None,
     actionStyle: HeaderActionStyle = HeaderActionStyle.None
 ) {
+    val focusRequester = headerFocusRequester(dismissStyle, actionStyle)
+
     Header(
         modifier = modifier,
         text = text,
         dismissStyle = dismissStyle,
-        actionStyle = actionStyle
+        actionStyle = actionStyle,
+        focusRequester = focusRequester
     )
+}
+
+@Composable
+private fun headerFocusRequester(
+    dismissStyle: HeaderDismissStyle,
+    actionStyle: HeaderActionStyle
+): FocusRequester {
+    val focusRequester = remember { FocusRequester() }
+
+    LifecycleResumeEffect(Unit) {
+        if (dismissStyle != HeaderDismissStyle.None || actionStyle != HeaderActionStyle.None) {
+            focusRequester.requestFocus()
+        }
+        onPauseOrDispose { }
+    }
+    return focusRequester
 }
 
 @Composable
