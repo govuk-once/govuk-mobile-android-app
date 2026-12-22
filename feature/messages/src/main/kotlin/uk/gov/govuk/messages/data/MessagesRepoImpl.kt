@@ -5,6 +5,10 @@ import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import uk.gov.govuk.data.auth.AuthRepo
 import uk.gov.govuk.data.model.Result
@@ -39,7 +43,27 @@ internal class MessagesRepoImpl @Inject constructor(
         ): Boolean = now.isAfter(lastUpdated.plus(30, ChronoUnit.SECONDS))
     }
 
-    private var notifications: CacheEntry<List<Message>>? = null
+    private val cache = MutableStateFlow<CacheEntry<List<Message>>?>(null)
+
+    // Every write goes through the StateFlow, so [messages] sees fetches, mutations and clears
+    private var notifications: CacheEntry<List<Message>>?
+        get() = cache.value
+        set(value) {
+            cache.value = value
+        }
+
+    override val messages: Flow<List<Message>?> = cache
+        .map { it?.value }
+        .distinctUntilChanged()
+
+    // Bumped by clear(), so a fetch that was in flight when the cache was cleared (e.g. by a
+    // sign-out) can't put the previous user's messages back
+    private var generation = 0
+
+    override fun clear() {
+        generation++
+        notifications = null
+    }
 
     @Suppress("ReturnCount")
     override suspend fun getMessages(): Result<List<Message>> {
@@ -49,11 +73,17 @@ internal class MessagesRepoImpl @Inject constructor(
             return Success(currNotifications.value)
         }
 
+        val requestGeneration = generation
+
         val res = safeAuthApiCall(apiCall = {
             notificationsApi.getNotifications()
         }, authRepo = authRepo)
 
         if (res is Success) {
+            if (requestGeneration != generation) {
+                return res
+            }
+
             val curr = notifications
 
             // Discard the fetch value if a mutation extended the expiry of the cached value

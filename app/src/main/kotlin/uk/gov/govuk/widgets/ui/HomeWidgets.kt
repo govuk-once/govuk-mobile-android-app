@@ -2,11 +2,16 @@ package uk.gov.govuk.widgets.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import uk.gov.govuk.config.data.local.model.HomeWidget
 import uk.gov.govuk.config.data.remote.model.Link
 import uk.gov.govuk.config.data.remote.model.PromoBanner
 import uk.gov.govuk.govkit.browser.Urls
+import uk.gov.govuk.home.navigation.HOME_CONTAINER_ROUTE
+import uk.gov.govuk.messages.navigation.MESSAGES_ROUTE
+import uk.gov.govuk.messages.navigation.navigateToMessagesDetail
+import uk.gov.govuk.settings.navigation.SETTINGS_GRAPH_ROUTE
 import uk.gov.govuk.topics.navigation.navigateToTopic
 import uk.gov.govuk.topics.navigation.navigateToTopicsEdit
 import uk.gov.govuk.topics.ui.widget.TopicsWidget
@@ -40,6 +45,21 @@ internal fun homeWidgets(
                         },
                         launchBrowser = launchBrowser,
                         onSuppressClick = onSuppressClick,
+                        modifier = modifier
+                    )
+                }
+            }
+
+            is HomeWidget.UnreadMessages -> {
+                widgets.add { modifier ->
+                    // Logged like the other widgets' taps, with the same text as iOS
+                    val messagesTitle = stringResource(uk.gov.govuk.messages.R.string.messages_title)
+                    UnreadMessagesBanner(
+                        count = it.count,
+                        onClick = {
+                            onWidgetClick(messagesTitle, null)
+                            navController.navigateToMessagesInSettingsTab(it.singleUnreadId)
+                        },
                         modifier = modifier
                     )
                 }
@@ -157,4 +177,26 @@ internal fun homeWidgets(
         }
     }
     return widgets
+}
+
+/**
+ * Opens Messages on the Settings tab, as though the user had gone there themselves, so back from
+ * Messages lands on Settings rather than Home. With [messageId] (exactly one unread, NOT-682) it
+ * also opens that message on top of the list, as iOS does, so back goes message, list, Settings.
+ */
+private fun NavHostController.navigateToMessagesInSettingsTab(
+    messageId: String?
+) {
+    // The same tab switch as the bottom nav, except it starts Settings afresh rather than
+    // restoring wherever the user left it, so Messages always sits directly on top of Settings
+    navigate(SETTINGS_GRAPH_ROUTE) {
+        popUpTo(HOME_CONTAINER_ROUTE) {
+            saveState = true
+        }
+        launchSingleTop = true
+    }
+    navigate(MESSAGES_ROUTE) {
+        launchSingleTop = true
+    }
+    messageId?.let { navigateToMessagesDetail(it) }
 }

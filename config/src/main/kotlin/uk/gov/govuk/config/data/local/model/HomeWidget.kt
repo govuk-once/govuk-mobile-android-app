@@ -12,6 +12,11 @@ sealed interface HomeWidget {
     data class Chat(
         val chatBanner: ChatBanner
     ) : HomeWidget
+    data class UnreadMessages(
+        val count: Int,
+        // Set when exactly one message is unread, so the banner opens it directly (NOT-682)
+        val singleUnreadId: String? = null
+    ) : HomeWidget
     data object Search : HomeWidget
     data object RecentActivity : HomeWidget
     data object Topics : HomeWidget

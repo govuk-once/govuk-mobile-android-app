@@ -15,6 +15,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -51,6 +52,7 @@ import uk.gov.govuk.data.model.Result.Success
 import uk.gov.govuk.dvla.data.DvlaRepo
 import uk.gov.govuk.login.data.LoginRepo
 import uk.gov.govuk.messages.MessagesFeature
+import uk.gov.govuk.messages.UnreadSummary
 import uk.gov.govuk.notifications.data.NotificationsRepo
 import uk.gov.govuk.search.SearchFeature
 import uk.gov.govuk.terms.data.TermsAcceptanceState
@@ -100,6 +102,7 @@ class AppViewModelTest {
         every { flagRepo.isTopicsEnabled() } returns false
         every { flagRepo.isNotificationsEnabled() } returns false
         every { dvlaRepo.linkState } returns MutableStateFlow(ServiceLinkStatus.UNLINKED)
+        every { messagesFeature.unreadSummary } returns MutableStateFlow(null)
 
         viewModel = AppViewModel(
             timeoutManager,
@@ -1245,6 +1248,245 @@ class AppViewModelTest {
     }
 
     @Test
+    fun `When sign out, then clear messages`() = runTest(dispatcher) {
+        viewModel.onSignOut()
+
+        verify(exactly = 1) {
+            messagesFeature.clear()
+        }
+    }
+
+    private fun createViewModelWithUnreadCount(
+        unreadCount: MutableStateFlow<Int?>
+    ): AppViewModel {
+        every { messagesFeature.unreadSummary } returns unreadCount.map { count -> count?.let { UnreadSummary(it, null) } }
+        return createAppViewModel()
+    }
+
+    private fun createViewModelWithUnreadSummary(
+        unreadSummary: MutableStateFlow<UnreadSummary?>
+    ): AppViewModel {
+        every { messagesFeature.unreadSummary } returns unreadSummary
+        return createAppViewModel()
+    }
+
+    private fun createAppViewModel() = AppViewModel(
+        timeoutManager, appRepo, loginRepo, termsRepo, configRepo, flagRepo, authRepo, topicsFeature,
+        localFeature, searchFeature, visited, chatFeature, analyticsClient, notificationsRepo, dvlaRepo, identityRepo, messagesFeature,
+        context
+    )
+
+    @Test
+    fun `Given messages are enabled and there are unread messages, When init, then the unread messages widget follows every banner and leads the other widgets`() {
+        val emergencyBanner = EmergencyBanner(
+            id = "emergency",
+            title = "Title",
+            body = "Body",
+            link = Link("Link Title", "http://emergency"),
+            allowsDismissal = true
+        )
+        val chatBanner = ChatBanner("chat_banner_id", "", "", Link("", ""))
+        val promoBanner = PromoBanner(
+            id = "promo",
+            title = "Title",
+            body = "Body",
+            link = Link("Link Title", "http://promo")
+        )
+        every { flagRepo.isMessagesEnabled() } returns true
+        every { flagRepo.isChatEnabled() } returns true
+        every { flagRepo.isTopicsEnabled() } returns true
+        every { configRepo.emergencyBanners } returns listOf(emergencyBanner)
+        every { configRepo.chatBanner } returns chatBanner
+        every { configRepo.promoBanners } returns listOf(promoBanner)
+
+        val viewModel = createViewModelWithUnreadCount(MutableStateFlow(3))
+
+        runTest {
+            val homeWidgets = viewModel.homeWidgets.first { it != null }!!
+            val expectedOrder = listOf(
+                HomeWidget.Banner(emergencyBanner),
+                HomeWidget.Chat(chatBanner),
+                HomeWidget.Promo(promoBanner),
+                HomeWidget.UnreadMessages(3),
+                HomeWidget.Topics
+            )
+            assertEquals(expectedOrder, homeWidgets.filter { it in expectedOrder })
+        }
+    }
+
+    @Test
+    fun `Given messages are enabled and there are no unread messages, When init, then home widgets do not contain the unread messages widget`() {
+        every { flagRepo.isMessagesEnabled() } returns true
+
+        val viewModel = createViewModelWithUnreadCount(MutableStateFlow(0))
+
+        runTest {
+            val homeWidgets = viewModel.homeWidgets.first { it != null }!!
+            assertFalse(homeWidgets.any { it is HomeWidget.UnreadMessages })
+        }
+    }
+
+    @Test
+    fun `Given messages are enabled and the unread count is unknown, When init, then home widgets do not contain the unread messages widget`() {
+        every { flagRepo.isMessagesEnabled() } returns true
+
+        val viewModel = createViewModelWithUnreadCount(MutableStateFlow(null))
+
+        runTest {
+            val homeWidgets = viewModel.homeWidgets.first { it != null }!!
+            assertFalse(homeWidgets.any { it is HomeWidget.UnreadMessages })
+        }
+    }
+
+    @Test
+    fun `Given messages are disabled, When init, then home widgets do not contain the unread messages widget`() {
+        every { flagRepo.isMessagesEnabled() } returns false
+
+        val viewModel = createViewModelWithUnreadCount(MutableStateFlow(3))
+
+        runTest {
+            val homeWidgets = viewModel.homeWidgets.first { it != null }!!
+            assertFalse(homeWidgets.any { it is HomeWidget.UnreadMessages })
+        }
+    }
+
+    @Test
+    fun `Given exactly one unread message, When init, then the unread messages widget carries its ID`() {
+        every { flagRepo.isMessagesEnabled() } returns true
+
+        val viewModel = createViewModelWithUnreadSummary(MutableStateFlow(UnreadSummary(1, "message-1")))
+
+        runTest {
+            assertTrue(viewModel.homeWidgets.value!!.contains(HomeWidget.UnreadMessages(1, "message-1")))
+        }
+    }
+
+    @Test
+    fun `Given Home is visible, When a different message is the only unread one, then the unread messages widget keeps its ID with its count until Home is left`() {
+        every { flagRepo.isMessagesEnabled() } returns true
+        val unreadSummary = MutableStateFlow<UnreadSummary?>(UnreadSummary(1, "message-1"))
+
+        val viewModel = createViewModelWithUnreadSummary(unreadSummary)
+
+        runTest {
+            viewModel.onHomeVisibilityChanged(true)
+
+            unreadSummary.value = UnreadSummary(1, "message-2")
+            assertTrue(viewModel.homeWidgets.value!!.contains(HomeWidget.UnreadMessages(1, "message-1")))
+
+            viewModel.onHomeVisibilityChanged(false)
+            assertTrue(viewModel.homeWidgets.value!!.contains(HomeWidget.UnreadMessages(1, "message-2")))
+        }
+    }
+
+    @Test
+    fun `Given Home is not visible, When the unread count changes, then the unread messages widget follows it`() {
+        every { flagRepo.isMessagesEnabled() } returns true
+        val unreadCount = MutableStateFlow<Int?>(3)
+
+        val viewModel = createViewModelWithUnreadCount(unreadCount)
+
+        runTest {
+            unreadCount.value = 1
+            assertTrue(viewModel.homeWidgets.value!!.contains(HomeWidget.UnreadMessages(1)))
+
+            unreadCount.value = 0
+            assertFalse(viewModel.homeWidgets.value!!.any { it is HomeWidget.UnreadMessages })
+        }
+    }
+
+    @Test
+    fun `Given Home is visible, When the unread count changes, then the unread messages widget keeps its count until Home is left`() {
+        every { flagRepo.isMessagesEnabled() } returns true
+        val unreadCount = MutableStateFlow<Int?>(3)
+
+        val viewModel = createViewModelWithUnreadCount(unreadCount)
+
+        runTest {
+            viewModel.onHomeVisibilityChanged(true)
+
+            unreadCount.value = 0
+            assertTrue(viewModel.homeWidgets.value!!.contains(HomeWidget.UnreadMessages(3)))
+
+            unreadCount.value = 5
+            assertTrue(viewModel.homeWidgets.value!!.contains(HomeWidget.UnreadMessages(3)))
+
+            viewModel.onHomeVisibilityChanged(false)
+            assertTrue(viewModel.homeWidgets.value!!.contains(HomeWidget.UnreadMessages(5)))
+        }
+    }
+
+    @Test
+    fun `Given no unread messages, When a message is marked as unread away from Home and Home is shown again, then the unread messages widget is added`() {
+        every { flagRepo.isMessagesEnabled() } returns true
+        val unreadCount = MutableStateFlow<Int?>(0)
+
+        val viewModel = createViewModelWithUnreadCount(unreadCount)
+
+        runTest {
+            viewModel.onHomeVisibilityChanged(true)
+            assertFalse(viewModel.homeWidgets.value!!.any { it is HomeWidget.UnreadMessages })
+
+            viewModel.onHomeVisibilityChanged(false)
+            unreadCount.value = 1
+
+            viewModel.onHomeVisibilityChanged(true)
+            assertTrue(viewModel.homeWidgets.value!!.contains(HomeWidget.UnreadMessages(1)))
+        }
+    }
+
+    @Test
+    fun `Given Home is visible, When the messages are read elsewhere and Home is shown again, then the unread messages widget is removed`() {
+        every { flagRepo.isMessagesEnabled() } returns true
+        val unreadCount = MutableStateFlow<Int?>(1)
+
+        val viewModel = createViewModelWithUnreadCount(unreadCount)
+
+        runTest {
+            viewModel.onHomeVisibilityChanged(true)
+            viewModel.onHomeVisibilityChanged(false)
+
+            unreadCount.value = 0
+
+            viewModel.onHomeVisibilityChanged(true)
+            assertFalse(viewModel.homeWidgets.value!!.any { it is HomeWidget.UnreadMessages })
+        }
+    }
+
+    @Test
+    fun `Given messages are enabled, When Home becomes visible, then refresh the unread count if stale`() = runTest(dispatcher) {
+        every { flagRepo.isMessagesEnabled() } returns true
+
+        viewModel.onHomeVisibilityChanged(true)
+
+        coVerify(exactly = 1) {
+            messagesFeature.getUnreadCount()
+        }
+    }
+
+    @Test
+    fun `Given messages are enabled, When Home stops being visible, then do not refresh the unread count`() = runTest(dispatcher) {
+        every { flagRepo.isMessagesEnabled() } returns true
+
+        viewModel.onHomeVisibilityChanged(false)
+
+        coVerify(exactly = 0) {
+            messagesFeature.getUnreadCount()
+        }
+    }
+
+    @Test
+    fun `Given messages are disabled, When Home becomes visible, then do not refresh the unread count`() = runTest(dispatcher) {
+        every { flagRepo.isMessagesEnabled() } returns false
+
+        viewModel.onHomeVisibilityChanged(true)
+
+        coVerify(exactly = 0) {
+            messagesFeature.getUnreadCount()
+        }
+    }
+
+    @Test
     fun `When notification read, then messages feature marks it as read`() = runTest(dispatcher) {
         viewModel.onNotificationRead("notification-id")
 
@@ -1373,4 +1615,75 @@ class AppViewModelTest {
             )
         }
     }
+
+    @Test
+    fun `Given a national and a local emergency alert and unread messages, When init, then the unread messages widget follows both alerts`() {
+        every { flagRepo.isMessagesEnabled() } returns true
+        every { configRepo.emergencyBanners } returns listOf(nationalAlert, localAlert)
+
+        val viewModel = createViewModelWithUnreadCount(MutableStateFlow(2))
+
+        runTest {
+            val alertsAndMessages = viewModel.homeWidgets.value!!.filter {
+                it is HomeWidget.Banner || it is HomeWidget.UnreadMessages
+            }
+            assertEquals(
+                listOf(
+                    HomeWidget.Banner(nationalAlert),
+                    HomeWidget.Banner(localAlert),
+                    HomeWidget.UnreadMessages(2)
+                ),
+                alertsAndMessages
+            )
+        }
+    }
+
+    @Test
+    fun `Given Home is visible, When an alert is dismissed, then the unread messages widget keeps its count until Home is left`() {
+        every { flagRepo.isMessagesEnabled() } returns true
+        every { configRepo.emergencyBanners } returns listOf(nationalAlert, localAlert)
+        val suppressedWidgets = MutableStateFlow<Set<String>>(emptySet())
+        every { appRepo.suppressedHomeWidgets } returns suppressedWidgets
+        coEvery { appRepo.suppressHomeWidget(any()) } answers {
+            suppressedWidgets.value = suppressedWidgets.value + firstArg<String>()
+        }
+        val unreadCount = MutableStateFlow<Int?>(2)
+
+        val viewModel = createViewModelWithUnreadCount(unreadCount)
+
+        runTest {
+            viewModel.onHomeVisibilityChanged(true)
+
+            // Everything is read elsewhere while Home is on screen, then an alert is dismissed,
+            // which rebuilds Home's widgets
+            unreadCount.value = 0
+            viewModel.onSuppressWidgetClick(nationalAlert.id, "text", "section")
+
+            val widgets = viewModel.homeWidgets.value!!
+            assertFalse(widgets.contains(HomeWidget.Banner(nationalAlert)))
+            assertTrue(widgets.contains(HomeWidget.Banner(localAlert)))
+            assertTrue(widgets.contains(HomeWidget.UnreadMessages(2)))
+
+            viewModel.onHomeVisibilityChanged(false)
+            assertFalse(viewModel.homeWidgets.value!!.any { it is HomeWidget.UnreadMessages })
+        }
+    }
+
+    private val nationalAlert = EmergencyBanner(
+        id = "national",
+        title = "National emergency",
+        body = "Body",
+        link = null,
+        type = EmergencyBannerType.NATIONAL_EMERGENCY,
+        allowsDismissal = true
+    )
+
+    private val localAlert = EmergencyBanner(
+        id = "local",
+        title = "Local emergency",
+        body = "Body",
+        link = null,
+        type = EmergencyBannerType.LOCAL_EMERGENCY,
+        allowsDismissal = false
+    )
 }

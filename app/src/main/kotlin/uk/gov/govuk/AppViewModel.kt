@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import uk.gov.govuk.analytics.AnalyticsClient
@@ -34,6 +35,7 @@ import uk.gov.govuk.data.model.Result.Success
 import uk.gov.govuk.dvla.data.DvlaRepo
 import uk.gov.govuk.login.data.LoginRepo
 import uk.gov.govuk.messages.MessagesFeature
+import uk.gov.govuk.messages.UnreadSummary
 import uk.gov.govuk.notifications.data.NotificationsRepo
 import uk.gov.govuk.notifications.navigation.NOTIFICATIONS_CONSENT_ON_NEXT_ROUTE
 import uk.gov.govuk.search.SearchFeature
@@ -72,6 +74,13 @@ internal class AppViewModel @Inject constructor(
     private val _homeWidgets: MutableStateFlow<List<HomeWidget>?> = MutableStateFlow(null)
     internal val homeWidgets = _homeWidgets.asStateFlow()
 
+    private val isHomeVisible = MutableStateFlow(false)
+
+    // The unread count Home draws its banner from, with the ID it opens when exactly one message
+    // is unread. Held together, so the banner can't open a different message than it counts.
+    // See trackHomeUnreadCount().
+    private val homeUnreadSummary = MutableStateFlow<UnreadSummary?>(null)
+
     enum class TimeoutEvent {
         WARNING,
         TIMEOUT
@@ -98,7 +107,38 @@ internal class AppViewModel @Inject constructor(
         analyticsClient.isUserSessionActive = { authRepo.isUserSessionActive() }
 
         viewModelScope.launch {
+            trackHomeUnreadCount()
+        }
+
+        viewModelScope.launch {
             initWithConfig()
+        }
+    }
+
+    /**
+     * Keeps [homeUnreadSummary] in step with the messages cache, except while Home is on screen.
+     * Home then keeps the count it appeared with, so the unread banner never appears or
+     * disappears in front of the user. Changes made meanwhile show the next time Home appears.
+     */
+    private suspend fun trackHomeUnreadCount() {
+        combine(messagesFeature.unreadSummary, isHomeVisible) { summary, isVisible -> summary to isVisible }
+            .filterNot { (_, isVisible) -> isVisible }
+            .collect { (summary, _) -> homeUnreadSummary.value = summary }
+    }
+
+    /**
+     * Called whenever Home comes on or goes off screen.
+     */
+    fun onHomeVisibilityChanged(
+        isVisible: Boolean
+    ) {
+        isHomeVisible.value = isVisible
+        if (isVisible && flagRepo.isMessagesEnabled()) {
+            // Only fetches if the cache is stale. While Home is on screen the result is held
+            // back by trackHomeUnreadCount(), and shows the next time Home appears.
+            viewModelScope.launch {
+                messagesFeature.getUnreadCount()
+            }
         }
     }
 
@@ -150,9 +190,10 @@ internal class AppViewModel @Inject constructor(
 
                     combine(
                         appRepo.suppressedHomeWidgets,
-                        analyticsClient.isAnalyticsEnabledFlow
-                    ) { suppressedWidgets, isAnalyticsEnabled ->
-                        updateHomeWidgets(suppressedWidgets, isAnalyticsEnabled)
+                        analyticsClient.isAnalyticsEnabledFlow,
+                        homeUnreadSummary
+                    ) { suppressedWidgets, isAnalyticsEnabled, unreadSummary ->
+                        updateHomeWidgets(suppressedWidgets, isAnalyticsEnabled, unreadSummary)
                     }.collect()
                 }
             }
@@ -264,7 +305,8 @@ internal class AppViewModel @Inject constructor(
     @Suppress("CyclomaticComplexMethod")
     private fun updateHomeWidgets(
         suppressedWidgets: Set<String>,
-        isAnalyticsEnabled: Boolean
+        isAnalyticsEnabled: Boolean,
+        unreadSummary: UnreadSummary?
     ) {
         viewModelScope.launch {
             with(flagRepo) {
@@ -291,6 +333,13 @@ internal class AppViewModel @Inject constructor(
                     if (!suppressedWidgets.contains(promoBanner.id)) {
                         widgets.add(HomeWidget.Promo(promoBanner = promoBanner))
                     }
+                }
+
+                // Matches iOS: after every banner, and first of the other widgets. Only added
+                // when there's something unread, because Home spaces out every widget in its
+                // list, even one that draws nothing.
+                if (isMessagesEnabled() && unreadSummary != null && unreadSummary.count > 0) {
+                    widgets.add(HomeWidget.UnreadMessages(unreadSummary.count, unreadSummary.singleUnreadId))
                 }
 
                 if (isTopicsEnabled()) {
@@ -456,6 +505,9 @@ internal class AppViewModel @Inject constructor(
 
     fun onSignOut() {
         notificationsRepo.logout()
+        // Don't keep the signed-out user's messages in memory. Not cleared in onLogin()'s
+        // different-user block: that runs after LoginViewModel has fetched the new user's messages.
+        messagesFeature.clear()
     }
 
     private suspend fun handleNotificationsOnResume(

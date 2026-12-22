@@ -63,8 +63,12 @@ internal fun HomeRoute(
     )
 }
 
+/**
+ * Home's layout around the given widgets. Public so the app can draw its real widgets inside it
+ * for screenshot tests, e.g. alerts with the unread messages banner.
+ */
 @Composable
-private fun HomeScreen(
+fun HomeScreen(
     widgets: List<@Composable (Modifier) -> Unit>,
     onPageView: () -> Unit,
     modifier: Modifier = Modifier,
