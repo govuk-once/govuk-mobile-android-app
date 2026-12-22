@@ -59,9 +59,10 @@ import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dwp.AwardDetailsUiState
 import uk.gov.govuk.dwp.BenefitTypesUiState
 import uk.gov.govuk.dwp.BenefitsViewModel
+import uk.gov.govuk.dwp.PersonalDetailsUiState
+import uk.gov.govuk.dwp.PersonalDetailsViewModel
 import uk.gov.govuk.dwp.R
 import uk.gov.govuk.dwp.data.remote.model.AwardBenefit
-import uk.gov.govuk.dwp.data.remote.model.AwardData
 import uk.gov.govuk.dwp.data.remote.model.AwardDetailsResponse
 import uk.gov.govuk.dwp.data.remote.model.BenefitTypeResponse
 import uk.gov.govuk.dwp.data.remote.model.Payment
@@ -71,12 +72,17 @@ import uk.gov.govuk.dwp.util.toDistanceInWordsFormat
 @Composable
 internal fun CurrentPaymentsRoute(
     onPaymentHistoryClick: (String) -> Unit,
+    onPersonalDetailsClick: () -> Unit,
     launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val viewModel: BenefitsViewModel = hiltViewModel()
-    val benefitTypesState by viewModel.benefitTypesState.collectAsStateWithLifecycle()
-    val awardDetailsState by viewModel.awardDetailsState.collectAsStateWithLifecycle()
+    val personalDetailsViewModel: PersonalDetailsViewModel = hiltViewModel()
+    val personalDetailsState by personalDetailsViewModel.uiState.collectAsStateWithLifecycle()
+    val personalDetailsName = (personalDetailsState as? PersonalDetailsUiState.Success)?.details?.name
+
+    val benefitsViewModel: BenefitsViewModel = hiltViewModel()
+    val benefitTypesState by benefitsViewModel.benefitTypesState.collectAsStateWithLifecycle()
+    val awardDetailsState by benefitsViewModel.awardDetailsState.collectAsStateWithLifecycle()
 
     val awardDetails = (awardDetailsState as? AwardDetailsUiState.Loaded)?.awardDetails
     val benefitTypes = (benefitTypesState as? BenefitTypesUiState.Loaded)?.benefitTypes
@@ -88,6 +94,8 @@ internal fun CurrentPaymentsRoute(
             awardDetails = awardDetails,
             benefitTypes = benefitTypes,
             onPaymentHistoryClick = onPaymentHistoryClick,
+            personalDetailsName = personalDetailsName,
+            onPersonalDetailsClick = onPersonalDetailsClick,
             onUrlClick = benefitType?.url?.let { url -> { launchBrowser(url) } },
             modifier = modifier
         )
@@ -99,6 +107,8 @@ internal fun CurrentPaymentsScreen(
     awardDetails: AwardDetailsResponse,
     benefitTypes: List<BenefitTypeResponse>,
     onPaymentHistoryClick: (String) -> Unit,
+    personalDetailsName: String?,
+    onPersonalDetailsClick: () -> Unit,
     onUrlClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
@@ -125,9 +135,10 @@ internal fun CurrentPaymentsScreen(
                     )
                 }
 
-                for (payment in awardDetails.data.upcoming.data) {
+                for (payment in awardDetails.upcoming?.data.orEmpty()) {
                     item {
-                        val benefitCode = payment.amountsPerBenefitCode.first().benefitShortName
+                        val benefitCode = payment.amountsPerBenefitCode.firstOrNull()?.benefitShortName
+                        if (benefitCode == null) return@item
                         val benefitType = benefitTypes.find {
                             it.code.equals(benefitCode, ignoreCase = true)
                         }
@@ -146,15 +157,20 @@ internal fun CurrentPaymentsScreen(
                         }
                     }
                     item {
-                        Spacer(Modifier.height(24.dp))
+                        Spacer(Modifier.height(GovUkTheme.spacing.large))
                     }
                 }
 
                 if (onUrlClick != null) {
                     item {
                         UniversalCreditCard(onUrlClick = onUrlClick)
-                        Spacer(Modifier.height(24.dp))
+                        Spacer(Modifier.height(GovUkTheme.spacing.large))
                     }
+                }
+
+                item {
+                    PersonalDetailsCard(personalDetailsName, onPersonalDetailsClick)
+                    Spacer(Modifier.height(GovUkTheme.spacing.large))
                 }
             }
         }
@@ -412,22 +428,20 @@ private fun PaymentHistory(
 private fun awardDetailsResponse(): AwardDetailsResponse = AwardDetailsResponse(
     status = "",
     statusCode = "",
-    data = AwardData(
-        lastIssued = Payment(
-            status = "",
-            statusCode = "",
-            data = emptyList()
-        ),
-        upcoming = Payment(
-            status = "",
-            statusCode = "",
-            data = emptyList()
-        ),
-        awardDetail = AwardBenefit(
-            status = "",
-            statusCode = "",
-            data = emptyList()
-        )
+    lastIssued = Payment(
+        status = "",
+        statusCode = "",
+        data = emptyList()
+    ),
+    upcoming = Payment(
+        status = "",
+        statusCode = "",
+        data = emptyList()
+    ),
+    awardDetail = AwardBenefit(
+        status = "",
+        statusCode = "",
+        data = emptyList()
     )
 )
 
@@ -439,6 +453,8 @@ internal fun CurrentPaymentsScreenPreview() {
             awardDetails = awardDetailsResponse(),
             benefitTypes = emptyList(),
             onPaymentHistoryClick = {},
+            personalDetailsName = null,
+            onPersonalDetailsClick = {},
             onUrlClick = { },
             modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.background)
         )

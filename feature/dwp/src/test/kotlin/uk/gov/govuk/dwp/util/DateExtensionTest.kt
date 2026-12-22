@@ -109,4 +109,15 @@ class DateExtensionTest {
         assertEquals("1 April 2024 (2 years ago)", date.toDistanceInWordsFormat(past))
         assertEquals("1 April 2028 (in 2 years)", date.toDistanceInWordsFormat(future))
     }
+
+    @Test
+    fun `toSummaryDisplayFormat formats local date for display`() {
+        // 1 February 2027
+        val date = LocalDate.of(2027, 2, 1)
+        assertEquals("1 February 2027", date.toSummaryDisplayFormat())
+
+        // 15 December 2024
+        val date2 = LocalDate.of(2024, 12, 15)
+        assertEquals("15 December 2024", date2.toSummaryDisplayFormat())
+    }
 }

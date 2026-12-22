@@ -1,4 +1,12 @@
 <resources>
+    <string name="dwp_personal_details">Personal details</string>
+    <string name="dwp_view_personal_details">View your personal details</string>
+    <string name="dwp_full_name">Full name</string>
+    <string name="dwp_date_of_birth">Date of birth</string>
+    <string name="dwp_nino">National Insurance number</string>
+    <string name="dwp_home_address">Home address</string>
+    <string name="dwp_mobile_phone">Mobile phone</string>
+    <string name="dwp_email_address">Email address</string>
     <string name="dwp_link_card_title">Add payment information</string>
     <string name="dwp_link_card_description">Link your benefit and state pension payment information.</string>
     <string name="dwp_intro_title">Add your benefits and state pension payment information</string>

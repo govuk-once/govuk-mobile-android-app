@@ -33,7 +33,7 @@ internal sealed interface AwardDetailsUiState {
 internal sealed interface PaymentsQueryUiState {
     data object Loading : PaymentsQueryUiState
     data class Loaded(
-        val paymentsQuery: PaymentsQueryResponse
+        val paymentsQuery: List<PaymentsQueryResponse>
     ) : PaymentsQueryUiState
     data object Error : PaymentsQueryUiState
 }
@@ -77,24 +77,6 @@ constructor(
                 is BenefitsResult.Success -> PaymentsQueryUiState.Loaded(paymentsQueryResult.value)
                 else -> PaymentsQueryUiState.Error
             }
-
-//            benefitsRepo.getAwardDetails()
-//            benefitsRepo.getPaymentsQuery()
-//            benefitsRepo.getAwardAggregator()
-//            benefitsRepo.getCapiClaims()
-//            benefitsRepo.bankValidation("", "")
-//
-//            benefitsRepo.getCoreBio()
-//            benefitsRepo.getCitizenPreference()
-//            benefitsRepo.getRelationship()
-//            benefitsRepo.getNationality()
-//            benefitsRepo.getJsapsNotes()
-//            benefitsRepo.getNino()
-//            benefitsRepo.getResidency()
-//            benefitsRepo.getGuid()
-//
-//            benefitTypeRepo.getBenefitTypes()
-//            benefitTypeRepo.getBenefitType(code = "dla")
         }
     }
 }

@@ -17,24 +17,46 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import uk.gov.govuk.design.ui.theme.GovUkTheme
-import uk.gov.govuk.dwp.data.remote.model.PaymentsQueryData
-import uk.gov.govuk.dwp.ui.HistoricalPaymentsRoute
+import uk.gov.govuk.dwp.data.remote.model.PaymentsQueryResponse
 import uk.gov.govuk.dwp.ui.HistoricalPaymentsScreen
-import uk.gov.govuk.dwp.util.historicalPayments
 
 class HistoricalPaymentsScreenTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun resolvesBenefitCodeAndShowsPaymentRowsAndGuidance() {
+    fun showsPaymentRowsAndGuidance() {
         var openedUrl: String? = null
         compose.setContent {
             GovUkTheme {
-                HistoricalPaymentsRoute(
+                HistoricalPaymentsScreen(
                     benefitCode = "DLA",
-                    launchBrowser = { openedUrl = it },
-                    onBack = {}
+                    benefitName = "Disability Living Allowance",
+                    benefitFrequency = "Usually every 4 weeks",
+                    onUrlClick = { openedUrl = "https://www.gov.uk/dla-disability-living-allowance-benefit" },
+                    onBack = {},
+                    paymentHistory = listOf(
+                        PaymentsQueryResponse(
+                            deductionAmount = "0",
+                            awardAmount = "150.00",
+                            benefitName = "Disability Living Allowance",
+                            benefitShortName = "DLA",
+                            amount = "150.00",
+                            status = "Issued",
+                            dueDate = "2026-10-12",
+                            translatedDueDate = "12 October 2026"
+                        ),
+                        PaymentsQueryResponse(
+                            deductionAmount = "0",
+                            awardAmount = "150.00",
+                            benefitName = "Disability Living Allowance",
+                            benefitShortName = "DLA",
+                            amount = "150.00",
+                            status = "Issued",
+                            dueDate = "2026-09-22",
+                            translatedDueDate = "22 September 2026"
+                        )
+                    )
                 )
             }
         }
@@ -63,11 +85,30 @@ class HistoricalPaymentsScreenTest {
     fun omitsBlankFrequencyAndUnavailableGuidance() {
         compose.setContent {
             GovUkTheme {
-                HistoricalPaymentsRoute(benefitCode = "IB", launchBrowser = {}, onBack = {})
+                HistoricalPaymentsScreen(
+                    benefitCode = "IB",
+                    benefitName = "Incapacity Benefit",
+                    benefitFrequency = "",
+                    onUrlClick = null,
+                    onBack = {},
+                    paymentHistory = listOf(
+                        PaymentsQueryResponse(
+                            deductionAmount = "0",
+                            awardAmount = "150.00",
+                            benefitName = "Incapacity Benefit",
+                            benefitShortName = "IB",
+                            amount = "150.00",
+                            status = "Issued",
+                            dueDate = "2026-08-13",
+                            translatedDueDate = "13 August 2026"
+                        )
+                    )
+                )
             }
         }
 
         compose.onNodeWithText("Your past Incapacity Benefit (IB) payments.").assertIsDisplayed()
+        compose.onNodeWithText("Usually every 4 weeks").assertDoesNotExist()
         assertPaymentVisible("13 August 2026")
         compose.onNodeWithText("Incapacity Benefit (IB) guidance").assertDoesNotExist()
     }
@@ -131,7 +172,7 @@ class HistoricalPaymentsScreenTest {
 
     private fun showHistory(
         benefitCode: () -> String,
-        paymentHistory: () -> List<PaymentsQueryData>
+        paymentHistory: () -> List<PaymentsQueryResponse>
     ) {
         compose.setContent {
             GovUkTheme {
@@ -139,7 +180,7 @@ class HistoricalPaymentsScreenTest {
                 HistoricalPaymentsScreen(
                     benefitCode = code,
                     benefitName = if (code == "DLA") "Disability Living Allowance" else "State Pension",
-                    frequency = "Usually every 4 weeks",
+                    benefitFrequency = "Usually every 4 weeks",
                     onUrlClick = {},
                     onBack = {},
                     paymentHistory = paymentHistory()
@@ -151,8 +192,17 @@ class HistoricalPaymentsScreenTest {
     private fun payments(
         benefitCode: String,
         count: Int
-    ): List<PaymentsQueryData> {
-        val sample = historicalPayments().data.first { it.benefitShortName == benefitCode }
+    ): List<PaymentsQueryResponse> {
+        val sample = PaymentsQueryResponse(
+            deductionAmount = "0",
+            awardAmount = "150.00",
+            benefitName = if (benefitCode == "DLA") "Disability Living Allowance" else "State Pension",
+            benefitShortName = benefitCode,
+            amount = "150.00",
+            status = "PAID",
+            dueDate = "2026-10-01",
+            translatedDueDate = "1 October 2026"
+        )
         return (1..count).map { day ->
             sample.copy(
                 dueDate = "2026-10-${day.toString().padStart(2, '0')}",

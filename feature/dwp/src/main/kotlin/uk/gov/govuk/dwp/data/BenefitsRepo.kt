@@ -36,7 +36,7 @@ constructor(
         authRepo = authRepo
     )
 
-    suspend fun getPaymentsQuery(): BenefitsResult<PaymentsQueryResponse> = safeBenefitsApiCall(
+    suspend fun getPaymentsQuery(): BenefitsResult<List<PaymentsQueryResponse>> = safeBenefitsApiCall(
         apiCall = { paymentsApi.getPaymentsQuery() },
         authRepo = authRepo
     )

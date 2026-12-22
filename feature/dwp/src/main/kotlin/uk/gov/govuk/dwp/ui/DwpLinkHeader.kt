@@ -13,16 +13,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import uk.gov.govuk.data.identity.model.ServiceLinkStatus
 import uk.gov.govuk.design.ui.component.SmallVerticalSpacer
+import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dwp.AwardDetailsUiState
 import uk.gov.govuk.dwp.BenefitTypesUiState
 import uk.gov.govuk.dwp.BenefitsViewModel
 import uk.gov.govuk.dwp.DwpLinkWidgetViewModel
+import uk.gov.govuk.dwp.PersonalDetailsUiState
+import uk.gov.govuk.dwp.PersonalDetailsViewModel
 import uk.gov.govuk.dwp.data.remote.model.AwardDetailsResponse
 import uk.gov.govuk.dwp.data.remote.model.BenefitTypeResponse
 import uk.gov.govuk.dwp.ui.component.DwpLinkCard
@@ -33,6 +35,7 @@ fun DwpLinkHeader(
     onActionClick: () -> Unit,
     onShowTopicContent: (Boolean) -> Unit = {},
     onPaymentHistoryClick: (String) -> Unit,
+    onPersonalDetailsClick: () -> Unit = {},
     launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -56,6 +59,7 @@ fun DwpLinkHeader(
             },
             onShowTopicContent = onShowTopicContent,
             onPaymentHistoryClick = onPaymentHistoryClick,
+            onPersonalDetailsClick = onPersonalDetailsClick,
             launchBrowser = launchBrowser,
             modifier = modifier
         )
@@ -70,6 +74,7 @@ internal fun DwpLinkHeaderContent(
     onActionClick: (String) -> Unit,
     onShowTopicContent: (Boolean) -> Unit = {},
     onPaymentHistoryClick: (String) -> Unit,
+    onPersonalDetailsClick: () -> Unit = {},
     launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -93,6 +98,7 @@ internal fun DwpLinkHeaderContent(
                         awardDetails = awardDetails,
                         benefitTypes = benefitTypes,
                         onPaymentHistoryClick = onPaymentHistoryClick,
+                        onPersonalDetailsClick = onPersonalDetailsClick,
                         launchBrowser = launchBrowser
                     )
                 }
@@ -111,16 +117,20 @@ private fun BenefitsPaymentsContent(
     awardDetails: AwardDetailsResponse,
     benefitTypes: List<BenefitTypeResponse>,
     onPaymentHistoryClick: (String) -> Unit,
+    onPersonalDetailsClick: () -> Unit,
     launchBrowser: (url: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val personalDetailsViewModel: PersonalDetailsViewModel = hiltViewModel()
+    val personalDetailsState by personalDetailsViewModel.uiState.collectAsStateWithLifecycle()
+    val personalName = (personalDetailsState as? PersonalDetailsUiState.Success)?.details?.name
     val benefitType = benefitTypes
         .find { it.code.equals("UC", ignoreCase = true) }
-    val benefitUrl = benefitType?.url.orEmpty()
+    val benefitUrl = benefitType?.url
 
     Column(modifier = modifier) {
-        for (payment in awardDetails.data.upcoming.data) {
-            val benefitCode = payment.amountsPerBenefitCode.first().benefitShortName
+        for (payment in awardDetails.upcoming?.data.orEmpty()) {
+            val benefitCode = payment.amountsPerBenefitCode.firstOrNull()?.benefitShortName ?: continue
             val benefitType = benefitTypes.find {
                 it.code.equals(benefitCode, ignoreCase = true)
             }
@@ -141,10 +151,15 @@ private fun BenefitsPaymentsContent(
                     onPaymentHistoryClick = onPaymentHistoryClick
                 )
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(GovUkTheme.spacing.large))
         }
 
-        UniversalCreditCard(onUrlClick = { launchBrowser(benefitUrl) })
-        Spacer(Modifier.height(24.dp))
+        if (!benefitUrl.isNullOrEmpty()) {
+            UniversalCreditCard(onUrlClick = { launchBrowser(benefitUrl) })
+            Spacer(Modifier.height(GovUkTheme.spacing.large))
+        }
+
+        PersonalDetailsCard(name = personalName, onClick = onPersonalDetailsClick)
+        Spacer(Modifier.height(GovUkTheme.spacing.large))
     }
 }

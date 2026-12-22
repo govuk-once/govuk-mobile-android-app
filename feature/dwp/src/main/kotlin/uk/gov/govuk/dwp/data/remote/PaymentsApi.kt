@@ -16,7 +16,7 @@ interface PaymentsApi {
     suspend fun getAwardDetails(): Response<AwardDetailsResponse>
 
     @GET("payments-query")
-    suspend fun getPaymentsQuery(): Response<PaymentsQueryResponse>
+    suspend fun getPaymentsQuery(): Response<List<PaymentsQueryResponse>>
 
     @GET("award-aggregator")
     suspend fun getAwardAggregator(): Response<AwardAggregatorResponse>

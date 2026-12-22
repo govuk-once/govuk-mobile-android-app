@@ -86,9 +86,12 @@ import uk.gov.govuk.dvla.ui.VehiclesAndLicenceSummaryWidget
 import uk.gov.govuk.dvla.ui.component.CheckVehicleWidget
 import uk.gov.govuk.dwp.navigation.DWP_GRAPH_ROUTE
 import uk.gov.govuk.dwp.navigation.HISTORICAL_PAYMENTS_ROUTE
+import uk.gov.govuk.dwp.navigation.PERSONAL_DETAILS_ROUTE
 import uk.gov.govuk.dwp.navigation.dwpGraph
+import uk.gov.govuk.dwp.navigation.navigateToCurrentPayments
 import uk.gov.govuk.dwp.navigation.navigateToDwpLinkIntro
 import uk.gov.govuk.dwp.navigation.navigateToHistoricalPayments
+import uk.gov.govuk.dwp.navigation.navigateToPersonalDetails
 import uk.gov.govuk.dwp.ui.DwpLinkHeader
 import uk.gov.govuk.govkit.browser.Urls
 import uk.gov.govuk.govkit.browser.rememberBrowserLauncher
@@ -742,6 +745,7 @@ private fun GovUkNavHost(
                                     onActionClick = { navController.navigateToDwpLinkIntro() },
                                     onShowTopicContent = onShowTopicContent,
                                     onPaymentHistoryClick = navController::navigateToHistoricalPayments,
+                                    onPersonalDetailsClick = navController::navigateToPersonalDetails,
                                     launchBrowser = { url ->
                                         browserLauncher.launch(url) { showBrowserNotFoundAlert = true }
                                     }
@@ -774,9 +778,10 @@ private fun GovUkNavHost(
 
             dwpGraph(
                 onPaymentHistoryClick = navController::navigateToHistoricalPayments,
+                onPersonalDetailsClick = { navController.navigate(PERSONAL_DETAILS_ROUTE) },
                 onBack = { navController.popBackStack() },
                 onClose = { navController.popBackStack(DWP_GRAPH_ROUTE, inclusive = true) },
-                onLinkComplete = { navController.popBackStack(DWP_GRAPH_ROUTE, inclusive = true) },
+                onLinkComplete = navController::navigateToCurrentPayments,
                 launchBrowser = { url ->
                     browserLauncher.launch(url) { showBrowserNotFoundAlert = true }
                 }
