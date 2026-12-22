@@ -144,57 +144,7 @@ private fun Header(
 
         val headerHasAButton = hasDismissButton || hasTextActionButton || hasOverflowActionButton
         if (headerHasAButton) {
-            Row(
-                modifier = Modifier
-                    .height(64.dp)
-                    .fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (hasDismissButton) {
-                    HeaderDismissButton(
-                        icon = dismissStyle.icon,
-                        altText = stringResource(dismissStyle.altText),
-                        onClick = dismissStyle.onClick,
-                        defaultContentColour = actionColour,
-                        modifier = focusRequester
-                            ?.let { Modifier.focusRequester(it) }
-                            ?: Modifier
-                    )
-                }
-                when (actionStyle) {
-                    is HeaderActionStyle.TextActionButton -> {
-                        Spacer(Modifier.weight(1f))
-
-                        HeaderTextButton(
-                            actionStyle = actionStyle,
-                            actionColour = actionColour,
-                            modifier = if (!hasDismissButton) {
-                                focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
-                            } else {
-                                Modifier
-                            }
-                        )
-                    }
-                    is HeaderActionStyle.OverflowActionButton -> {
-                        Spacer(Modifier.weight(1f))
-
-                        OverflowButton(
-                            onClick = actionStyle.onClick,
-                            modifier = Modifier.padding(end = GovUkTheme.spacing.medium)
-                                .then(
-                                    if (!hasDismissButton) {
-                                        focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
-                                    } else {
-                                        Modifier
-                                    }
-                                ),
-                            altText = actionStyle.altText,
-                            background = actionColour
-                        )
-                    }
-                    else -> { /* Do nothing */ }
-                }
-            }
+            HeaderButtonRow(dismissStyle, actionStyle, actionColour, focusRequester)
         }
 
         if (text != null) {
@@ -206,6 +156,68 @@ private fun Header(
                     .semantics { heading() },
                 color = titleColour
             )
+        }
+    }
+}
+
+@Composable
+private fun HeaderButtonRow(
+    dismissStyle: HeaderDismissStyle,
+    actionStyle: HeaderActionStyle,
+    actionColour: Color,
+    focusRequester: FocusRequester?
+) {
+    val hasDismissButton = dismissStyle is HeaderDismissStyle.DismissButton
+
+    Row(
+        modifier = Modifier
+            .height(64.dp)
+            .fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (hasDismissButton) {
+            HeaderDismissButton(
+                icon = dismissStyle.icon,
+                altText = stringResource(dismissStyle.altText),
+                onClick = dismissStyle.onClick,
+                defaultContentColour = actionColour,
+                modifier = focusRequester
+                    ?.let { Modifier.focusRequester(it) }
+                    ?: Modifier
+            )
+        }
+        when (actionStyle) {
+            is HeaderActionStyle.TextActionButton -> {
+                Spacer(Modifier.weight(1f))
+
+                HeaderTextButton(
+                    actionStyle = actionStyle,
+                    actionColour = actionColour,
+                    modifier = if (!hasDismissButton) {
+                        focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
+                    } else {
+                        Modifier
+                    }
+                )
+            }
+            is HeaderActionStyle.OverflowActionButton -> {
+                Spacer(Modifier.weight(1f))
+
+                OverflowButton(
+                    onClick = actionStyle.onClick,
+                    modifier = Modifier.padding(end = GovUkTheme.spacing.medium)
+                        .then(
+                            if (!hasDismissButton) {
+                                focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
+                            } else {
+                                Modifier
+                            }
+                        ),
+                    altText = actionStyle.altText,
+                    background = actionColour
+                )
+            }
+            else -> { /* Do nothing */ }
         }
     }
 }
