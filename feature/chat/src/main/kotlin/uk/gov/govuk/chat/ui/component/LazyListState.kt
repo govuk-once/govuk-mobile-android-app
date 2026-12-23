@@ -6,10 +6,12 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -30,10 +32,27 @@ import kotlin.math.roundToInt
  * - The anchor is saveable so it survives the activity being recreated.
  * - The restore is re-applied if the height changes while the layout settles (e.g. insets being applied),
  *   as a briefly taller viewport can clamp the restored offset.
+ *
+ * If [itemIndex] is given (the index of the item with a key, or null if there isn't one), the anchor is
+ * the first visible item's key rather than its index, so it still finds the same item if items have been
+ * added before it (e.g. earlier questions loaded just after a rotation). If the item no longer exists (e.g.
+ * after the process was recreated with fewer items) the list is restored to the end. This is also checked
+ * when the screen is recreated without a width change, once [itemIndex] is given. Pass null for [itemIndex]
+ * until the list's items are known.
  */
 @Composable
-internal fun rememberWidthAwareLazyListState(): LazyListState {
+internal fun rememberWidthAwareLazyListState(
+    itemIndex: ((key: Any) -> Int?)? = null
+): LazyListState {
     val listState = rememberLazyListState()
+    val currentItemIndex by rememberUpdatedState(itemIndex)
+
+    // False when first created and true once recreated (e.g. after a rotation or the process being recreated),
+    // read before it's set so the first composition knows which
+    var hasBeenCreated by rememberSaveable { mutableStateOf(false) }
+    val isRecreated = remember { hasBeenCreated }
+    SideEffect { hasBeenCreated = true }
+    var isRecreationChecked by remember { mutableStateOf(!isRecreated) }
 
     var lastWidth by rememberSaveable { mutableIntStateOf(0) }
     var anchor by rememberSaveable(stateSaver = ScrollAnchorSaver) { mutableStateOf(ScrollAnchor()) }
@@ -50,11 +69,15 @@ internal fun rememberWidthAwareLazyListState(): LazyListState {
     }
 
     LaunchedEffect(listState) {
-        snapshotFlow { listState.layoutInfo }
-            .collect { layoutInfo ->
+        snapshotFlow { listState.layoutInfo to currentItemIndex }
+            .collect { (layoutInfo, itemIndex) ->
                 val width = layoutInfo.viewportSize.width
                 val height = layoutInfo.viewportSize.height
                 if (width == 0) return@collect
+
+                // The saved anchor's item may have moved or gone, so check it once the items are known
+                val isRecreationCheck = !isRecreationChecked && itemIndex != null && anchor.key != null
+                if (itemIndex != null) isRecreationChecked = true
 
                 val isWidthChange = lastWidth != 0 && width != lastWidth
                 // Deliberately re-applied on any height change until the user scrolls (e.g. the keyboard
@@ -62,8 +85,8 @@ internal fun rememberWidthAwareLazyListState(): LazyListState {
                 val isSettling = isRestored && !listState.isScrollInProgress && height != restoredHeight
                 lastWidth = width
                 // Nothing to restore to in an empty list, and the end of the list would be index -1
-                if ((isWidthChange || isSettling) && layoutInfo.totalItemsCount > 0) {
-                    val target = listState.restoreTarget(layoutInfo, anchor, width)
+                if (isRestoreNeeded(isWidthChange, isSettling, isRecreationCheck, layoutInfo.totalItemsCount)) {
+                    val target = listState.restoreTarget(layoutInfo, anchor, width, itemIndex)
                     if (target != null) {
                         listState.scrollToItem(target.first, target.second)
                         isRestored = true
@@ -91,18 +114,21 @@ private data class ScrollAnchor(
     val index: Int = 0,
     val offset: Int = 0,
     val fraction: Float = 0f,
-    val isAtEnd: Boolean = false
+    val isAtEnd: Boolean = false,
+    // Only set if the item's key is a String, so it can be saved
+    val key: String? = null
 )
 
 private val ScrollAnchorSaver = listSaver<ScrollAnchor, Any>(
-    save = { listOf(it.width, it.index, it.offset, it.fraction, it.isAtEnd) },
+    save = { listOf(it.width, it.index, it.offset, it.fraction, it.isAtEnd, it.key ?: "") },
     restore = {
         ScrollAnchor(
             width = it[0] as Int,
             index = it[1] as Int,
             offset = it[2] as Int,
             fraction = it[3] as Float,
-            isAtEnd = it[4] as Boolean
+            isAtEnd = it[4] as Boolean,
+            key = (it[5] as String).ifEmpty { null }
         )
     }
 )
@@ -114,13 +140,23 @@ private val ScrollAnchorSaver = listSaver<ScrollAnchor, Any>(
 private suspend fun LazyListState.restoreTarget(
     layoutInfo: LazyListLayoutInfo,
     anchor: ScrollAnchor,
-    width: Int
-): Pair<Int, Int>? = when {
+    width: Int,
+    itemIndex: ((key: Any) -> Int?)?
+): Pair<Int, Int>? {
     // Scrolling to the top of the last item is clamped to the end of the list
-    anchor.isAtEnd -> layoutInfo.totalItemsCount - 1 to 0
-    width == anchor.width -> anchor.index to anchor.offset
-    else -> anchorItemInView(layoutInfo, anchor.index)?.let {
-        anchor.index to (anchor.fraction * it.size).roundToInt()
+    val end = layoutInfo.totalItemsCount - 1 to 0
+    val index = if (itemIndex != null && anchor.key != null) {
+        // The anchor's item no longer exists, so there's nothing to restore to
+        itemIndex(anchor.key) ?: return end
+    } else {
+        anchor.index
+    }
+    return when {
+        anchor.isAtEnd -> end
+        width == anchor.width -> index to anchor.offset
+        else -> anchorItemInView(layoutInfo, index)?.let {
+            index to (anchor.fraction * it.size).roundToInt()
+        }
     }
 }
 
@@ -157,7 +193,16 @@ private fun LazyListState.currentAnchor(
             offset = offset,
             fraction = if (firstItem.size > 0) offset.toFloat() / firstItem.size else 0f,
             // Not if the whole list fits on screen, it's shown from the top
-            isAtEnd = !canScrollForward && canScrollBackward
+            isAtEnd = !canScrollForward && canScrollBackward,
+            key = firstItem.key as? String
         )
     }
 }
+
+// Whether to restore the anchor on this layout
+private fun isRestoreNeeded(
+    isWidthChange: Boolean,
+    isSettling: Boolean,
+    isRecreationCheck: Boolean,
+    itemCount: Int
+): Boolean = (isWidthChange || isSettling || isRecreationCheck) && itemCount > 0

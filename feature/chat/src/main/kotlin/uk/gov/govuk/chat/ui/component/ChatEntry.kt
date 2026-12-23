@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -46,13 +47,15 @@ internal fun ChatEntry(
     animationDelay: Int,
     modifier: Modifier = Modifier,
     onCopyQuestion: ((String) -> Unit)? = null,
-    onCopyAnswer: ((String) -> Unit)? = null
+    onCopyAnswer: ((String) -> Unit)? = null,
+    questionFocusRequester: FocusRequester? = null
 ) {
     Column(modifier = modifier) {
         MediumVerticalSpacer()
         Question(
             question = chatEntry.question,
-            onCopyText = onCopyQuestion
+            onCopyText = onCopyQuestion,
+            focusRequester = questionFocusRequester
         )
         MediumVerticalSpacer()
         AnimatedChatEntry(
@@ -77,7 +80,11 @@ private fun AnimatedChatEntry(
 ) {
     var showSending by rememberSaveable(chatEntry.id) { mutableStateOf(false) }
     var showLoading by rememberSaveable(chatEntry.id) { mutableStateOf(false) }
-    var showAnswer by rememberSaveable(chatEntry.id) { mutableStateOf(false) }
+    // An entry from history already has its answer, so show it on the first frame rather than growing
+    // to fit it afterwards, which would push the chat down while the user is scrolling up through it
+    var showAnswer by rememberSaveable(chatEntry.id) {
+        mutableStateOf(!chatEntry.shouldAnimate && chatEntry.answer.isNotBlank())
+    }
     var hasAnnouncedLoading by rememberSaveable(chatEntry.id) { mutableStateOf(false) }
     var hasAnnouncedAnswer by rememberSaveable(chatEntry.id) { mutableStateOf(false) }
 

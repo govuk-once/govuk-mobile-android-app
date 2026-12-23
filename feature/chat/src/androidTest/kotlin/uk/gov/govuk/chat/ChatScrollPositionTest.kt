@@ -3,6 +3,10 @@ package uk.gov.govuk.chat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -24,6 +28,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import uk.gov.govuk.chat.ui.AnalyticsEvents
 import uk.gov.govuk.chat.ui.ChatScreen
+import uk.gov.govuk.chat.ui.FIRST_CHAT_ENTRY_INDEX
 import uk.gov.govuk.chat.ui.UiEvents
 import uk.gov.govuk.chat.ui.model.ChatEntry
 import uk.gov.govuk.config.data.remote.model.ChatUrls
@@ -47,6 +52,15 @@ class ChatScrollPositionTest {
     private var screenForNextRecreation = LANDSCAPE
 
     private val chatList = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+
+    // Earlier questions, compose state so they can change while the chat is on screen
+    private var earlierQuestions by mutableStateOf<EarlierQuestions>(EarlierQuestions.None)
+    private var earlierEntryCount by mutableIntStateOf(0)
+
+    // Not compose state, so they only take effect when the chat is next created, like a page that arrives while
+    // rotating, or the process being recreated with only the most recent questions
+    private var earlierEntryCountForNextRecreation: Int? = null
+    private var firstPageForNextRecreation: IntRange? = null
 
     @Test
     fun reading_halfway_through_an_answer_in_landscape_is_still_halfway_through_it_in_portrait() {
@@ -90,6 +104,78 @@ class ChatScrollPositionTest {
         assertAtBottom()
     }
 
+    @Test
+    fun reading_halfway_through_an_answer_is_kept_when_rotating_while_earlier_questions_are_loading() {
+        earlierQuestions = EarlierQuestions.Loading(CONVERSATION_ID, url = "earlier", pagesLoaded = 0)
+        showChat()
+        scrollToHalfwayThroughAnswer(2)
+
+        rotateTo(PORTRAIT)
+
+        assertReadingHalfwayThroughAnswer(2)
+    }
+
+    @Test
+    fun reading_halfway_through_an_answer_is_kept_when_rotating_after_earlier_questions_failed_to_load() {
+        earlierQuestions = EarlierQuestions.Available(CONVERSATION_ID, url = "earlier", lastLoadFailed = true)
+        showChat()
+        scrollToHalfwayThroughAnswer(2)
+
+        rotateTo(PORTRAIT)
+
+        assertReadingHalfwayThroughAnswer(2)
+    }
+
+    @Test
+    fun reading_halfway_through_an_answer_is_kept_when_rotating_at_the_end_of_the_earlier_questions() {
+        earlierQuestions = EarlierQuestions.End(pagesLoaded = 1)
+        earlierEntryCount = 3
+        showChat()
+        scrollToHalfwayThroughAnswer(2)
+
+        rotateTo(PORTRAIT)
+
+        assertReadingHalfwayThroughAnswer(2)
+    }
+
+    @Test
+    fun reading_halfway_through_an_answer_is_kept_when_earlier_questions_arrive_while_rotating() {
+        earlierQuestions = EarlierQuestions.Loading(CONVERSATION_ID, url = "earlier", pagesLoaded = 0)
+        showChat()
+        scrollToHalfwayThroughAnswer(2)
+
+        earlierEntryCountForNextRecreation = 3
+        rotateTo(PORTRAIT)
+
+        assertReadingHalfwayThroughAnswer(2)
+    }
+
+    @Test
+    fun reading_halfway_through_an_answer_is_kept_when_earlier_questions_arrive_just_after_rotating() {
+        earlierQuestions = EarlierQuestions.Loading(CONVERSATION_ID, url = "earlier", pagesLoaded = 0)
+        showChat()
+        scrollToHalfwayThroughAnswer(2)
+        rotateTo(PORTRAIT)
+
+        earlierEntryCount = 3
+        earlierQuestions = EarlierQuestions.End(pagesLoaded = 1)
+        composeTestRule.waitForIdle()
+
+        assertReadingHalfwayThroughAnswer(2)
+    }
+
+    @Test
+    fun the_chat_is_at_the_bottom_if_the_answer_being_read_is_gone_when_the_process_is_recreated() {
+        showChat()
+        scrollToHalfwayThroughAnswer(2)
+
+        // Only the most recent questions are loaded again, without the one being read
+        firstPageForNextRecreation = 3..4
+        rotateTo(LANDSCAPE)
+
+        assertAtBottom()
+    }
+
     private fun showChat() {
         restorationTester.setContent {
             Box(Modifier.requiredSize(screenForNextRecreation)) {
@@ -112,7 +198,7 @@ class ChatScrollPositionTest {
     private fun scrollToHalfwayThroughAnswer(
         number: Int
     ) {
-        composeTestRule.onNode(chatList).performScrollToIndex(FIRST_ANSWER_INDEX + number - 1)
+        composeTestRule.onNode(chatList).performScrollToIndex(FIRST_CHAT_ENTRY_INDEX + earlierEntryCount + number - 1)
         composeTestRule.waitForIdle()
 
         val answer = answerText(number)
@@ -163,14 +249,27 @@ class ChatScrollPositionTest {
     @Composable
     private fun ChatScreenContent() {
         // A conversation loaded from history, so nothing animates in
-        val chatEntries = (1..4).associate { number ->
+        val firstPage = firstPageForNextRecreation ?: 1..4
+        val earlierEntries = (1..(earlierEntryCountForNextRecreation ?: earlierEntryCount)).associate { number ->
+            val chatEntry = ChatEntry(
+                id = "earlier$number",
+                question = "Earlier question $number",
+                answer = "Earlier reply $number. $LONG_ANSWER",
+                sources = null,
+                shouldAnimate = false,
+                conversationId = CONVERSATION_ID,
+                answerId = "earlierAnswer$number"
+            )
+            chatEntry.id to chatEntry
+        }
+        val chatEntries = firstPage.associate { number ->
             val chatEntry = ChatEntry(
                 id = "question$number",
                 question = "Question $number",
                 answer = "Answer $number. $LONG_ANSWER",
                 sources = null,
                 shouldAnimate = false,
-                conversationId = "conversationId",
+                conversationId = CONVERSATION_ID,
                 answerId = "answer$number"
             )
             chatEntry.id to chatEntry
@@ -178,7 +277,10 @@ class ChatScrollPositionTest {
 
         GovUkTheme {
             ChatScreen(
-                uiState = ChatUiState.Default(chatEntries = LinkedHashMap(chatEntries)),
+                uiState = ChatUiState.Default(
+                    chatEntries = LinkedHashMap(earlierEntries).apply { putAll(chatEntries) },
+                    earlierQuestions = earlierQuestions
+                ),
                 analyticsEvents = AnalyticsEvents(
                     onPageView = { _, _, _ -> },
                     onNavigationActionItemClicked = { _, _ -> },
@@ -213,8 +315,7 @@ class ChatScrollPositionTest {
         val LANDSCAPE = DpSize(400.dp, 250.dp)
         val PORTRAIT = DpSize(250.dp, 380.dp)
 
-        // After the header and intro messages
-        const val FIRST_ANSWER_INDEX = 2
+        const val CONVERSATION_ID = "conversationId"
 
         val LONG_ANSWER = "You can renew your passport online. It costs less to apply online than by post. ".repeat(6)
     }

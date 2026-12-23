@@ -39,12 +39,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -66,11 +68,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import uk.gov.govuk.chat.ChatUiState
 import uk.gov.govuk.chat.ChatViewModel
+import uk.gov.govuk.chat.EarlierQuestions
 import uk.gov.govuk.chat.R
 import uk.gov.govuk.chat.domain.Analytics
 import uk.gov.govuk.chat.ui.component.ChatEntry
 import uk.gov.govuk.chat.ui.component.ChatInput
+import uk.gov.govuk.chat.ui.component.EarlierQuestionsAnnouncer
+import uk.gov.govuk.chat.ui.component.EarlierQuestionsStatus
 import uk.gov.govuk.chat.ui.component.IntroMessages
+import uk.gov.govuk.chat.ui.component.LargeFontPreviews
 import uk.gov.govuk.chat.ui.component.rememberWidthAwareLazyListState
 import uk.gov.govuk.chat.ui.model.ChatEntry as ChatEntryModel
 import uk.gov.govuk.config.data.remote.model.ChatUrls
@@ -102,7 +108,8 @@ internal class UiEvents(
     val onClear: () -> Unit,
     val onFeedbackGiven: (String, String, String) -> Unit,
     val onFeedbackClick: (String, String, String) -> Unit,
-    val onExampleQuestionSelected: (String, Int) -> Unit
+    val onExampleQuestionSelected: (String, Int) -> Unit,
+    val onLoadEarlierQuestions: () -> Unit = { }
 )
 
 @Composable
@@ -135,11 +142,63 @@ internal fun ChatRoute(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val onPageView: (String, String, String) -> Unit = { klass, name, title ->
-        viewModel.onPageView(
-            screenClass = klass,
-            screenName = name,
-            title = title
+    // Remembered, so the chat entries' callbacks are the same on every recomposition (e.g. each keystroke)
+    // and the entries aren't recomposed
+    val currentLaunchBrowser by rememberUpdatedState(launchBrowser)
+    val stableLaunchBrowser: (String) -> Unit = remember { { url -> currentLaunchBrowser(url) } }
+
+    val onPageView: (String, String, String) -> Unit = remember(viewModel) {
+        { klass, name, title ->
+            viewModel.onPageView(
+                screenClass = klass,
+                screenName = name,
+                title = title
+            )
+        }
+    }
+
+    val analyticsEvents = remember(viewModel) {
+        AnalyticsEvents(
+            onPageView = onPageView,
+            onNavigationActionItemClicked = { text, url ->
+                viewModel.onNavigationActionItemClicked(text, url)
+            },
+            onFunctionActionItemClicked = { text, section, action ->
+                viewModel.onFunctionActionItemClicked(text, section, action)
+            },
+            onQuestionSubmit = { viewModel.onQuestionSubmit() },
+            onMarkdownLinkClicked = { text, url -> viewModel.onMarkdownLinkClicked(text, url) },
+            onSourcesExpanded = { viewModel.onSourcesExpanded() },
+            onExampleQuestionsViewed = { viewModel.onExampleQuestionsViewed() },
+            onPrivacyNoticeClicked = { text, url ->
+                viewModel.onPrivacyPolicyView(text = text, url = url)
+            },
+            onQuestionCopied = { viewModel.onQuestionCopied() },
+            onAnswerCopied = { viewModel.onAnswerCopied() }
+        )
+    }
+
+    val uiEvents = remember(viewModel) {
+        UiEvents(
+            onQuestionUpdated = { question ->
+                viewModel.onQuestionUpdated(question)
+            },
+            onSubmit = { question, isSuggestedPrompt ->
+                viewModel.onSubmit(question = question, isSuggestedPrompt = isSuggestedPrompt)
+            },
+            onClear = {
+                viewModel.clearConversation()
+            },
+            onFeedbackGiven = { conversationId, answerId, reaction ->
+                viewModel.onFeedbackGiven(conversationId, answerId, reaction)
+            },
+            onFeedbackClick = { text, action, questionId ->
+                viewModel.onFeedbackClick(text, action, questionId)
+            },
+            onExampleQuestionSelected = { question, index ->
+                viewModel.onExampleQuestionSelected(question, index)
+            },
+            onLoadEarlierQuestions = { viewModel.loadEarlierQuestions() }
         )
     }
 
@@ -150,53 +209,17 @@ internal fun ChatRoute(
                     canRetry = it.canRetry,
                     onPageView = onPageView,
                     onRetry = { viewModel.clearConversation() },
-                    launchBrowser = launchBrowser,
+                    launchBrowser = stableLaunchBrowser,
                     modifier = modifier
                 )
             }
             is ChatUiState.Default -> {
                 ChatScreen(
                     uiState = it,
-                    analyticsEvents = AnalyticsEvents(
-                        onPageView = onPageView,
-                        onNavigationActionItemClicked = { text, url ->
-                            viewModel.onNavigationActionItemClicked(text, url)
-                        },
-                        onFunctionActionItemClicked = { text, section, action ->
-                            viewModel.onFunctionActionItemClicked(text, section, action)
-                        },
-                        onQuestionSubmit = { viewModel.onQuestionSubmit() },
-                        onMarkdownLinkClicked = { text, url -> viewModel.onMarkdownLinkClicked(text, url) },
-                        onSourcesExpanded = { viewModel.onSourcesExpanded() },
-                        onExampleQuestionsViewed = { viewModel.onExampleQuestionsViewed() },
-                        onPrivacyNoticeClicked = { text, url ->
-                            viewModel.onPrivacyPolicyView(text = text, url = url)
-                        },
-                        onQuestionCopied = { viewModel.onQuestionCopied() },
-                        onAnswerCopied = { viewModel.onAnswerCopied() }
-                    ),
-                    launchBrowser = launchBrowser,
+                    analyticsEvents = analyticsEvents,
+                    launchBrowser = stableLaunchBrowser,
                     hasConversation = it.chatEntries.isNotEmpty() || it.pendingQuestion != null,
-                    uiEvents = UiEvents(
-                        onQuestionUpdated = { question ->
-                            viewModel.onQuestionUpdated(question)
-                        },
-                        onSubmit = { question, isSuggestedPrompt ->
-                            viewModel.onSubmit(question = question, isSuggestedPrompt = isSuggestedPrompt)
-                        },
-                        onClear = {
-                            viewModel.clearConversation()
-                        },
-                        onFeedbackGiven = { conversationId, answerId, reaction ->
-                            viewModel.onFeedbackGiven(conversationId, answerId, reaction)
-                        },
-                        onFeedbackClick = { text, action, questionId ->
-                            viewModel.onFeedbackClick(text, action, questionId)
-                        },
-                        onExampleQuestionSelected = { question, index ->
-                            viewModel.onExampleQuestionSelected(question, index)
-                        }
-                    ),
+                    uiEvents = uiEvents,
                     chatUrls = viewModel.chatUrls,
                     chatExampleQuestions = viewModel.chatExampleQuestions,
                     isAnalyticsEnabled = isAnalyticsEnabled,
@@ -229,7 +252,6 @@ internal fun ChatScreen(
     isTalkBackActive: Boolean = isTalkBackEnabled(),
     isImeVisible: Boolean = WindowInsets.isImeVisible
 ) {
-    val listState = rememberWidthAwareLazyListState()
     // A submitted question the api hasn't accepted yet, shown immediately so the user can see
     // it's in flight. It has no server id until the api responds, so it's displayed under a
     // local key and never shown feedback, as feedback would send that key to analytics and the
@@ -246,7 +268,18 @@ internal fun ChatScreen(
             )
         }
     }
-    val chatEntries = uiState.chatEntries.toList() + listOfNotNull(pendingChatEntry)
+    // Only rebuilt when the entries change, not on every recomposition (e.g. each keystroke)
+    val chatEntries = remember(uiState.chatEntries, pendingChatEntry) {
+        uiState.chatEntries.toList() + listOfNotNull(pendingChatEntry)
+    }
+    val itemIndexByKey = remember(chatEntries) { itemIndexByKey(chatEntries) }
+    // The items aren't known until an existing conversation has loaded
+    val isListReady = !uiState.isLoading || chatEntries.isNotEmpty()
+    val itemIndex = remember(itemIndexByKey, isListReady) { itemIndexLookup(itemIndexByKey, isListReady) }
+    val listState = rememberWidthAwareLazyListState(itemIndex)
+    // Read when scrolling, rather than captured when the scroll was started, as entries may be added before
+    // the scroll happens (e.g. earlier questions loaded during an auto scroll's delay)
+    val lastChatEntryIndex by rememberUpdatedState(lastChatEntryIndex(chatEntries.size))
     val animationDelay = 500
     val coroutineScope = rememberCoroutineScope()
     var showPiiErrorDialog by remember { mutableStateOf(false) }
@@ -255,6 +288,28 @@ internal fun ChatScreen(
     val questionClipLabel = stringResource(R.string.clipboard_label_question)
     val answerClipLabel = stringResource(R.string.clipboard_label_answer)
     val headerFocusRequester = remember { FocusRequester() }
+    var isInputFocused by remember { mutableStateOf(false) }
+
+    val entryKeys = remember(chatEntries) { chatEntries.map { it.first } }
+    val prepend = keepReadingPositionOnPrepend(
+        listState = listState,
+        entryKeys = entryKeys
+    )
+    val prependFocusTarget = rememberPrependFocusTarget(
+        listState = listState,
+        prepend = prepend,
+        canMoveFocus = isTalkBackActive && !isInputFocused
+    )
+
+    LoadEarlierQuestionsEffect(
+        listState = listState,
+        earlierQuestions = uiState.earlierQuestions,
+        itemCount = lastChatEntryIndex + 2,
+        hasEntries = uiState.chatEntries.isNotEmpty(),
+        onLoadEarlierQuestions = uiEvents.onLoadEarlierQuestions
+    )
+
+    val earlierQuestionsAnnouncement = rememberEarlierQuestionsAnnouncement(uiState.earlierQuestions)
 
     LaunchedEffect(uiState.isPiiError) {
         if (uiState.isPiiError) {
@@ -286,7 +341,7 @@ internal fun ChatScreen(
                     .weight(1f)
                     .padding(horizontal = GovUkTheme.spacing.medium)
             ) {
-                item {
+                item(key = HEADER_KEY) {
                     Row(modifier = Modifier.fillMaxWidth()) {
                         Title2BoldLabel(
                             text = stringResource(R.string.bot_header_text),
@@ -301,7 +356,11 @@ internal fun ChatScreen(
                     }
                 }
 
-                item {
+                item(key = EARLIER_QUESTIONS_STATUS_KEY) {
+                    EarlierQuestionsStatus(earlierQuestions = uiState.earlierQuestions)
+                }
+
+                item(key = INTRO_KEY) {
                     val privacyNoticeLinkText = stringResource(R.string.privacy_notice_footer_link_text)
                     IntroMessages(
                         isWelcomeVisible = uiState.isWelcomeVisible && chatEntries.isEmpty(),
@@ -321,7 +380,8 @@ internal fun ChatScreen(
 
                 items(
                     items = chatEntries,
-                    key = { item -> item.first }
+                    key = { item -> item.first },
+                    contentType = { CHAT_ENTRY_CONTENT_TYPE }
                 ) { item ->
                     ChatEntry(
                         chatEntry = item.second,
@@ -344,7 +404,8 @@ internal fun ChatScreen(
                         onCopyAnswer = { text ->
                             text.copyToClipboard(context, answerClipLabel, hapticFeedback)
                             analyticsEvents.onAnswerCopied()
-                        }
+                        },
+                        questionFocusRequester = prependFocusTarget.focusRequesterFor(item.first)
                     )
 
                     // Feedback is part of the last answer - it scrolls when the answer scrolls
@@ -362,19 +423,20 @@ internal fun ChatScreen(
                             onThankYouShown = {
                                 coroutineScope.launch {
                                     delay(100)
-                                    listState.animateScrollToItem(chatEntries.size + 1)
+                                    listState.animateScrollToItem(lastChatEntryIndex)
                                 }
                             }
                         )
                     }
                 }
 
-                item {
+                item(key = BOTTOM_SPACER_KEY) {
                     Spacer(Modifier.height(20.dp))
                 }
             }
 
-            Column {
+            // Focus is never moved away from the input, e.g. when earlier questions are loaded
+            Column(Modifier.onFocusChanged { isInputFocused = it.hasFocus }) {
                 ChatInput(
                     uiState,
                     hasConversation = hasConversation,
@@ -403,6 +465,13 @@ internal fun ChatScreen(
                 )
             }
         }
+
+        // Overlaid, so it doesn't take up any space in the chat
+        EarlierQuestionsAnnouncer(
+            announcement = earlierQuestionsAnnouncement.announcement,
+            onAnnounced = earlierQuestionsAnnouncement.onAnnounced,
+            modifier = Modifier.align(Alignment.TopCenter)
+        )
     }
 
     LaunchedEffect(Unit) {
@@ -436,15 +505,15 @@ internal fun ChatScreen(
             if (answer.isEmpty()) {
                 // If the updated entry is the user's question then immediately scroll to the bottom
                 // wait for the loading text to fade in and then scroll to the bottom again if required
-                listState.animateScrollToItem(chatEntries.size + 1) // + 1 due to header and welcome message
+                listState.animateScrollToItem(lastChatEntryIndex)
                 delay(animationDelay.toLong() + 100)
-                listState.animateScrollToItem(chatEntries.size + 1) // + 1 due to header and welcome message
+                listState.animateScrollToItem(lastChatEntryIndex)
             } else {
                 // Scroll after the answer fades in, then again after the feedback icons appear
                 delay(animationDelay.toLong() + 100)
-                listState.animateScrollToItem(chatEntries.size + 1) // + 1 due to header and welcome message
+                listState.animateScrollToItem(lastChatEntryIndex)
                 delay(ANIMATION_DURATION.toLong() * 2)
-                listState.animateScrollToItem(chatEntries.size + 1)
+                listState.animateScrollToItem(lastChatEntryIndex)
             }
             autoScrolledFor = autoScrollKey
         }
@@ -456,6 +525,39 @@ private enum class FeedbackSelection { Icons, Positive, Negative, ThankYou }
 private const val THANK_YOU_DELAY_MILLIS = 500L
 private const val ANIMATION_DURATION = 200
 private const val PENDING_QUESTION_KEY = "pending_question"
+private const val HEADER_KEY = "header"
+private const val EARLIER_QUESTIONS_STATUS_KEY = "earlier_questions_status"
+private const val INTRO_KEY = "intro"
+private const val BOTTOM_SPACER_KEY = "bottom_spacer"
+internal const val CHAT_ENTRY_CONTENT_TYPE = "chat_entry"
+
+/**
+ * The index of the first chat entry in the list, after the header, the earlier questions status and the intro
+ * messages. These are always in the list (even if empty) so the entries are always at the same indices.
+ */
+internal const val FIRST_CHAT_ENTRY_INDEX = 3
+
+/**
+ * The index of the last chat entry in the list, the item scrolled to for the latest answer.
+ */
+internal fun lastChatEntryIndex(
+    chatEntryCount: Int
+) = FIRST_CHAT_ENTRY_INDEX + chatEntryCount - 1
+
+private fun itemIndexLookup(
+    itemIndexByKey: Map<Any, Int>,
+    isListReady: Boolean
+): ((Any) -> Int?)? = if (isListReady) { key -> itemIndexByKey[key] } else null
+
+private fun itemIndexByKey(
+    chatEntries: List<Pair<String, ChatEntryModel>>
+): Map<Any, Int> = HashMap<Any, Int>(chatEntries.size + FIRST_CHAT_ENTRY_INDEX + 1).apply {
+    put(HEADER_KEY, 0)
+    put(EARLIER_QUESTIONS_STATUS_KEY, 1)
+    put(INTRO_KEY, 2)
+    chatEntries.forEachIndexed { index, (key, _) -> put(key, FIRST_CHAT_ENTRY_INDEX + index) }
+    put(BOTTOM_SPACER_KEY, FIRST_CHAT_ENTRY_INDEX + chatEntries.size)
+}
 
 @Suppress("CyclomaticComplexMethod")
 @Composable
@@ -793,4 +895,57 @@ internal fun ChatScreenPreview() {
             uiEvents = clickEvents()
         )
     }
+}
+
+private const val PREVIEW_ENTRY_COUNT = 3
+
+private fun previewEntries() = (1..PREVIEW_ENTRY_COUNT).associateTo(LinkedHashMap()) { number ->
+    "question$number" to ChatEntryModel(
+        id = "question$number",
+        question = "How do I renew my driving licence?",
+        answer = "You can renew your driving licence online for £14. You must be a resident of Great Britain.",
+        sources = null,
+        shouldAnimate = false,
+        conversationId = "conversation",
+        answerId = "answer$number"
+    )
+}
+
+@Composable
+private fun ChatScreenEarlierQuestionsPreview(
+    earlierQuestions: EarlierQuestions
+) {
+    GovUkTheme {
+        ChatScreen(
+            uiState = ChatUiState.Default(
+                chatEntries = previewEntries(),
+                isWelcomeVisible = false,
+                earlierQuestions = earlierQuestions
+            ),
+            analyticsEvents = analyticsEvents(),
+            launchBrowser = { _ -> },
+            hasConversation = true,
+            chatUrls = ChatUrls("", "", ""),
+            chatExampleQuestions = emptyList(),
+            uiEvents = clickEvents(),
+            isTalkBackActive = false,
+            isImeVisible = false
+        )
+    }
+}
+
+@PreviewLightDark
+@LargeFontPreviews
+@Composable
+internal fun ChatScreenLoadingEarlierQuestionsPreview() {
+    ChatScreenEarlierQuestionsPreview(
+        EarlierQuestions.Loading(conversationId = "conversation", url = "", pagesLoaded = 1)
+    )
+}
+
+@PreviewLightDark
+@LargeFontPreviews
+@Composable
+internal fun ChatScreenEndOfEarlierQuestionsPreview() {
+    ChatScreenEarlierQuestionsPreview(EarlierQuestions.End(pagesLoaded = 1))
 }

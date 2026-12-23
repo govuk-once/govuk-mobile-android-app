@@ -43,6 +43,11 @@
     <string name="loading_text">Generating your answer…</string>
     <string name="user_question_loading_text">Sending…</string>
     <string name="answer_received">Answer received</string>
+    <string name="earlier_questions_loading">Loading earlier messages</string>
+    <string name="earlier_questions_loaded">Earlier messages loaded</string>
+    <!-- Provisional wording, needs content sign-off. Deliberately not "This is the start of your conversation",
+         as older questions may have expired -->
+    <string name="earlier_questions_end">There are no earlier messages</string>
     <string name="clear_dialog_title">Do you want to clear your chat history?</string>
     <string name="clear_dialog_subtext">This will delete your chat history.</string>
     <string name="clear_dialog_positive_button">Yes, clear chat</string>

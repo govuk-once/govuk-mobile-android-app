@@ -58,6 +58,12 @@ class WidthAwareLazyListStateTest {
     // Compose state, so the list can be emptied while it's on screen - like the chat being cleared
     private var itemCount by mutableIntStateOf(ITEM_COUNT)
 
+    // Not compose state, so they only take effect when the list is next created. Off by default, so the list is
+    // anchored by index as it was before keys were supported
+    private var isKeyedForNextRecreation = false
+    private var addedBeforeForNextRecreation = 0
+    private var firstKeyForNextRecreation = 0
+
     private lateinit var listState: LazyListState
     private lateinit var coroutineScope: CoroutineScope
 
@@ -169,11 +175,62 @@ class WidthAwareLazyListStateTest {
         }
     }
 
+    @Test
+    fun an_item_being_read_is_found_by_its_key_after_items_are_added_before_it_while_rotating() {
+        useKeys()
+        scrollToHalfwayThroughItem(3)
+
+        addedBeforeForNextRecreation = 4
+        rotateTo(PORTRAIT)
+
+        assertReadingHalfwayThroughItem(3 + 4)
+    }
+
+    @Test
+    fun an_item_being_read_is_found_by_its_key_after_items_are_added_before_it_when_recreated_at_the_same_width() {
+        useKeys()
+        scrollToHalfwayThroughItem(3)
+
+        addedBeforeForNextRecreation = 4
+        rotateTo(LANDSCAPE)
+
+        assertReadingHalfwayThroughItem(3 + 4)
+    }
+
+    @Test
+    fun the_list_is_at_the_bottom_if_the_item_being_read_is_gone_when_recreated() {
+        useKeys()
+        scrollToHalfwayThroughItem(3)
+
+        // None of the items being read are in the list any more, like a process being recreated
+        firstKeyForNextRecreation = 100
+        rotateTo(LANDSCAPE)
+
+        assertAtBottom()
+    }
+
+    private fun useKeys() {
+        isKeyedForNextRecreation = true
+        rotateTo(LANDSCAPE)
+    }
+
     @Composable
     private fun TestList(
         screen: DpSize
     ) {
-        val state = rememberWidthAwareLazyListState()
+        val isKeyed = isKeyedForNextRecreation
+        val addedBefore = addedBeforeForNextRecreation
+        val firstKey = firstKeyForNextRecreation
+        // Items added before are keyed before the first item, so the original items keep their keys
+        val keyOf: (Int) -> String = { index -> "item${firstKey + index - addedBefore}" }
+        val totalCount = itemCount + addedBefore
+        val state = rememberWidthAwareLazyListState(
+            itemIndex = if (isKeyed) {
+                { key -> (0 until totalCount).firstOrNull { keyOf(it) == key } }
+            } else {
+                null
+            }
+        )
         listState = state
         coroutineScope = rememberCoroutineScope()
 
@@ -184,7 +241,10 @@ class WidthAwareLazyListStateTest {
                     .fillMaxSize()
                     .testTag(LIST_TAG)
             ) {
-                items(itemCount) {
+                items(
+                    count = totalCount,
+                    key = if (isKeyed) keyOf else null
+                ) {
                     ParagraphLikeItem()
                 }
             }

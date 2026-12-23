@@ -22,6 +22,7 @@ import uk.gov.govuk.chat.data.remote.ChatResult.NotFound
 import uk.gov.govuk.chat.data.remote.ChatResult.Success
 import uk.gov.govuk.chat.data.remote.ChatResult.ValidationError
 import uk.gov.govuk.chat.data.remote.model.Answer
+import uk.gov.govuk.chat.data.remote.model.ConversationQuestions
 import uk.gov.govuk.chat.domain.Analytics
 import uk.gov.govuk.chat.domain.StringCleaner
 import uk.gov.govuk.chat.ui.model.ChatEntry
@@ -45,7 +46,9 @@ internal sealed class ChatUiState {
         val displayCharacterWarning: Boolean = false,
         val displayCharacterError: Boolean = false,
         val charactersRemaining: Int = 0,
-        val isWelcomeVisible: Boolean = true
+        val isWelcomeVisible: Boolean = true,
+        // Separate from isLoading, so the user can still send a question or clear the chat
+        val earlierQuestions: EarlierQuestions = EarlierQuestions.None
     ) : ChatUiState()
 }
 
@@ -72,6 +75,7 @@ internal class ChatViewModel @Inject constructor(
 
     private var loadConversationJob: Job? = null
     private var askQuestionJob: Job? = null
+    private var earlierQuestionsJob: Job? = null
 
     init {
         loadConversation()
@@ -80,10 +84,20 @@ internal class ChatViewModel @Inject constructor(
     fun onResume() {
         // In case the user changes their consent setting while away from Chat
         _isAnalyticsEnabled.value = analyticsClient.isAnalyticsEnabled()
+        // Let a chat that fits on screen try a failed earlier questions load again
+        _uiState.updateDefault { state ->
+            val earlierQuestions = state.earlierQuestions
+            if (earlierQuestions is EarlierQuestions.Available && earlierQuestions.lastLoadFailed) {
+                state.copy(earlierQuestions = earlierQuestions.copy(lastLoadFailed = false))
+            } else {
+                state
+            }
+        }
         loadConversation()
     }
 
     fun onPause() {
+        // Deliberately not cancelling an earlier questions load, so it survives rotation
         loadConversationJob?.cancel()
         askQuestionJob?.cancel()
         val currentState = _uiState.value
@@ -108,31 +122,25 @@ internal class ChatViewModel @Inject constructor(
         loadConversationJob = viewModelScope.launch {
             chatRepo.getConversation()?.let { result ->
                 handleChatResult(result) { conversation ->
-                    val currentQuestion = (_uiState.value as? Default)?.question ?: ""
-                    _uiState.value = Default(
-                        question = currentQuestion,
-                        chatEntries = conversation.answeredQuestions.mapNotNull { question ->
-                            question.answer?.let { answer ->
-                                question.id to ChatEntry(
-                                    id = question.id,
-                                    question = question.message,
-                                    answer = answer.message,
-                                    sources = answer.sources?.map { source ->
-                                        "[${source.title}](${source.url})"
-                                    },
-                                    shouldAnimate = false,
-                                    conversationId = conversation.id,
-                                    answerId = answer.id,
-                                    feedbackReaction = answer.feedback?.reaction
-                                )
-                            }
-                        }.toMap(LinkedHashMap())
-                    ).let { state ->
-                        state.copy(
-                            isWelcomeVisible = state.chatEntries.isEmpty() &&
+                    var isContinuation = false
+                    _uiState.update { currentState ->
+                        val current = currentState as? Default ?: Default()
+                        val refreshed = mergeRefreshedPage(
+                            chatEntries = current.chatEntries,
+                            earlierQuestions = current.earlierQuestions,
+                            conversation = conversation
+                        )
+                        isContinuation = refreshed.isContinuation
+                        Default(
+                            question = current.question,
+                            chatEntries = refreshed.chatEntries,
+                            earlierQuestions = refreshed.earlierQuestions,
+                            isWelcomeVisible = refreshed.chatEntries.isEmpty() &&
                                 conversation.pendingQuestion == null
                         )
                     }
+                    // A load still running is for the entries that were replaced
+                    if (!isContinuation) earlierQuestionsJob?.cancel()
 
                     conversation.pendingQuestion?.let { pendingQuestion ->
                         _uiState.updateDefault { it.copy(isLoading = true) }
@@ -150,13 +158,125 @@ internal class ChatViewModel @Inject constructor(
                     }
                 }
             } ?: run {
+                earlierQuestionsJob?.cancel()
                 val currentQuestion = (_uiState.value as? Default)?.question ?: ""
                 _uiState.value = Default(question = currentQuestion)
             }
         }
     }
 
+    /**
+     * Loads the page of questions before those loaded, if there is one and it isn't already loading.
+     */
+    fun loadEarlierQuestions() {
+        // Only one page is requested at a time, as only Available moves to Loading. This is checked in the
+        // same atomic update rather than on the job, which is briefly still active after its page is shown
+        var request: EarlierQuestions.Loading? = null
+        _uiState.updateDefault { state ->
+            val earlierQuestions = state.earlierQuestions
+            if (earlierQuestions is EarlierQuestions.Available) {
+                val loading = EarlierQuestions.Loading(
+                    conversationId = earlierQuestions.conversationId,
+                    url = earlierQuestions.url,
+                    pagesLoaded = earlierQuestions.pagesLoaded
+                )
+                request = loading
+                state.copy(earlierQuestions = loading)
+            } else {
+                request = null
+                state
+            }
+        }
+        val loading = request ?: return
+
+        earlierQuestionsJob = viewModelScope.launch {
+            val result = chatRepo.getEarlierQuestions(
+                conversationId = loading.conversationId,
+                earlierQuestionsUrl = loading.url
+            )
+            onEarlierQuestionsResult(loading, result)
+        }
+    }
+
+    private suspend fun onEarlierQuestionsResult(
+        loading: EarlierQuestions.Loading,
+        result: ChatResult<ConversationQuestions>
+    ) {
+        when (result) {
+            is Success -> {
+                val isApplied = updateEarlierQuestions(loading) { state ->
+                    val (chatEntries, earlierQuestions) = prependEarlierPage(
+                        chatEntries = state.chatEntries,
+                        page = result.value,
+                        loading = loading
+                    )
+                    state.copy(chatEntries = chatEntries, earlierQuestions = earlierQuestions)
+                }
+                if (isApplied) analyticsClient.chatEarlierQuestionsLoadedEvent()
+            }
+            // The question before the earlier ones no longer exists (e.g. it's expired), so neither do the
+            // earlier ones and asking again can't succeed
+            is NotFound -> updateEarlierQuestions(loading) { state ->
+                state.copy(
+                    earlierQuestions = if (loading.pagesLoaded > 0) {
+                        EarlierQuestions.End(loading.pagesLoaded)
+                    } else {
+                        EarlierQuestions.None
+                    }
+                )
+            }
+            is AuthError -> {
+                updateEarlierQuestions(loading) { state ->
+                    state.copy(earlierQuestions = loading.toAvailable(lastLoadFailed = false))
+                }
+                onAuthError()
+            }
+            else -> onEarlierQuestionsFailed(loading)
+        }
+    }
+
+    private fun onEarlierQuestionsFailed(
+        loading: EarlierQuestions.Loading
+    ) {
+        // TODO GOVUKAPP-4563: AC4 (error message and retry) is on hold until design and content agree it.
+        // Until then a failed load shows no error, and scrolling back to the top tries again.
+        updateEarlierQuestions(loading) { state ->
+            state.copy(earlierQuestions = loading.toAvailable(lastLoadFailed = true))
+        }
+    }
+
+    /**
+     * Applies an earlier questions result, unless the chat has changed since it was requested (e.g. it was
+     * cleared or replaced by a different conversation). Returns whether it was applied.
+     */
+    private inline fun updateEarlierQuestions(
+        loading: EarlierQuestions.Loading,
+        transform: (Default) -> Default
+    ): Boolean {
+        var isApplied = false
+        _uiState.update { state ->
+            if (state is Default && state.earlierQuestions == loading) {
+                isApplied = true
+                transform(state)
+            } else {
+                isApplied = false
+                state
+            }
+        }
+        return isApplied
+    }
+
+    private fun EarlierQuestions.Loading.toAvailable(
+        lastLoadFailed: Boolean
+    ) = EarlierQuestions.Available(
+        conversationId = conversationId,
+        url = url,
+        pagesLoaded = pagesLoaded,
+        lastLoadFailed = lastLoadFailed
+    )
+
     fun clearConversation() {
+        earlierQuestionsJob?.cancel()
         viewModelScope.launch {
             _uiState.value = Default(isLoading = true)
             chatRepo.clearConversation()
@@ -414,12 +534,14 @@ internal class ChatViewModel @Inject constructor(
                 )
             }
             is NotFound -> _uiState.value = Error(canRetry = true)
-            is AuthError -> {
-                authRepo.clear()
-                _authError.emit(Unit)
-            }
+            is AuthError -> onAuthError()
             else -> _uiState.value = Error(canRetry = false)
         }
+    }
+
+    private suspend fun onAuthError() {
+        authRepo.clear()
+        _authError.emit(Unit)
     }
 
     private fun addChatEntry(
@@ -453,14 +575,24 @@ internal class ChatViewModel @Inject constructor(
         questionId: String,
         answer: Answer?
     ) {
-        if (answer != null) {
-            (_uiState.value as Default).chatEntries[questionId]?.let { chatEntry ->
-                chatEntry.answer = answer.message
-                chatEntry.sources = answer.sources?.map { source ->
-                    "[${source.title}](${source.url})"
+        if (answer == null) return
+        // Replaced rather than changed in place, so the ui sees the new answer
+        _uiState.updateDefault { state ->
+            val chatEntry = state.chatEntries[questionId] ?: return@updateDefault state
+            state.copy(
+                chatEntries = LinkedHashMap(state.chatEntries).apply {
+                    put(
+                        questionId,
+                        chatEntry.copy(
+                            answer = answer.message,
+                            sources = answer.sources?.map { source ->
+                                "[${source.title}](${source.url})"
+                            },
+                            answerId = answer.id
+                        )
+                    )
                 }
-                chatEntry.answerId = answer.id
-            }
+            )
         }
     }
 

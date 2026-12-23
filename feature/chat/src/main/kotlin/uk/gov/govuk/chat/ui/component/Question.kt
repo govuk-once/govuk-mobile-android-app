@@ -1,5 +1,6 @@
 package uk.gov.govuk.chat.ui.component
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -36,7 +39,8 @@ import uk.gov.govuk.design.ui.theme.GovUkTheme
 internal fun Question(
     question: String,
     modifier: Modifier = Modifier,
-    onCopyText: ((String) -> Unit)? = null
+    onCopyText: ((String) -> Unit)? = null,
+    focusRequester: FocusRequester? = null
 ) {
     var showContextMenu by remember { mutableStateOf(false) }
     var pressOffset by remember { mutableStateOf(Offset.Zero) }
@@ -53,26 +57,30 @@ internal fun Question(
                     contentColor = GovUkTheme.colourScheme.textAndIcons.chatUserMessageText
                 ),
                 shape = RoundedCornerShape(18.dp),
-                modifier = if (onCopyText != null) {
-                    Modifier
-                        .pointerInput(Unit) {
-                            detectTapGestures(
-                                onLongPress = { offset ->
-                                    pressOffset = offset
-                                    showContextMenu = true
+                modifier = Modifier
+                    .questionFocus(focusRequester)
+                    .then(
+                        if (onCopyText != null) {
+                            Modifier
+                                .pointerInput(Unit) {
+                                    detectTapGestures(
+                                        onLongPress = { offset ->
+                                            pressOffset = offset
+                                            showContextMenu = true
+                                        }
+                                    )
                                 }
-                            )
+                                // Expose the long press to TalkBack as a named action
+                                .semantics(mergeDescendants = true) {
+                                    onLongClick(label = copyText) {
+                                        showContextMenu = true
+                                        true
+                                    }
+                                }
+                        } else {
+                            Modifier
                         }
-                        // Expose the long press to TalkBack as a named action
-                        .semantics(mergeDescendants = true) {
-                            onLongClick(label = copyText) {
-                                showContextMenu = true
-                                true
-                            }
-                        }
-                } else {
-                    Modifier
-                }
+                    )
             ) {
                 val altText = "${stringResource(R.string.question_alt)} $question"
 
@@ -110,3 +118,10 @@ internal fun Question(
         }
     }
 }
+
+// Lets focus be kept on the question, e.g. when earlier questions are added above it
+private fun Modifier.questionFocus(
+    focusRequester: FocusRequester?
+): Modifier = focusRequester?.let {
+    focusRequester(it).focusable()
+} ?: this
