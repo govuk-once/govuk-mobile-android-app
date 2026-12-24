@@ -24,6 +24,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.tooling.preview.Devices.PHONE
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -249,4 +251,42 @@ internal fun MessagePreview() {
                 .padding(horizontal = GovUkTheme.spacing.medium)
         )
     }
+}
+
+private val previewExampleQuestions = listOf(
+    "How do I renew my passport?",
+    "What do I need to do to register a death or a stillbirth in England?",
+    "How do I get a replacement birth certificate?",
+    "Can I get help with childcare costs?"
+)
+
+@Composable
+private fun ExampleQuestionsPreviewContent() {
+    GovUkTheme {
+        ExampleQuestions(
+            onViewed = {},
+            onClick = { _, _ -> },
+            chatExampleQuestions = previewExampleQuestions,
+            isVisible = true,
+            modifier = Modifier.background(GovUkTheme.colourScheme.surfaces.background)
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+internal fun ExampleQuestionsPreview() {
+    ExampleQuestionsPreviewContent()
+}
+
+@Preview(device = "$PHONE, orientation=landscape")
+@Composable
+internal fun ExampleQuestionsLandscapePreview() {
+    ExampleQuestionsPreviewContent()
+}
+
+@Preview(fontScale = 2f)
+@Composable
+internal fun ExampleQuestionsLargeFontPreview() {
+    ExampleQuestionsPreviewContent()
 }
