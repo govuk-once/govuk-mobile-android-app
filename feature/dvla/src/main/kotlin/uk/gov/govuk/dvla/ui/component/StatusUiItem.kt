@@ -1,9 +1,11 @@
 package uk.gov.govuk.dvla.ui.component
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import uk.gov.govuk.design.ui.component.CountdownBarListItem
+import uk.gov.govuk.design.ui.component.ExternalLinkListItem
 import uk.gov.govuk.design.ui.component.StatusListItem
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dvla.ui.model.StatusStyle
@@ -45,6 +47,14 @@ internal fun StatusUiItem(
         is StatusUiModel.LinkRow -> LinkRow(
             launchBrowser = launchBrowser,
             statusUiModel = statusUiModel,
+            isLast = isLast,
+            background = background
+        )
+
+        is StatusUiModel.MessageAndLink -> MessageAndLinkStatusItem(
+            launchBrowser = launchBrowser,
+            statusUiModel = statusUiModel,
+            modifier = modifier,
             isLast = isLast,
             background = background
         )
@@ -144,6 +154,32 @@ private fun LinkRow(
         isLast = isLast,
         background = background
     )
+}
+
+@Composable
+private fun MessageAndLinkStatusItem(
+    launchBrowser: (text: String, url: UrlModel) -> Unit,
+    statusUiModel: StatusUiModel.MessageAndLink,
+    modifier: Modifier = Modifier,
+    isLast: Boolean,
+    background: Color
+) {
+    val row = statusUiModel.messageAndLinkUi
+    Column(modifier = modifier) {
+        StatusListItem(
+            description = row.message,
+            iconStyle = null,
+            isLast = false,
+            background = background
+        )
+        ExternalLinkListItem(
+            title = row.linkText.displayText,
+            onClick = { launchBrowser(row.linkText.displayText, row.url) },
+            isFirst = false,
+            isLast = isLast,
+            background = background
+        )
+    }
 }
 
 @Composable

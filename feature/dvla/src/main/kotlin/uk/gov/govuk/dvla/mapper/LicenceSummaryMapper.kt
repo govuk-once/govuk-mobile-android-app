@@ -14,6 +14,7 @@ import uk.gov.govuk.dvla.domain.StatusQualifier
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiModel
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState
 import uk.gov.govuk.dvla.ui.model.MenuAction
+import uk.gov.govuk.dvla.ui.model.MessageAndLinkUiModel
 import uk.gov.govuk.dvla.ui.model.OverflowMenuItem
 import uk.gov.govuk.dvla.ui.model.StatusCountdownUiModel
 import uk.gov.govuk.dvla.ui.model.StatusRowUiModel
@@ -78,8 +79,7 @@ internal class LicenceSummaryMapper @Inject constructor(
                 name = details.fullName,
                 addressLines = details.driverFullAddress.asAddressLines(),
                 statusUi = getLicenceStatusUiModel(
-                    status = details.licenceStatus,
-                    expiryDate = details.tokenValidToDate,
+                    details = details,
                     dvlaUrls = dvlaUrls
                 ),
                 menuItems = buildMenuItems(
@@ -246,21 +246,36 @@ internal class LicenceSummaryMapper @Inject constructor(
 
     // Only reached for VALID/EXPIRED - toUiModel() short-circuits every other status to NotAvailable
     private fun getLicenceStatusUiModel(
-        status: LicenceStatus,
-        expiryDate: LocalDate?,
+        details: LicenceDetails,
         dvlaUrls: DvlaUrls?
-    ) = when (status) {
-        LicenceStatus.EXPIRED -> getExpired(expiryDate, dvlaUrls)
-        else -> {
-            if (expiryDate.isInThePast()) {
+    ): StatusUiModel {
+        val expiryDate = details.tokenValidToDate
+        return when {
+            details.isPreviouslyDisqualified() -> getPreviouslyDisqualified(dvlaUrls)
+            details.licenceStatus == LicenceStatus.EXPIRED || expiryDate.isInThePast() ->
                 getExpired(expiryDate, dvlaUrls)
-            } else if (expiryDate?.isDateWithinDayRange(UPPER_RANGE_OF_EXPIRY_DAYS) == true) {
+            expiryDate?.isDateWithinDayRange(UPPER_RANGE_OF_EXPIRY_DAYS) == true ->
                 getExpiring(expiryDate, dvlaUrls)
-            } else {
-                getValid(expiryDate)
-            }
+            else -> getValid(expiryDate)
         }
     }
+
+    // licenceType == PROVISIONAL,
+    // licenceStatus == VALID,
+    // statusQualifier 'Until extended test passed' (GOVUKAPP-4542)
+    private fun LicenceDetails.isPreviouslyDisqualified() = licenceType == LicenceType.PROVISIONAL &&
+        licenceStatus == LicenceStatus.VALID &&
+        statusQualifier == StatusQualifier.UNTIL_EXTENDED_TEST_PASSED
+
+    private fun getPreviouslyDisqualified(
+        dvlaUrls: DvlaUrls?
+    ) = StatusUiModel.MessageAndLink(
+        messageAndLinkUi = MessageAndLinkUiModel(
+            message = AccessibleString(stringProvider.getString(R.string.licence_previously_disqualified_description)),
+            linkText = AccessibleString(stringProvider.getString(R.string.licence_disqualified_link_text)),
+            url = disqualifiedUntilTestPassedUrl(dvlaUrls)
+        )
+    )
 
     private fun getValid(
         expiryDate: LocalDate?

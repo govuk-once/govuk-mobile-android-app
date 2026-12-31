@@ -17,5 +17,9 @@ internal sealed interface StatusUiModel {
         val linkRowUi: LinkRowUiModel
     ) : StatusUiModel
 
+    data class MessageAndLink(
+        val messageAndLinkUi: MessageAndLinkUiModel
+    ) : StatusUiModel
+
     data object NoStatus : StatusUiModel
 }

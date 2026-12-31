@@ -16,6 +16,7 @@ import uk.gov.govuk.design.ui.model.AccessibleString
 import uk.gov.govuk.design.ui.theme.GovUkTheme
 import uk.gov.govuk.dvla.R
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiModel
+import uk.gov.govuk.dvla.ui.model.MessageAndLinkUiModel
 import uk.gov.govuk.dvla.ui.model.OverflowMenuItem
 import uk.gov.govuk.dvla.ui.model.StatusRowUiModel
 import uk.gov.govuk.dvla.ui.model.StatusUiModel
@@ -161,6 +162,31 @@ internal fun LicenceSummaryCardExpiredPreview() {
                     statusRowUi = StatusRowUiModel(
                         description = AccessibleString("Expired on 1 February 2027"),
                         iconStyle = uk.gov.govuk.design.ui.model.StatusListItemIconStyle.Warning
+                    )
+                )
+            ),
+            onMenuItemClick = {},
+            onLicenceNumberLongClick = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+internal fun LicenceSummaryCardPreviouslyDisqualifiedPreview() {
+    GovUkTheme {
+        LicenceSummaryCard(
+            launchBrowser = { _, _ -> },
+            licenceSummary = LicenceSummaryUiModel(
+                licenceType = "Provisional licence",
+                licenceNumber = "ARENO803236AA170",
+                name = "Ms Anna Ornella Arenö",
+                addressLines = listOf("29 Orchard Drive", "Milton Keynes", "PA98 J83"),
+                statusUi = StatusUiModel.MessageAndLink(
+                    messageAndLinkUi = MessageAndLinkUiModel(
+                        message = AccessibleString(stringResource(R.string.licence_previously_disqualified_description)),
+                        linkText = AccessibleString(stringResource(R.string.licence_disqualified_link_text)),
+                        url = UrlModel("https://www.example.com")
                     )
                 )
             ),
