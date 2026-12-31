@@ -15,6 +15,7 @@ import uk.gov.govuk.dvla.domain.LicenceStatus
 import uk.gov.govuk.dvla.domain.LicenceType
 import uk.gov.govuk.dvla.domain.StatusQualifier
 import uk.gov.govuk.dvla.ui.model.LicenceSummaryUiState
+import uk.gov.govuk.dvla.ui.model.StatusUiModel
 import uk.gov.govuk.dvla.ui.model.dvlaUrls
 import uk.gov.govuk.dvla.util.StringProvider
 import uk.gov.govuk.dvla.util.toSummaryDisplayFormat
@@ -60,6 +61,9 @@ class LicenceSummaryMapperTest {
             val days = secondArg<Int>()
             if (days == 1) "1 day remaining" else "$days days remaining"
         }
+        every {
+            stringProvider.getString(R.string.licence_previously_disqualified_description, *anyVararg())
+        } returns "Previously disqualified message"
     }
 
     private fun makeLicenceDetails(
@@ -524,5 +528,21 @@ class LicenceSummaryMapperTest {
         )
 
         assertTrue(result is LicenceSummaryUiState.NotAvailable)
+    }
+
+    @Test
+    fun `Given a provisional valid licence with until extended test passed, then status is a message and link row`() {
+        val result = mapper.toUiModel(
+            makeLicenceDetails(
+                status = LicenceStatus.VALID,
+                type = LicenceType.PROVISIONAL,
+                statusQualifier = StatusQualifier.UNTIL_EXTENDED_TEST_PASSED
+            ),
+            dvlaUrls
+        ) as LicenceSummaryUiState.Success
+
+        val row = (result.licence.statusUi as StatusUiModel.MessageAndLink).messageAndLinkUi
+        assertEquals("Previously disqualified message", row.message.displayText)
+        assertEquals(dvlaUrls.disqualificationUntilTest, row.url.originalUrl)
     }
 }

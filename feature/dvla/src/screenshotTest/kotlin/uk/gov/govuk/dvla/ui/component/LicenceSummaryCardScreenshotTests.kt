@@ -25,4 +25,11 @@ internal class LicenceSummaryCardScreenshotTests {
     fun LicenceSummaryCardExpiredScreenshots() {
         LicenceSummaryCardExpiredPreview()
     }
+
+    @PreviewTest
+    @PreviewLightDark
+    @Composable
+    fun LicenceSummaryCardPreviouslyDisqualifiedScreenshots() {
+        LicenceSummaryCardPreviouslyDisqualifiedPreview()
+    }
 }
